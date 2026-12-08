@@ -1,10 +1,14 @@
 import { getConfig } from '@/config/api';
+import { createSwrCache } from '@/server/cache';
 import { getPreloadData } from '@/services/config.server';
+import type { Config } from '@/types/config';
 import type { HeartbeatData, MonitorGroup, MonitoringData, UptimeData } from '@/types/monitor';
 import type { PageFailureType } from '@/types/page';
-import { customFetchOptions, ensureUTCTimezone } from './utils/common';
+import { customFetchOptions, ensureUTCTimezone, upstreamCacheTtlMs } from './utils/common';
 import { customFetch } from './utils/fetch';
 import { classifyRequestError } from './utils/request-error';
+
+const heartbeatCache = createSwrCache<MonitoringData>(upstreamCacheTtlMs);
 
 /**
  * Process heartbeat data to ensure UTC timezone
@@ -58,6 +62,45 @@ export async function getMonitoringData(pageId?: string): Promise<{
   return result.data;
 }
 
+async function fetchHeartbeatData(config: Config): Promise<MonitoringData> {
+  const apiResponse = await customFetch(config.apiEndpoint, customFetchOptions);
+
+  if (!apiResponse.ok) {
+    throw new MonitorDataError(
+      `API request failed: ${apiResponse.status} ${apiResponse.statusText}`
+    );
+  }
+
+  try {
+    const rawData = (await apiResponse.json()) as {
+      heartbeatList: HeartbeatData;
+      uptimeList: UptimeData;
+    };
+
+    if (!rawData || typeof rawData !== 'object') {
+      throw new MonitorDataError('Monitor data must be an object');
+    }
+
+    if (!('heartbeatList' in rawData) || !('uptimeList' in rawData)) {
+      throw new MonitorDataError('Monitor data is missing required fields');
+    }
+
+    if (typeof rawData.heartbeatList !== 'object' || typeof rawData.uptimeList !== 'object') {
+      throw new MonitorDataError('Heartbeat list and uptime list must be objects');
+    }
+
+    return {
+      ...rawData,
+      heartbeatList: processHeartbeatData(rawData.heartbeatList),
+    };
+  } catch (error) {
+    if (error instanceof SyntaxError) {
+      throw new MonitorDataError('Monitor data JSON parsing failed', error);
+    }
+    throw new MonitorDataError('Monitor data parsing failed', error);
+  }
+}
+
 export async function getMonitoringDataResult(pageId?: string): Promise<MonitoringDataResult> {
   const config = getConfig(pageId);
 
@@ -75,53 +118,23 @@ export async function getMonitoringDataResult(pageId?: string): Promise<Monitori
   }
 
   try {
-    // 使用共享的预加载数据获取函数
-    const preloadData = await getPreloadData(config);
+    const [preloadResult, heartbeatResult] = await Promise.allSettled([
+      getPreloadData(config),
+      heartbeatCache.get(config.apiEndpoint, () => fetchHeartbeatData(config)),
+    ]);
 
-    // 验证监控组数据
+    if (preloadResult.status === 'rejected') {
+      throw preloadResult.reason;
+    }
+
+    const preloadData = preloadResult.value;
+
     if (!Array.isArray(preloadData.publicGroupList)) {
       throw new MonitorDataError('Monitor group data must be an array');
     }
 
-    // 获取监控数据
-    const apiResponse = await customFetch(config.apiEndpoint, customFetchOptions);
-
-    if (!apiResponse.ok) {
-      throw new MonitorDataError(
-        `API request failed: ${apiResponse.status} ${apiResponse.statusText}`
-      );
-    }
-
-    let monitoringData: MonitoringData;
-    try {
-      const rawData = (await apiResponse.json()) as {
-        heartbeatList: HeartbeatData;
-        uptimeList: UptimeData;
-      };
-
-      // 验证监控数据结构
-      if (!rawData || typeof rawData !== 'object') {
-        throw new MonitorDataError('Monitor data must be an object');
-      }
-
-      if (!('heartbeatList' in rawData) || !('uptimeList' in rawData)) {
-        throw new MonitorDataError('Monitor data is missing required fields');
-      }
-
-      // 验证心跳列表和正常运行时间列表的数据类型
-      if (typeof rawData.heartbeatList !== 'object' || typeof rawData.uptimeList !== 'object') {
-        throw new MonitorDataError('Heartbeat list and uptime list must be objects');
-      }
-
-      monitoringData = {
-        ...rawData,
-        heartbeatList: processHeartbeatData(rawData.heartbeatList),
-      };
-    } catch (error) {
-      if (error instanceof SyntaxError) {
-        throw new MonitorDataError('Monitor data JSON parsing failed', error);
-      }
-      throw new MonitorDataError('Monitor data parsing failed', error);
+    if (heartbeatResult.status === 'rejected') {
+      throw heartbeatResult.reason;
     }
 
     return {
@@ -129,7 +142,7 @@ export async function getMonitoringDataResult(pageId?: string): Promise<Monitori
       status: 'ok',
       data: {
         monitorGroups: preloadData.publicGroupList,
-        data: monitoringData,
+        data: heartbeatResult.value,
       },
     };
   } catch (error) {
