@@ -185,73 +185,85 @@ async function fetchIconPayload(pageId?: string): Promise<PrecompressedPayload> 
   }
 }
 
-export const apiApp = new Hono()
-  .get('/api/health', c =>
-    c.json(
-      {
-        status: 'ok',
-        uptime: process.uptime(),
-        success: true,
-        timestamp: Date.now(),
-      },
-      200,
-      NO_STORE_HEADERS
+export function createApiApp(options?: { allowPrecompressedGzip?: boolean }) {
+  const serveOptions = { allowPrecompressedGzip: options?.allowPrecompressedGzip ?? false };
+
+  const app = new Hono()
+    .get('/api/health', c =>
+      c.json(
+        {
+          status: 'ok',
+          uptime: process.uptime(),
+          success: true,
+          timestamp: Date.now(),
+        },
+        200,
+        NO_STORE_HEADERS
+      )
     )
-  )
-  .get('/api/monitor', async c => {
-    const pageId = c.req.query('pageId') ?? undefined;
-    const cacheKey = pageId ?? '__default__';
-    const payload = await monitorResponseCache
-      .get(cacheKey, async () => {
-        const built = await fetchMonitorPayload(pageId);
-        if (built.status >= 500) {
-          throw Object.assign(new Error('Upstream monitor unavailable'), { payload: built });
-        }
-        return built;
-      })
-      .catch((err: unknown) => {
-        if (err && typeof err === 'object' && 'payload' in err) {
-          return (err as { payload: PrecompressedPayload }).payload;
-        }
-        throw err;
-      });
-    return servePrecompressed(c.req.raw, payload);
-  })
-  .get('/api/config', async c => {
-    const pageId = c.req.query('pageId') ?? undefined;
-    const cacheKey = pageId ?? '__default__';
-    const payload = await configResponseCache
-      .get(cacheKey, async () => {
-        const built = await fetchConfigPayload(pageId);
-        if (built.status >= 500) {
-          throw Object.assign(new Error('Upstream config unavailable'), { payload: built });
-        }
-        return built;
-      })
-      .catch((err: unknown) => {
-        if (err && typeof err === 'object' && 'payload' in err) {
-          return (err as { payload: PrecompressedPayload }).payload;
-        }
-        throw err;
-      });
-    return servePrecompressed(c.req.raw, payload);
-  })
-  .get('/api/icon', async c => {
-    const pageId = c.req.query('pageId') ?? undefined;
-    const cacheKey = pageId ?? '__default__';
-    const payload = await iconResponseCache.get(cacheKey, () => fetchIconPayload(pageId));
-    return servePrecompressed(c.req.raw, payload);
-  })
-  .get('/api/manage-status-page', c => {
-    const pageId = c.req.query('pageId') ?? undefined;
-    const config = getConfig(pageId) ?? getConfig();
-    if (!config || !config.isEditThisPage) {
-      return c.redirect(new URL('/', c.req.url).toString(), 307);
-    }
-    return c.redirect(`${normalizeBaseUrl(config.baseUrl)}/manage-status-page`, 307);
+    .get('/api/monitor', async c => {
+      const pageId = c.req.query('pageId') ?? undefined;
+      const cacheKey = pageId ?? '__default__';
+      const payload = await monitorResponseCache
+        .get(cacheKey, async () => {
+          const built = await fetchMonitorPayload(pageId);
+          if (built.status >= 500) {
+            throw Object.assign(new Error('Upstream monitor unavailable'), { payload: built });
+          }
+          return built;
+        })
+        .catch((err: unknown) => {
+          if (err && typeof err === 'object' && 'payload' in err) {
+            return (err as { payload: PrecompressedPayload }).payload;
+          }
+          throw err;
+        });
+      return servePrecompressed(c.req.raw, payload, serveOptions);
+    })
+    .get('/api/config', async c => {
+      const pageId = c.req.query('pageId') ?? undefined;
+      const cacheKey = pageId ?? '__default__';
+      const payload = await configResponseCache
+        .get(cacheKey, async () => {
+          const built = await fetchConfigPayload(pageId);
+          if (built.status >= 500) {
+            throw Object.assign(new Error('Upstream config unavailable'), { payload: built });
+          }
+          return built;
+        })
+        .catch((err: unknown) => {
+          if (err && typeof err === 'object' && 'payload' in err) {
+            return (err as { payload: PrecompressedPayload }).payload;
+          }
+          throw err;
+        });
+      return servePrecompressed(c.req.raw, payload, serveOptions);
+    })
+    .get('/api/icon', async c => {
+      const pageId = c.req.query('pageId') ?? undefined;
+      const cacheKey = pageId ?? '__default__';
+      const payload = await iconResponseCache.get(cacheKey, () => fetchIconPayload(pageId));
+      return servePrecompressed(c.req.raw, payload, serveOptions);
+    })
+    .get('/api/manage-status-page', c => {
+      const pageId = c.req.query('pageId') ?? undefined;
+      const config = getConfig(pageId) ?? getConfig();
+      if (!config || !config.isEditThisPage) {
+        return c.redirect(new URL('/', c.req.url).toString(), 307);
+      }
+      return c.redirect(`${normalizeBaseUrl(config.baseUrl)}/manage-status-page`, 307);
+    });
+
+  app.onError((error, c) => {
+    console.error('Unhandled API error', { path: c.req.path, error });
+    return c.body(null, 500);
   });
 
-apiApp.onError((error, c) => {
-  console.error('Unhandled API error', { path: c.req.path, error });
-  return c.body(null, 500);
-});
+  return app;
+}
+
+/** Used by Next.js route handlers (lets Vercel/Next.js edge handle transport compression). */
+export const apiApp = createApiApp({ allowPrecompressedGzip: false });
+
+/** Used by the standalone Bun gateway (serves precompressed gzip buffers directly). */
+export const directApiApp = createApiApp({ allowPrecompressedGzip: true });

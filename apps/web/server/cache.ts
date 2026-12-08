@@ -136,23 +136,31 @@ export function buildPrecompressedPayload(
   };
 }
 
+export interface ServePrecompressedOptions {
+  extraHeaders?: Record<string, string>;
+  allowPrecompressedGzip?: boolean;
+}
+
 export function servePrecompressed(
   req: Request,
   payload: PrecompressedPayload,
-  extraHeaders?: Record<string, string>
+  options?: ServePrecompressedOptions
 ): Response {
+  const allowPrecompressedGzip = options?.allowPrecompressedGzip ?? true;
   const headers: Record<string, string> = {
     ...payload.headers,
-    ...extraHeaders,
+    ...options?.extraHeaders,
     'Content-Type': payload.contentType,
     ETag: payload.etag,
   };
 
-  const existingVary = headers.Vary;
-  if (!existingVary) {
-    headers.Vary = 'Accept-Encoding';
-  } else if (!existingVary.toLowerCase().includes('accept-encoding')) {
-    headers.Vary = `${existingVary}, Accept-Encoding`;
+  if (allowPrecompressedGzip) {
+    const existingVary = headers.Vary;
+    if (!existingVary) {
+      headers.Vary = 'Accept-Encoding';
+    } else if (!existingVary.toLowerCase().includes('accept-encoding')) {
+      headers.Vary = `${existingVary}, Accept-Encoding`;
+    }
   }
 
   const ifNoneMatch = req.headers.get('if-none-match');
@@ -161,7 +169,11 @@ export function servePrecompressed(
   }
 
   const acceptEncoding = req.headers.get('accept-encoding') ?? '';
-  if (acceptEncoding.includes('gzip') && payload.gzip.byteLength < payload.raw.byteLength) {
+  if (
+    allowPrecompressedGzip &&
+    acceptEncoding.includes('gzip') &&
+    payload.gzip.byteLength < payload.raw.byteLength
+  ) {
     headers['Content-Encoding'] = 'gzip';
     return new Response(payload.gzip, { status: payload.status, headers });
   }

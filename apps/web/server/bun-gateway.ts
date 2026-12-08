@@ -1,7 +1,7 @@
 /// <reference types="bun" />
 import { readFile } from 'node:fs/promises';
 import { extname, resolve } from 'node:path';
-import { apiApp } from './app';
+import { directApiApp } from './app';
 import {
   buildPrecompressedPayload,
   createSwrCache,
@@ -128,7 +128,7 @@ async function handleRequest(req: Request): Promise<Response> {
   const { pathname } = url;
 
   if (pathname.startsWith('/api/')) {
-    return apiApp.fetch(req);
+    return directApiApp.fetch(req);
   }
 
   if (req.method === 'GET' && pathname.startsWith('/_next/static/')) {
@@ -172,7 +172,10 @@ async function handleRequest(req: Request): Promise<Response> {
         }
         throw err;
       });
-    return servePrecompressed(req, payload, { Vary: 'Accept-Encoding, Cookie' });
+    return servePrecompressed(req, payload, {
+      extraHeaders: { Vary: 'Accept-Encoding, Cookie' },
+      allowPrecompressedGzip: true,
+    });
   }
 
   return proxyRawToNext(req, url);

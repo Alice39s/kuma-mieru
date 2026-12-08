@@ -53,6 +53,24 @@ describe('server/cache', () => {
     expect(res304.status).toBe(304);
   });
 
+  test('serves raw uncompressed bytes when allowPrecompressedGzip is false', async () => {
+    const rawJson = JSON.stringify({ ok: true, items: Array.from({ length: 20 }, (_, i) => i) });
+    const payload = buildPrecompressedPayload(rawJson, 'application/json; charset=utf-8', 200, {
+      'Cache-Control': 'public, max-age=60',
+    });
+
+    const res = servePrecompressed(
+      new Request('http://localhost/api/config', {
+        headers: { 'Accept-Encoding': 'gzip, br' },
+      }),
+      payload,
+      { allowPrecompressedGzip: false }
+    );
+    expect(res.status).toBe(200);
+    expect(res.headers.get('content-encoding')).toBeNull();
+    expect(await res.text()).toBe(rawJson);
+  });
+
   test('drops failed inflight entries so next caller retries', async () => {
     let attempts = 0;
     const cache = createSwrCache<string>(1000);
