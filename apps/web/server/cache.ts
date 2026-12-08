@@ -5,6 +5,12 @@ import { gzipSync } from 'node:zlib';
 export interface SwrCache<T> {
   get(key: string, fetcher: () => Promise<T>): Promise<T>;
   clear(): void;
+  size(): number;
+}
+
+export interface SwrCacheOptions {
+  staleWindowMs?: number;
+  maxEntries?: number;
 }
 
 interface SwrEntry<T> {
@@ -14,13 +20,46 @@ interface SwrEntry<T> {
   inflight?: Promise<T>;
 }
 
+const DEFAULT_MAX_ENTRIES = 256;
+
 /**
  * Shares upstream results across requests with Stale-While-Revalidate semantics.
  * Concurrent callers for the same key share one inflight fetch; stale entries are
- * served immediately while refreshing in the background.
+ * served immediately while refreshing in the background. Bounded by maxEntries
+ * with LRU-style eviction to prevent unbounded memory growth.
  */
-export function createSwrCache<T>(ttlMs: number, staleWindowMs = ttlMs * 4): SwrCache<T> {
+export function createSwrCache<T>(ttlMs: number, options?: number | SwrCacheOptions): SwrCache<T> {
+  const staleWindowMs =
+    typeof options === 'number' ? options : (options?.staleWindowMs ?? ttlMs * 4);
+  const maxEntries =
+    typeof options === 'number'
+      ? DEFAULT_MAX_ENTRIES
+      : Math.max(1, options?.maxEntries ?? DEFAULT_MAX_ENTRIES);
+
   const store = new Map<string, SwrEntry<T>>();
+
+  function touch(key: string, entry: SwrEntry<T>) {
+    store.delete(key);
+    store.set(key, entry);
+  }
+
+  function evictIfNeeded(now: number) {
+    if (store.size < maxEntries) return;
+
+    for (const [k, v] of store) {
+      if (!v.inflight && (v.value === undefined || now >= v.staleUntil)) {
+        store.delete(k);
+      }
+      if (store.size < maxEntries) return;
+    }
+
+    for (const [k, v] of store) {
+      if (!v.inflight) {
+        store.delete(k);
+      }
+      if (store.size < maxEntries) return;
+    }
+  }
 
   function refresh(key: string, entry: SwrEntry<T>, fetcher: () => Promise<T>): Promise<T> {
     if (entry.inflight) return entry.inflight;
@@ -65,6 +104,7 @@ export function createSwrCache<T>(ttlMs: number, staleWindowMs = ttlMs * 4): Swr
       let entry = store.get(key);
 
       if (entry && entry.value !== undefined) {
+        touch(key, entry);
         if (now < entry.freshUntil) {
           return Promise.resolve(entry.value);
         }
@@ -75,6 +115,7 @@ export function createSwrCache<T>(ttlMs: number, staleWindowMs = ttlMs * 4): Swr
       }
 
       if (!entry) {
+        evictIfNeeded(now);
         entry = { freshUntil: 0, staleUntil: 0 };
         store.set(key, entry);
       }
@@ -83,6 +124,9 @@ export function createSwrCache<T>(ttlMs: number, staleWindowMs = ttlMs * 4): Swr
     },
     clear() {
       store.clear();
+    },
+    size() {
+      return store.size;
     },
   };
 }
@@ -141,6 +185,49 @@ export interface ServePrecompressedOptions {
   allowPrecompressedGzip?: boolean;
 }
 
+function stripWeakPrefix(tag: string): string {
+  return tag.startsWith('W/') || tag.startsWith('w/') ? tag.slice(2) : tag;
+}
+
+export function matchesIfNoneMatch(header: string | null, etag: string): boolean {
+  if (!header) return false;
+  const trimmed = header.trim();
+  if (!trimmed) return false;
+  if (trimmed === '*') return true;
+
+  const target = stripWeakPrefix(etag.trim());
+  for (const rawCandidate of trimmed.split(',')) {
+    const candidate = rawCandidate.trim();
+    if (!candidate) continue;
+    if (candidate === '*' || stripWeakPrefix(candidate) === target) {
+      return true;
+    }
+  }
+  return false;
+}
+
+export function acceptsGzip(header: string | null): boolean {
+  if (!header) return false;
+  for (const rawPart of header.split(',')) {
+    const [encodingRaw, ...params] = rawPart.trim().split(';');
+    const encoding = encodingRaw?.trim().toLowerCase();
+    if (encoding !== 'gzip' && encoding !== 'x-gzip') continue;
+
+    let q = 1;
+    for (const param of params) {
+      const [key, value] = param.trim().split('=');
+      if (key?.trim().toLowerCase() === 'q' && value !== undefined) {
+        const parsed = Number.parseFloat(value.trim());
+        if (Number.isFinite(parsed)) {
+          q = parsed;
+        }
+      }
+    }
+    if (q > 0) return true;
+  }
+  return false;
+}
+
 export function servePrecompressed(
   req: Request,
   payload: PrecompressedPayload,
@@ -163,20 +250,29 @@ export function servePrecompressed(
     }
   }
 
-  const ifNoneMatch = req.headers.get('if-none-match');
-  if (ifNoneMatch && ifNoneMatch === payload.etag) {
+  if (matchesIfNoneMatch(req.headers.get('if-none-match'), payload.etag)) {
     return new Response(null, { status: 304, headers });
   }
 
-  const acceptEncoding = req.headers.get('accept-encoding') ?? '';
-  if (
+  const useGzip =
     allowPrecompressedGzip &&
-    acceptEncoding.includes('gzip') &&
-    payload.gzip.byteLength < payload.raw.byteLength
-  ) {
+    acceptsGzip(req.headers.get('accept-encoding')) &&
+    payload.gzip.byteLength < payload.raw.byteLength;
+
+  if (useGzip) {
     headers['Content-Encoding'] = 'gzip';
-    return new Response(payload.gzip, { status: payload.status, headers });
+    headers['Content-Length'] = String(payload.gzip.byteLength);
+    return new Response(req.method === 'HEAD' ? null : payload.gzip, {
+      status: payload.status,
+      headers,
+    });
   }
 
-  return new Response(payload.raw, { status: payload.status, headers });
+  if (allowPrecompressedGzip || req.method === 'HEAD') {
+    headers['Content-Length'] = String(payload.raw.byteLength);
+  }
+  return new Response(req.method === 'HEAD' ? null : payload.raw, {
+    status: payload.status,
+    headers,
+  });
 }

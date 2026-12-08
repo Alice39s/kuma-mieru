@@ -45,11 +45,21 @@ const fallbackIconPromise: Promise<PrecompressedPayload | null> = readFile(FALLB
   })
   .catch(() => null);
 
-const monitorResponseCache = createSwrCache<PrecompressedPayload>(upstreamCacheTtlMs);
-const configResponseCache = createSwrCache<PrecompressedPayload>(upstreamCacheTtlMs);
+const monitorResponseCache = createSwrCache<PrecompressedPayload>(upstreamCacheTtlMs, {
+  maxEntries: 64,
+});
+const configResponseCache = createSwrCache<PrecompressedPayload>(upstreamCacheTtlMs, {
+  maxEntries: 64,
+});
 const iconResponseCache = createSwrCache<PrecompressedPayload>(
-  Math.max(upstreamCacheTtlMs * 20, 300_000)
+  Math.max(upstreamCacheTtlMs * 20, 300_000),
+  { maxEntries: 64 }
 );
+
+function resolveCanonicalPageId(pageId?: string): string | null {
+  const resolved = getConfig(pageId);
+  return resolved ? resolved.pageId : null;
+}
 
 function normalizeIconValue(icon: string | null | undefined): string | null {
   if (typeof icon !== 'string') return null;
@@ -69,13 +79,17 @@ function resolveUpstreamIconUrl(icon: string, baseUrl: string): string | null {
   if (!icon || icon === FALLBACK_ICON || icon.startsWith('data:') || icon.startsWith('//')) {
     return null;
   }
-  const normalizedBaseUrl = normalizeBaseUrl(baseUrl);
-  const baseOrigin = new URL(normalizedBaseUrl).origin;
-  if (/^https?:\/\//i.test(icon)) {
-    const parsed = new URL(icon);
-    return parsed.origin === baseOrigin ? parsed.toString() : null;
+  try {
+    const normalizedBaseUrl = normalizeBaseUrl(baseUrl);
+    const baseOrigin = new URL(normalizedBaseUrl).origin;
+    if (/^https?:\/\//i.test(icon)) {
+      const parsed = new URL(icon);
+      return parsed.origin === baseOrigin ? parsed.toString() : null;
+    }
+    return `${normalizedBaseUrl}/${icon.replace(/^\/+/, '')}`;
+  } catch {
+    return null;
   }
-  return `${normalizedBaseUrl}/${icon.replace(/^\/+/, '')}`;
 }
 
 async function fetchMonitorPayload(pageId?: string): Promise<PrecompressedPayload> {
@@ -203,10 +217,14 @@ export function createApiApp(options?: { allowPrecompressedGzip?: boolean }) {
     )
     .get('/api/monitor', async c => {
       const pageId = c.req.query('pageId') ?? undefined;
-      const cacheKey = pageId ?? '__default__';
+      const canonicalPageId = resolveCanonicalPageId(pageId);
+      if (!canonicalPageId) {
+        const built = await fetchMonitorPayload(pageId);
+        return servePrecompressed(c.req.raw, built, serveOptions);
+      }
       const payload = await monitorResponseCache
-        .get(cacheKey, async () => {
-          const built = await fetchMonitorPayload(pageId);
+        .get(canonicalPageId, async () => {
+          const built = await fetchMonitorPayload(canonicalPageId);
           if (built.status >= 500) {
             throw Object.assign(new Error('Upstream monitor unavailable'), { payload: built });
           }
@@ -222,10 +240,14 @@ export function createApiApp(options?: { allowPrecompressedGzip?: boolean }) {
     })
     .get('/api/config', async c => {
       const pageId = c.req.query('pageId') ?? undefined;
-      const cacheKey = pageId ?? '__default__';
+      const canonicalPageId = resolveCanonicalPageId(pageId);
+      if (!canonicalPageId) {
+        const built = await fetchConfigPayload(pageId);
+        return servePrecompressed(c.req.raw, built, serveOptions);
+      }
       const payload = await configResponseCache
-        .get(cacheKey, async () => {
-          const built = await fetchConfigPayload(pageId);
+        .get(canonicalPageId, async () => {
+          const built = await fetchConfigPayload(canonicalPageId);
           if (built.status >= 500) {
             throw Object.assign(new Error('Upstream config unavailable'), { payload: built });
           }
@@ -241,15 +263,18 @@ export function createApiApp(options?: { allowPrecompressedGzip?: boolean }) {
     })
     .get('/api/icon', async c => {
       const pageId = c.req.query('pageId') ?? undefined;
-      const cacheKey = pageId ?? '__default__';
-      const payload = await iconResponseCache.get(cacheKey, () => fetchIconPayload(pageId));
+      const canonicalPageId = resolveCanonicalPageId(pageId) ?? resolveCanonicalPageId();
+      const cacheKey = canonicalPageId ?? '__fallback__';
+      const payload = await iconResponseCache.get(cacheKey, () =>
+        fetchIconPayload(canonicalPageId ?? undefined)
+      );
       return servePrecompressed(c.req.raw, payload, serveOptions);
     })
     .get('/api/manage-status-page', c => {
       const pageId = c.req.query('pageId') ?? undefined;
       const config = getConfig(pageId) ?? getConfig();
       if (!config || !config.isEditThisPage) {
-        return c.redirect(new URL('/', c.req.url).toString(), 307);
+        return c.redirect('/', 307);
       }
       return c.redirect(`${normalizeBaseUrl(config.baseUrl)}/manage-status-page`, 307);
     });

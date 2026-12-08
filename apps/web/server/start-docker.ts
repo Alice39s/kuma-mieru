@@ -40,7 +40,11 @@ const gatewayProc = Bun.spawn(['bun', 'dist-runtime/bun-gateway.mjs'], {
   },
 });
 
+let shuttingDown = false;
+
 function shutdown(signal: NodeJS.Signals) {
+  if (shuttingDown) return;
+  shuttingDown = true;
   gatewayProc.kill(signal);
   nextProc.kill(signal);
 }
@@ -50,4 +54,5 @@ process.on('SIGINT', () => shutdown('SIGINT'));
 
 const exitCode = await Promise.race([nextProc.exited, gatewayProc.exited]);
 shutdown('SIGTERM');
+await Promise.allSettled([nextProc.exited, gatewayProc.exited]);
 process.exit(exitCode);
