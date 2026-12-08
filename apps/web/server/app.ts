@@ -242,7 +242,19 @@ export function createApiApp(options?: { allowPrecompressedGzip?: boolean }) {
       const pageId = c.req.query('pageId') ?? undefined;
       const canonicalPageId = resolveCanonicalPageId(pageId);
       if (!canonicalPageId) {
-        const built = await fetchConfigPayload(pageId);
+        const body = JSON.stringify({
+          success: false,
+          status: 'all_failed',
+          failureType: 'unknown',
+          error: `Invalid status page id: ${pageId ?? 'undefined'}`,
+          timestamp: Date.now(),
+        });
+        const built = buildPrecompressedPayload(
+          body,
+          'application/json; charset=utf-8',
+          503,
+          NO_STORE_HEADERS
+        );
         return servePrecompressed(c.req.raw, built, serveOptions);
       }
       const payload = await configResponseCache

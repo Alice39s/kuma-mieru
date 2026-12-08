@@ -21,7 +21,7 @@ const INTERNAL_NEXT_ORIGIN = process.env.INTERNAL_NEXT_ORIGIN ?? 'http://127.0.0
 const SSR_CACHE_TTL_MS = parseNonNegativeInt(process.env.SSR_CACHE_TTL_MS, 10000);
 const MAX_STATIC_CACHE_ENTRIES = 256;
 const MAX_SSR_CACHE_ENTRIES = 64;
-const NEXT_CONNECT_RETRY_DELAYS_MS = [50, 150, 300];
+const NEXT_CONNECT_RETRY_DELAYS_MS = [100, 200, 300, 500];
 
 const STATIC_ROOT = resolve(process.cwd(), '.next', 'static');
 const PUBLIC_ROOT = resolve(process.cwd(), 'public');
