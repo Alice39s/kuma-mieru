@@ -63,7 +63,9 @@ dist/
 !README*
 !SECURITY.md
 !apps/docs/design.md
+!.github/release-notes/*.md
 
+.release-artifacts/
 .agents/
 .claude/
 *-lock.json

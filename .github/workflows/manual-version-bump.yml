@@ -4,7 +4,7 @@ on:
   workflow_dispatch:
     inputs:
       version_type:
-        description: 'Bump type'
+        description: 'Bump type (ignored when custom_version is provided)'
         required: true
         type: choice
         options:
@@ -12,6 +12,10 @@ on:
           - minor
           - major
         default: 'patch'
+      custom_version:
+        description: 'Optional explicit semver version (e.g. 1.8.0)'
+        required: false
+        type: string
 
 permissions:
   contents: write
@@ -28,11 +32,6 @@ jobs:
           fetch-depth: 0
           token: ${{ secrets.GITHUB_TOKEN }}
 
-      - name: Set up Node.js
-        uses: actions/setup-node@v4
-        with:
-          node-version-file: .nvmrc
-
       - name: Setup Bun
         uses: oven-sh/setup-bun@v2
 
@@ -43,69 +42,61 @@ jobs:
 
       - name: Bump version
         id: bump_version
+        env:
+          VERSION_TYPE: ${{ github.event.inputs.version_type }}
+          CUSTOM_VERSION: ${{ github.event.inputs.custom_version }}
         run: |
-          CURRENT_VERSION=$(node -p "require('./apps/web/package.json').version")
+          CURRENT_VERSION=$(bun -e "const pkg = await Bun.file('apps/web/package.json').json(); console.log(pkg.version);")
           echo "Current Version: $CURRENT_VERSION"
 
-          IFS='.' read -r MAJOR MINOR PATCH <<< "$CURRENT_VERSION"
-
-          # Update version based on input type
-          case "${{ github.event.inputs.version_type }}" in
-            major)
-              MAJOR=$((MAJOR + 1))
-              MINOR=0
-              PATCH=0
-              ;;
-            minor)
-              MINOR=$((MINOR + 1))
-              PATCH=0
-              ;;
-            patch)
-              PATCH=$((PATCH + 1))
-              ;;
-          esac
-
-          NEW_VERSION="${MAJOR}.${MINOR}.${PATCH}"
-          echo "New Version: $NEW_VERSION"
-          echo "version=$NEW_VERSION" >> $GITHUB_OUTPUT
-
-          # Update the dashboard's package.json, which carries the release version
-          bun --eval "
-            import { readFileSync, writeFileSync } from 'fs';
-            const pkg = JSON.parse(readFileSync('apps/web/package.json', 'utf8'));
-            pkg.version = '$NEW_VERSION';
-            writeFileSync('apps/web/package.json', JSON.stringify(pkg, null, 2) + '\n');
-          "
-
-      - name: Generate changelog preview
-        id: changelog
-        run: |
-          # Get the last tag
-          LAST_TAG=$(git describe --tags --abbrev=0 2>/dev/null || echo "")
-
-          if [ -z "$LAST_TAG" ]; then
-            echo "📝 This is the first version release"
-            COMMITS=$(git log --oneline --no-decorate | head -n 10)
+          if [ -n "$CUSTOM_VERSION" ]; then
+            NEW_VERSION="${CUSTOM_VERSION#v}"
+            if ! [[ "$NEW_VERSION" =~ ^[0-9]+\.[0-9]+\.[0-9]+(-[0-9A-Za-z.-]+)?$ ]]; then
+              echo "Invalid custom_version: $CUSTOM_VERSION"
+              exit 1
+            fi
           else
-            echo "📝 Changes since $LAST_TAG:"
-            COMMITS=$(git log --oneline --no-decorate ${LAST_TAG}..HEAD)
+            IFS='.' read -r MAJOR MINOR PATCH <<< "${CURRENT_VERSION%%-*}"
+            case "$VERSION_TYPE" in
+              major)
+                MAJOR=$((MAJOR + 1))
+                MINOR=0
+                PATCH=0
+                ;;
+              minor)
+                MINOR=$((MINOR + 1))
+                PATCH=0
+                ;;
+              patch)
+                PATCH=$((PATCH + 1))
+                ;;
+            esac
+            NEW_VERSION="${MAJOR}.${MINOR}.${PATCH}"
           fi
 
-          echo "$COMMITS"
+          echo "New Version: $NEW_VERSION"
+          echo "version=$NEW_VERSION" >> "$GITHUB_OUTPUT"
+
+          NEW_VERSION="$NEW_VERSION" bun -e "
+            const path = 'apps/web/package.json';
+            const pkg = await Bun.file(path).json();
+            pkg.version = process.env.NEW_VERSION;
+            await Bun.write(path, JSON.stringify(pkg, null, 2) + '\n');
+          "
 
       - name: Commit and push version bump
+        env:
+          NEW_VERSION: ${{ steps.bump_version.outputs.version }}
         run: |
           git add apps/web/package.json
 
           if git diff --cached --quiet; then
-            echo "⚠️ No version changes to commit"
+            echo "No version changes to commit"
             exit 1
-          else
-            git commit -m "chore(release): bump version to ${{ steps.bump_version.outputs.version }}"
-            git push
-            echo "✅ Version updated to ${{ steps.bump_version.outputs.version }} and pushed to the repository"
-            echo "📦 release workflow will automatically create tag v${{ steps.bump_version.outputs.version }}"
           fi
+
+          TZ=UTC git commit -m "chore(release): bump version to $NEW_VERSION"
+          git push
 
       # A push made with GITHUB_TOKEN starts no push-triggered workflow, so the release and the image build start here.
       - name: Start release and image workflows
