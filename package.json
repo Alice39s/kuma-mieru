@@ -23,9 +23,9 @@
   "devDependencies": {
     "changelogen": "^0.6.2",
     "oxfmt": "^0.80.0",
-    "oxlint": "^1.95.0",
+    "oxlint": "^1.97.0",
     "oxlint-tsgolint": "^7.0.2009",
-    "turbo": "^2.11.13",
+    "turbo": "^2.11.14",
     "typescript": "^7.0.2"
   },
   "trustedDependencies": [

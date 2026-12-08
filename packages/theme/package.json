@@ -19,6 +19,6 @@
   "devDependencies": {
     "@kuma-mieru/tsconfig": "workspace:*",
     "@types/node": "26.6.11",
-    "tailwindcss": "^4.3.3"
+    "tailwindcss": "^4.3.5"
   }
 }
