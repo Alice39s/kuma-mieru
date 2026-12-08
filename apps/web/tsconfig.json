@@ -1,23 +1,12 @@
 {
-  "extends": "@kuma-mieru/tsconfig/nextjs.json",
   "compilerOptions": {
-    "paths": {
-      "@/*": ["./*"]
-    }
+    "target": "ES2022",
+    "module": "ESNext",
+    "moduleResolution": "bundler",
+    "strict": true,
+    "noEmit": true,
+    "skipLibCheck": true,
+    "types": ["bun"]
   },
-  "include": [
-    "next-env.d.ts",
-    "app",
-    "components",
-    "config",
-    "scripts",
-    "services",
-    "types",
-    "utils",
-    "proxy.ts",
-    "open-next.config.ts",
-    ".next/types/**/*.ts",
-    ".next/dev/types/**/*.ts"
-  ],
-  "exclude": ["node_modules", ".next", ".open-next"]
+  "include": ["src/**/*.ts", "tests/**/*.ts"]
 }
