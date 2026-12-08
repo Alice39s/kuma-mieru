@@ -1,14 +1,17 @@
 import { getConfig } from '@/config/api';
-import type { Config, GlobalConfig, Maintenance } from '@/types/config';
+import { createSwrCache } from '@/server/cache';
+import type { Config, GlobalConfig, Maintenance, PreloadData } from '@/types/config';
 import type { PageTabMeta, PageTabsStatusMatrix } from '@/types/page';
 import { ConfigError } from '@/utils/errors';
 import { buildIconProxyUrl } from '@/utils/icon-proxy';
 import { resolvePreloadDataFromHtml } from '@/utils/preload-data';
 import { cache } from 'react';
 import { ApiDataError, logApiError } from './utils/api-service';
-import { customFetchOptions, ensureUTCTimezone } from './utils/common';
+import { customFetchOptions, ensureUTCTimezone, upstreamCacheTtlMs } from './utils/common';
 import { customFetch } from './utils/fetch';
 import { classifyRequestError, extractHttpStatusDetails } from './utils/request-error';
+
+const preloadDataCache = createSwrCache<PreloadData>(upstreamCacheTtlMs);
 
 export interface GlobalConfigResult {
   success: boolean;
@@ -327,7 +330,11 @@ export const getUpstreamIconUrl = cache(async (config: Config): Promise<string |
   }
 });
 
-export async function getPreloadData(config: Config) {
+export function getPreloadData(config: Config): Promise<PreloadData> {
+  return preloadDataCache.get(config.htmlEndpoint, () => fetchPreloadData(config));
+}
+
+async function fetchPreloadData(config: Config): Promise<PreloadData> {
   try {
     const htmlResponse = await customFetch(config.htmlEndpoint, customFetchOptions);
 

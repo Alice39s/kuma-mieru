@@ -11,6 +11,7 @@
     "components",
     "config",
     "scripts",
+    "server",
     "services",
     "types",
     "utils",

@@ -67,6 +67,11 @@ export const isSsrStrictMode = parse(
   process.env.SSR_STRICT_MODE?.toLowerCase()
 );
 
+export const upstreamCacheTtlMs = parse(
+  envIntWithDefault('UPSTREAM_CACHE_TTL_MS', 15000, 0, 300000),
+  process.env.UPSTREAM_CACHE_TTL_MS
+);
+
 /**
  * Add UTC+0000 timezone to ISO date string if absent,
  * try resolving Uptime Kuma timezone offset...

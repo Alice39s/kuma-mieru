@@ -1,9 +1,7 @@
-import { createApiResponse } from '@/app/lib/api-utils';
+import { apiApp } from '@/server/app';
 
-export async function GET() {
-  // Directly return, dont need to cache
-  return createApiResponse(() => ({
-    status: 'ok',
-    uptime: process.uptime(),
-  }));
+export const runtime = 'nodejs';
+
+export function GET(request: Request) {
+  return apiApp.fetch(request);
 }
