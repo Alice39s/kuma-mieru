@@ -4,11 +4,20 @@ on:
   push:
     paths:
       - 'apps/web/package.json'
-      - '.github/workflows/release.yml'
     branches:
       - main
   # Manual Version Bump starts this workflow after pushing the new version.
   workflow_dispatch:
+    inputs:
+      from_tag:
+        description: 'Optional starting tag or commit for changelog diff'
+        required: false
+        type: string
+      dry_run:
+        description: 'Generate and print release notes without publishing'
+        required: false
+        type: boolean
+        default: false
 
 jobs:
   release:
@@ -23,128 +32,68 @@ jobs:
         with:
           fetch-depth: 0
 
-      - name: Set up Node.js
-        uses: actions/setup-node@v4
-        with:
-          node-version-file: .nvmrc
+      - name: Setup Bun
+        uses: oven-sh/setup-bun@v2
 
-      - name: Set environment variables
-        id: env_vars
-        run: |
-          echo "repo_name=${GITHUB_REPOSITORY,,}" >> $GITHUB_OUTPUT
-          echo "commit_url=${GITHUB_SERVER_URL}/${GITHUB_REPOSITORY}/commit" >> $GITHUB_OUTPUT
-          echo "profile_url=${GITHUB_SERVER_URL}" >> $GITHUB_OUTPUT
+      - name: Install workspace dependencies
+        run: bun install --frozen-lockfile
 
-      - name: Get version from package.json
+      - name: Read release version
         id: package_version
         run: |
-          echo "version=$(node -p "require('./apps/web/package.json').version")" >> $GITHUB_OUTPUT
+          version=$(bun -e "const pkg = await Bun.file('apps/web/package.json').json(); console.log(pkg.version);")
+          echo "version=$version" >> "$GITHUB_OUTPUT"
+          echo "tag=v$version" >> "$GITHUB_OUTPUT"
 
-      - name: Check if release exists
+      - name: Check if release already exists
         id: check_release
+        env:
+          GH_TOKEN: ${{ github.token }}
+          TAG: ${{ steps.package_version.outputs.tag }}
         run: |
-          latest_release=$(curl -s https://api.github.com/repos/${{ github.repository }}/releases/latest || echo '{"tag_name":"none"}')
-          latest_version=$(echo $latest_release | jq -r .tag_name | sed 's/^v//')
-          current_version=${{ steps.package_version.outputs.version }}
-
-          if [ "$latest_version" == "$current_version" ]; then
-            echo "version_exists=true" >> $GITHUB_OUTPUT
+          if gh release view "$TAG" --repo "${{ github.repository }}" >/dev/null 2>&1; then
+            echo "release_exists=true" >> "$GITHUB_OUTPUT"
+            echo "Release $TAG already exists; skipping."
           else
-            echo "version_exists=false" >> $GITHUB_OUTPUT
+            echo "release_exists=false" >> "$GITHUB_OUTPUT"
           fi
 
-      - name: Generate changelog
-        if: steps.check_release.outputs.version_exists == 'false'
-        id: changelog
+      - name: Generate release notes and collect visual assets
+        if: steps.check_release.outputs.release_exists == 'false' || inputs.dry_run == true
+        id: notes
         env:
-          COMMIT_URL: ${{ steps.env_vars.outputs.commit_url }}
-          PROFILE_URL: ${{ steps.env_vars.outputs.profile_url }}
+          GITHUB_TOKEN: ${{ github.token }}
+          GITHUB_REPOSITORY: ${{ github.repository }}
+          VERSION: ${{ steps.package_version.outputs.version }}
+          FROM_TAG: ${{ inputs.from_tag }}
         run: |
-          CHANGELOG=""
-          AUTHORS=""
+          mkdir -p .release-artifacts
+          ARGS=(--version "$VERSION" --repo "$GITHUB_REPOSITORY" --out .release-artifacts/release-notes.md --assets-out .release-artifacts/release-assets.txt)
+          if [ -n "$FROM_TAG" ]; then
+            ARGS+=(--from "$FROM_TAG")
+          fi
+          bun run release:notes -- "${ARGS[@]}"
+          echo "=== Release Notes Preview ==="
+          cat .release-artifacts/release-notes.md
+          echo "=== Visual Assets ==="
+          cat .release-artifacts/release-assets.txt || true
+          {
+            echo "assets<<EOF_ASSETS"
+            cat .release-artifacts/release-assets.txt || true
+            echo "EOF_ASSETS"
+          } >> "$GITHUB_OUTPUT"
 
-          # Function to add emoji based on commit message
-          add_emoji() {
-            local msg="$1"
-            local hash="$2"
-            case "$msg" in
-              *feat*|*特性*) echo "- ✨ [\`$msg\`]($COMMIT_URL/$hash)" ;;
-              *fix*|*修复*) echo "- 🐛 [\`$msg\`]($COMMIT_URL/$hash)" ;;
-              *docs*|*文档*) echo "- 📚 [\`$msg\`]($COMMIT_URL/$hash)" ;;
-              *style*|*样式*) echo "- 💎 [\`$msg\`]($COMMIT_URL/$hash)" ;;
-              *refactor*|*重构*) echo "- ♻️ [\`$msg\`]($COMMIT_URL/$hash)" ;;
-              *perf*|*性能*) echo "- ⚡️ [\`$msg\`]($COMMIT_URL/$hash)" ;;
-              *test*|*测试*) echo "- ✅ [\`$msg\`]($COMMIT_URL/$hash)" ;;
-              *chore*|*构建*) echo "- 🔧 [\`$msg\`]($COMMIT_URL/$hash)" ;;
-              *) echo "- 🔨 [\`$msg\`]($COMMIT_URL/$hash)" ;;
-            esac
-          }
-
-          # Get all commits and authors since last tag
-          LAST_TAG=$(git describe --tags --abbrev=0 2>/dev/null || git rev-list --max-parents=0 HEAD)
-          while IFS= read -r line; do
-            HASH=$(echo "$line" | cut -f1)
-            MSG=$(echo "$line" | cut -f2)
-            CHANGELOG="$CHANGELOG$(add_emoji "$MSG" "$HASH")\n"
-          done < <(git log --pretty=format:"%H%x09%s" $LAST_TAG..HEAD)
-
-          # Get unique authors
-          AUTHORS="\n\n## 👥 贡献者\n\n"
-          while IFS= read -r author; do
-            AUTHORS="$AUTHORS- [@$author]($PROFILE_URL/$author)\n"
-          done < <(git log $LAST_TAG..HEAD --format="%aN" | sort -u)
-
-          echo "CHANGELOG<<EOF" >> $GITHUB_OUTPUT
-          echo -e "$CHANGELOG$AUTHORS" >> $GITHUB_OUTPUT
-          echo "EOF" >> $GITHUB_OUTPUT
-
-      - name: Create Release
-        if: steps.check_release.outputs.version_exists == 'false'
-        uses: softprops/action-gh-release@v1
+      - name: Publish GitHub Release
+        if: steps.check_release.outputs.release_exists == 'false' && inputs.dry_run != true
+        uses: softprops/action-gh-release@v2
         env:
           VERSION: ${{ steps.package_version.outputs.version }}
-          REPO_NAME: ${{ steps.env_vars.outputs.repo_name }}
+          TAG: ${{ steps.package_version.outputs.tag }}
         with:
-          tag_name: v${{ env.VERSION }}
-          name: 🚀 Release v${{ env.VERSION }}
-          body: |
-            ## 📝 更新日志
-
-            ${{ steps.changelog.outputs.CHANGELOG }}
-
-            ## 🔄 更新指南
-
-            ### Docker
-
-            ```bash
-            # 拉取最新代码
-            git pull
-
-            # 停止并删除容器
-            docker stop kuma-mieru
-            docker rm kuma-mieru
-
-            # 拉取 v1 主版本通道镜像
-            docker pull ghcr.io/${{ env.REPO_NAME }}:1
-
-            # 启动容器
-            docker run -d \
-              --name kuma-mieru \
-              -p 3883:3000 \
-              -e UPTIME_KUMA_URLS=https://your_uptime_kuma_url/status/your_page_id \
-              -e KUMA_MIERU_TITLE="My Status Page" \
-              ghcr.io/${{ env.REPO_NAME }}:1
-            ```
-
-            ### Docker Compose
-
-            ```bash
-            # 拉取最新代码
-            git pull
-
-            # 更新镜像并启动容器
-            docker compose pull
-            docker compose up -d
-            ```
+          tag_name: ${{ env.TAG }}
+          name: 🚀 Release ${{ env.TAG }}
+          body_path: .release-artifacts/release-notes.md
+          files: ${{ steps.notes.outputs.assets }}
+          fail_on_unmatched_files: false
           draft: false
           prerelease: false
