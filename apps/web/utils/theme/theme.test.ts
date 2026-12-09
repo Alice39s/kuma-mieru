@@ -8,6 +8,7 @@ import {
   createDefaultThemeConfig,
   themeConfigSchema,
 } from '@/types/theme';
+import { buildThemeBootScript } from './boot-script';
 import {
   buildColorScaleVars,
   contrastRatio,
@@ -20,6 +21,7 @@ import { CUSTOM_CSS_MAX_BYTES, compileCustomCss } from './custom-css';
 import { resolveMd3Theme } from './md3-engine';
 import {
   buildShareUrl,
+  decodeEnvCustomCss,
   decodeThemeSharePayload,
   encodeThemeSharePayload,
   exportEnvSnippet,
@@ -199,11 +201,27 @@ describe('share payload and JSON import/export', () => {
     expect(shareUrl).toContain('t=');
   });
 
-  test('exports and validates JSON and .env snippets', () => {
-    const config = createDefaultThemeConfig({
-      defaultPreset: 'md3',
-      md3Seed: '#6750a4',
-      md3Variant: 'fidelity',
+  test('exports and validates JSON and full .env snippets with lossless Custom CSS escaping', () => {
+    const config = parse(themeConfigSchema, {
+      version: 1,
+      preset: 'md3',
+      md3: {
+        seedColor: '#6750a4',
+        variant: 'fidelity',
+        contrast: 0.5,
+        harmonizeStatus: false,
+      },
+      overrides: {
+        primary: '#2563eb',
+      },
+      geometry: {
+        radius: 'rounded',
+        density: 'compact',
+      },
+      customCss: {
+        enabled: true,
+        code: '.km-card[data-name="main"]::after {\n  content: "$ok";\n}',
+      },
     });
     const json = exportThemeJson(config);
     const parsed = parseThemeJson(json);
@@ -216,5 +234,29 @@ describe('share payload and JSON import/export', () => {
     expect(envSnippet).toContain('KUMA_MIERU_DEFAULT_THEME=md3');
     expect(envSnippet).toContain('KUMA_MIERU_MD3_SEED=#6750a4');
     expect(envSnippet).toContain('KUMA_MIERU_MD3_VARIANT=fidelity');
+    expect(envSnippet).toContain('KUMA_MIERU_MD3_CONTRAST=0.5');
+    expect(envSnippet).toContain('KUMA_MIERU_MD3_HARMONIZE_STATUS=false');
+    expect(envSnippet).toContain(`KUMA_MIERU_THEME_OVERRIDES='{"primary":"#2563eb"}'`);
+    expect(envSnippet).toContain(
+      `KUMA_MIERU_THEME_GEOMETRY='{"radius":"rounded","density":"compact"}'`
+    );
+
+    const cssMatch = envSnippet.match(/KUMA_MIERU_CUSTOM_CSS="([\s\S]*)"$/);
+    expect(cssMatch).not.toBeNull();
+    expect(decodeEnvCustomCss(cssMatch?.[1] ?? '')).toBe(config.customCss.code);
+  });
+
+  test('boot script only applies deployment snapshot and never reads client theme overrides', () => {
+    const script = buildThemeBootScript({
+      defaultPreset: 'vesper',
+      md3Seed: '#3b82f6',
+      md3Variant: 'tonal-spot',
+      customCss: '.km-monitor-card { opacity: 0.95; }',
+      allowUpstreamCustomCss: false,
+    });
+    expect(script).toContain('km-server-custom-css');
+    expect(script).not.toContain('km-user-custom-css');
+    expect(script).not.toContain('km-theme-boot-v1');
+    expect(script).not.toContain('km-theme-config-v1');
   });
 });

@@ -6,11 +6,15 @@ import { generatedConfigSchema, siteMetaSchema } from '../config/schemas';
 import type { SiteMeta } from '../config/schemas';
 import {
   DEFAULT_THEME_DEPLOYMENT_CONFIG,
+  MD3_CONTRAST_LEVELS,
   MD3_SCHEME_VARIANTS,
   THEME_PRESET_IDS,
   themeDeploymentConfigSchema,
+  themeGeometryOverridesSchema,
+  themeTokenOverridesSchema,
 } from '../types/theme';
 import { resolvePreloadDataFromHtml } from '../utils/preload-data';
+import { decodeEnvCustomCss } from '../utils/theme/share';
 import { getString, getBooleanWithSource } from './lib/env';
 import { resolveEndpointConfig } from './lib/uptime-kuma';
 
@@ -197,7 +201,11 @@ async function generateConfig() {
     const rawDefaultTheme = process.env.KUMA_MIERU_DEFAULT_THEME?.trim().toLowerCase();
     const rawMd3Seed = process.env.KUMA_MIERU_MD3_SEED?.trim();
     const rawMd3Variant = process.env.KUMA_MIERU_MD3_VARIANT?.trim().toLowerCase();
-    const rawCustomCss = process.env.KUMA_MIERU_CUSTOM_CSS?.replace(/\\n/g, '\n') ?? '';
+    const rawMd3Contrast = process.env.KUMA_MIERU_MD3_CONTRAST?.trim();
+    const rawMd3Harmonize = process.env.KUMA_MIERU_MD3_HARMONIZE_STATUS?.trim().toLowerCase();
+    const rawThemeOverrides = process.env.KUMA_MIERU_THEME_OVERRIDES?.trim();
+    const rawThemeGeometry = process.env.KUMA_MIERU_THEME_GEOMETRY?.trim();
+    const rawCustomCss = decodeEnvCustomCss(process.env.KUMA_MIERU_CUSTOM_CSS ?? '');
     const allowUpstreamCustomCss =
       process.env.KUMA_MIERU_ALLOW_UPSTREAM_CUSTOM_CSS?.trim().toLowerCase() === 'true';
 
@@ -219,10 +227,61 @@ async function generateConfig() {
       );
     }
 
+    let parsedMd3Contrast: (typeof MD3_CONTRAST_LEVELS)[number] | undefined;
+    if (rawMd3Contrast) {
+      const numericContrast = Number(rawMd3Contrast);
+      if (!MD3_CONTRAST_LEVELS.includes(numericContrast as (typeof MD3_CONTRAST_LEVELS)[number])) {
+        throw new Error(
+          `Invalid KUMA_MIERU_MD3_CONTRAST "${rawMd3Contrast}". Supported values: ${MD3_CONTRAST_LEVELS.join(', ')}`
+        );
+      }
+      parsedMd3Contrast = numericContrast as (typeof MD3_CONTRAST_LEVELS)[number];
+    }
+
+    let parsedMd3Harmonize: boolean | undefined;
+    if (rawMd3Harmonize) {
+      if (rawMd3Harmonize !== 'true' && rawMd3Harmonize !== 'false') {
+        throw new Error(
+          `Invalid KUMA_MIERU_MD3_HARMONIZE_STATUS "${rawMd3Harmonize}". Supported values: true, false`
+        );
+      }
+      parsedMd3Harmonize = rawMd3Harmonize === 'true';
+    }
+
+    let parsedOverrides: ReturnType<typeof parse<typeof themeTokenOverridesSchema>> | undefined;
+    if (rawThemeOverrides) {
+      let overridesJson: unknown;
+      try {
+        overridesJson = JSON.parse(rawThemeOverrides);
+      } catch (error) {
+        throw new Error(
+          `Invalid JSON in KUMA_MIERU_THEME_OVERRIDES: ${error instanceof Error ? error.message : String(error)}`
+        );
+      }
+      parsedOverrides = parse(themeTokenOverridesSchema, overridesJson);
+    }
+
+    let parsedGeometry: ReturnType<typeof parse<typeof themeGeometryOverridesSchema>> | undefined;
+    if (rawThemeGeometry) {
+      let geometryJson: unknown;
+      try {
+        geometryJson = JSON.parse(rawThemeGeometry);
+      } catch (error) {
+        throw new Error(
+          `Invalid JSON in KUMA_MIERU_THEME_GEOMETRY: ${error instanceof Error ? error.message : String(error)}`
+        );
+      }
+      parsedGeometry = parse(themeGeometryOverridesSchema, geometryJson);
+    }
+
     const themeDeployment = parse(themeDeploymentConfigSchema, {
       defaultPreset: rawDefaultTheme || DEFAULT_THEME_DEPLOYMENT_CONFIG.defaultPreset,
       md3Seed: rawMd3Seed || DEFAULT_THEME_DEPLOYMENT_CONFIG.md3Seed,
       md3Variant: rawMd3Variant || DEFAULT_THEME_DEPLOYMENT_CONFIG.md3Variant,
+      ...(parsedMd3Contrast !== undefined ? { md3Contrast: parsedMd3Contrast } : {}),
+      ...(parsedMd3Harmonize !== undefined ? { md3HarmonizeStatus: parsedMd3Harmonize } : {}),
+      ...(parsedOverrides ? { overrides: parsedOverrides } : {}),
+      ...(parsedGeometry ? { geometry: parsedGeometry } : {}),
       customCss: rawCustomCss,
       allowUpstreamCustomCss,
     });

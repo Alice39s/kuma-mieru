@@ -85,19 +85,52 @@ export function buildShareUrl(currentHref: string, config: ThemeConfig): string 
   return url.toString();
 }
 
-export function exportEnvSnippet(config: ThemeConfig): string {
-  const lines = [`KUMA_MIERU_DEFAULT_THEME=${config.preset}`];
+function compactRecord<T extends Record<string, unknown>>(record: T): Record<string, unknown> {
+  const entries = Object.entries(record).filter(([, value]) => value !== undefined);
+  return Object.fromEntries(entries);
+}
 
-  if (config.preset === 'md3') {
-    lines.push(`KUMA_MIERU_MD3_SEED=${config.md3.seedColor}`);
-    lines.push(`KUMA_MIERU_MD3_VARIANT=${config.md3.variant}`);
+export function decodeEnvCustomCss(raw: string): string {
+  if (!raw) return '';
+  return raw.replace(/\\(n|r|"|\\|\$)/g, (_match, seq: string) => {
+    if (seq === 'n') return '\n';
+    if (seq === 'r') return '\r';
+    return seq;
+  });
+}
+
+export function exportEnvSnippet(config: ThemeConfig): string {
+  const validated = parse(themeConfigSchema, config);
+  const lines = [`KUMA_MIERU_DEFAULT_THEME=${validated.preset}`];
+
+  if (validated.preset === 'md3') {
+    lines.push(`KUMA_MIERU_MD3_SEED=${validated.md3.seedColor}`);
+    lines.push(`KUMA_MIERU_MD3_VARIANT=${validated.md3.variant}`);
+    if (validated.md3.contrast !== 0) {
+      lines.push(`KUMA_MIERU_MD3_CONTRAST=${validated.md3.contrast}`);
+    }
+    if (!validated.md3.harmonizeStatus) {
+      lines.push('KUMA_MIERU_MD3_HARMONIZE_STATUS=false');
+    }
   }
 
-  if (config.customCss.enabled && config.customCss.code.trim()) {
-    const escaped = config.customCss.code
+  const overrides = compactRecord(validated.overrides);
+  if (Object.keys(overrides).length > 0) {
+    lines.push(`KUMA_MIERU_THEME_OVERRIDES='${JSON.stringify(overrides)}'`);
+  }
+
+  const geometry = compactRecord(validated.geometry);
+  if (Object.keys(geometry).length > 0) {
+    lines.push(`KUMA_MIERU_THEME_GEOMETRY='${JSON.stringify(geometry)}'`);
+  }
+
+  if (validated.customCss.enabled && validated.customCss.code.trim()) {
+    const escaped = validated.customCss.code
       .trim()
       .replace(/\\/g, '\\\\')
+      .replace(/\$/g, '\\$')
       .replace(/"/g, '\\"')
+      .replace(/\r/g, '\\r')
       .replace(/\n/g, '\\n');
     lines.push(`KUMA_MIERU_CUSTOM_CSS="${escaped}"`);
   }

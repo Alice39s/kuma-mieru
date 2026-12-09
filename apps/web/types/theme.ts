@@ -134,6 +134,10 @@ export const themeDeploymentConfigSchema = object({
   defaultPreset: optional(picklist(THEME_PRESET_IDS), 'default'),
   md3Seed: optional(hexColorSchema, '#3b82f6'),
   md3Variant: optional(picklist(MD3_SCHEME_VARIANTS), 'tonal-spot'),
+  md3Contrast: optional(md3ContrastSchema),
+  md3HarmonizeStatus: optional(boolean()),
+  overrides: optional(themeTokenOverridesSchema),
+  geometry: optional(themeGeometryOverridesSchema),
   customCss: optional(pipe(string(), maxLength(32_768)), ''),
   allowUpstreamCustomCss: optional(boolean(), false),
 });
@@ -226,7 +230,8 @@ export const DEFAULT_THEME_DEPLOYMENT_CONFIG: ThemeDeploymentConfig = {
 };
 
 export function createDefaultThemeConfig(
-  deployment: Partial<ThemeDeploymentConfig> = {}
+  deployment: Partial<ThemeDeploymentConfig> = {},
+  options?: { includeDeploymentCustomCss?: boolean }
 ): ThemeConfig {
   return parse(themeConfigSchema, {
     version: 1,
@@ -234,17 +239,16 @@ export function createDefaultThemeConfig(
     md3: {
       seedColor: deployment.md3Seed ?? DEFAULT_MD3_OPTIONS.seedColor,
       variant: deployment.md3Variant ?? DEFAULT_MD3_OPTIONS.variant,
-      contrast: 0,
-      harmonizeStatus: true,
+      contrast: deployment.md3Contrast ?? DEFAULT_MD3_OPTIONS.contrast,
+      harmonizeStatus: deployment.md3HarmonizeStatus ?? DEFAULT_MD3_OPTIONS.harmonizeStatus,
     },
-    overrides: {},
-    geometry: {},
+    overrides: deployment.overrides ?? {},
+    geometry: deployment.geometry ?? {},
     customCss: {
       enabled: true,
-      code: '',
+      code: options?.includeDeploymentCustomCss ? (deployment.customCss ?? '') : '',
     },
   });
 }
 
-export const THEME_STORAGE_KEY = 'km-theme-config-v1';
-export const THEME_BOOT_CACHE_KEY = 'km-theme-boot-v1';
+export const THEME_ADMIN_DRAFT_SESSION_KEY = 'km-theme-admin-draft-v1';
