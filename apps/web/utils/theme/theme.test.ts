@@ -379,6 +379,7 @@ describe('share payload and JSON import/export', () => {
         density: 'compact',
         fontStyle: 'mono',
         letterSpacing: 'tight',
+        cardView: 'lite',
       },
       customCss: {
         enabled: true,
@@ -404,7 +405,7 @@ describe('share payload and JSON import/export', () => {
     expect(parsedEnv.KUMA_MIERU_MD3_HARMONIZE_STATUS).toBe('false');
     expect(parsedEnv.KUMA_MIERU_THEME_OVERRIDES).toBe('{"primary":"#2563eb"}');
     expect(parsedEnv.KUMA_MIERU_THEME_GEOMETRY).toBe(
-      '{"radius":"none","surfaceStyle":"brutal","borderStyle":"bold","density":"compact","fontStyle":"mono","letterSpacing":"tight"}'
+      '{"radius":"none","surfaceStyle":"brutal","borderStyle":"bold","density":"compact","fontStyle":"mono","letterSpacing":"tight","cardView":"lite"}'
     );
     expect(decodeEnvCustomCss(parsedEnv.KUMA_MIERU_CUSTOM_CSS ?? '')).toBe(config.customCss.code);
   });

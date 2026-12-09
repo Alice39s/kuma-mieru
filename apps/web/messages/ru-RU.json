@@ -240,6 +240,11 @@
         "default": "Обычная",
         "relaxed": "Свободно"
       },
+      "cardView": "Вид карточек",
+      "cardViewOptions": {
+        "full": "Полный",
+        "lite": "Компактный"
+      },
       "monoNumeric": "Моноширинные цифры"
     },
     "css": {

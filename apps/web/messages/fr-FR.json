@@ -240,6 +240,11 @@
         "default": "Standard",
         "relaxed": "Aéré"
       },
+      "cardView": "Affichage des cartes",
+      "cardViewOptions": {
+        "full": "Complet",
+        "lite": "Compact"
+      },
       "monoNumeric": "Chiffres à chasse fixe"
     },
     "css": {

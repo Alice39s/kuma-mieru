@@ -14,6 +14,7 @@ import {
 
 import {
   BORDER_STYLES,
+  CARD_VIEW_MODES,
   CUSTOM_CSS_MAX_BYTES,
   DEFAULT_MD3_OPTIONS,
   DENSITY_MODES,
@@ -66,6 +67,7 @@ export const themeGeometryOverridesSchema = object({
   monoNumeric: optional(boolean()),
   fontStyle: optional(picklist(FONT_STYLES)),
   letterSpacing: optional(picklist(LETTER_SPACINGS)),
+  cardView: optional(picklist(CARD_VIEW_MODES)),
 });
 
 const customCssByteLengthSchema = pipe(

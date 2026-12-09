@@ -240,6 +240,11 @@
         "default": "標準",
         "relaxed": "ゆったり"
       },
+      "cardView": "カード表示",
+      "cardViewOptions": {
+        "full": "フル表示",
+        "lite": "コンパクト表示"
+      },
       "monoNumeric": "等幅・等幅数字を使用"
     },
     "css": {

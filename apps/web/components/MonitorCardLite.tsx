@@ -53,6 +53,7 @@ export function MonitorCardLite({
       whileHover={isHome ? { y: -3, transition: { duration: 0.2 } } : {}}
     >
       <Card
+        data-km-title={monitor.name}
         className={clsx('km-monitor-card w-full h-auto', isHome && 'cursor-pointer transition-all')}
       >
         <CardBody className="km-card-body py-2 px-4">

@@ -240,6 +240,11 @@
         "default": "Padrão",
         "relaxed": "Ampla"
       },
+      "cardView": "Visualização dos cartões",
+      "cardViewOptions": {
+        "full": "Completo",
+        "lite": "Compacto"
+      },
       "monoNumeric": "Números monoespaçados"
     },
     "css": {

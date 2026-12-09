@@ -240,6 +240,11 @@
         "default": "기본",
         "relaxed": "여유"
       },
+      "cardView": "카드 보기",
+      "cardViewOptions": {
+        "full": "전체 보기",
+        "lite": "간략 보기"
+      },
       "monoNumeric": "고정폭 숫자 정렬"
     },
     "css": {
