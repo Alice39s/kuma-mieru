@@ -1,10 +1,9 @@
 import { Hono } from 'hono';
 import { safeParse } from 'valibot';
+
+import { ADMIN_API_ROUTES, ADMIN_NO_STORE_HEADERS, ADMIN_TOKEN_LIMITS } from '@/constants/admin';
+import type { AdminRouteBindings, CreateAdminRoutesOptions } from '@/types/admin';
 import {
-  ADMIN_NO_STORE_HEADERS,
-  type LoginRateLimiter,
-  type SessionRevocationStore,
-  adminLoginBodySchema,
   buildClearAdminCookieHeaders,
   buildSetAdminCookieHeader,
   createLoginRateLimiter,
@@ -18,19 +17,7 @@ import {
   verifyAdminToken,
   verifySameOriginMutation,
 } from './admin-auth';
-
-const MAX_LOGIN_BODY_BYTES = 4096;
-
-export interface AdminRouteBindings {
-  remoteIp?: string | null;
-}
-
-export interface CreateAdminRoutesOptions {
-  getEnv?: () => Record<string, string | undefined>;
-  rateLimiter?: LoginRateLimiter;
-  revocations?: SessionRevocationStore;
-  now?: () => number;
-}
+import { adminLoginBodySchema } from './admin-schemas';
 
 function buildAdminJsonResponse(
   body: Record<string, unknown>,
@@ -64,7 +51,7 @@ export function createAdminRoutes(options: CreateAdminRoutesOptions = {}) {
 
   const app = new Hono<{ Bindings: AdminRouteBindings }>();
 
-  app.get('/api/admin/session', c => {
+  app.get(ADMIN_API_ROUTES.session, c => {
     const authConfig = getAdminAuthConfig(getEnv());
     if (!authConfig.enabled) {
       return buildAdminJsonResponse({ enabled: false, authenticated: false }, 200);
@@ -96,7 +83,7 @@ export function createAdminRoutes(options: CreateAdminRoutesOptions = {}) {
     );
   });
 
-  app.post('/api/admin/login', async c => {
+  app.post(ADMIN_API_ROUTES.login, async c => {
     const authConfig = getAdminAuthConfig(getEnv());
     if (!authConfig.enabled) {
       return buildAdminJsonResponse({ ok: false, error: 'not_found' }, 404);
@@ -114,7 +101,10 @@ export function createAdminRoutes(options: CreateAdminRoutesOptions = {}) {
     const contentLengthHeader = c.req.header('content-length');
     if (contentLengthHeader) {
       const declaredLength = Number.parseInt(contentLengthHeader, 10);
-      if (Number.isFinite(declaredLength) && declaredLength > MAX_LOGIN_BODY_BYTES) {
+      if (
+        Number.isFinite(declaredLength) &&
+        declaredLength > ADMIN_TOKEN_LIMITS.maxLoginBodyBytes
+      ) {
         return buildAdminJsonResponse({ ok: false, error: 'payload_too_large' }, 413);
       }
     }
@@ -145,7 +135,7 @@ export function createAdminRoutes(options: CreateAdminRoutesOptions = {}) {
       return buildAdminJsonResponse({ ok: false, error: 'invalid_request' }, 400);
     }
 
-    if (Buffer.byteLength(rawBody, 'utf8') > MAX_LOGIN_BODY_BYTES) {
+    if (Buffer.byteLength(rawBody, 'utf8') > ADMIN_TOKEN_LIMITS.maxLoginBodyBytes) {
       return buildAdminJsonResponse({ ok: false, error: 'payload_too_large' }, 413);
     }
 
@@ -211,7 +201,7 @@ export function createAdminRoutes(options: CreateAdminRoutesOptions = {}) {
     );
   });
 
-  app.post('/api/admin/logout', c => {
+  app.post(ADMIN_API_ROUTES.logout, c => {
     const authConfig = getAdminAuthConfig(getEnv());
     const trustProxy = authConfig.enabled ? authConfig.trustProxy : false;
 

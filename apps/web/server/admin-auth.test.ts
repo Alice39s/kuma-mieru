@@ -1,7 +1,8 @@
 import { describe, expect, test } from 'bun:test';
+
+import { ADMIN_API_ROUTES, ADMIN_COOKIE_NAMES } from '@/constants/admin';
+import type { AdminSessionResponse } from '@/types/admin';
 import {
-  ADMIN_COOKIE_NAME_INSECURE,
-  ADMIN_COOKIE_NAME_SECURE,
   createLoginRateLimiter,
   createRevocationStore,
   getAdminAuthConfig,
@@ -85,10 +86,10 @@ describe('admin auth primitives', () => {
   test('detects admin session cookies for gateway cache bypass', () => {
     expect(hasAdminSessionCookie(null)).toBe(false);
     expect(hasAdminSessionCookie('NEXT_LOCALE=zh-CN')).toBe(false);
-    expect(hasAdminSessionCookie(`NEXT_LOCALE=en-US; ${ADMIN_COOKIE_NAME_INSECURE}=v1.a.b`)).toBe(
+    expect(hasAdminSessionCookie(`NEXT_LOCALE=en-US; ${ADMIN_COOKIE_NAMES.insecure}=v1.a.b`)).toBe(
       true
     );
-    expect(hasAdminSessionCookie(`${ADMIN_COOKIE_NAME_SECURE}=v1.a.b`)).toBe(true);
+    expect(hasAdminSessionCookie(`${ADMIN_COOKIE_NAMES.secure}=v1.a.b`)).toBe(true);
   });
 
   test('enforces strict same-origin mutation checks', () => {
@@ -129,14 +130,16 @@ describe('admin HTTP endpoints security', () => {
   test('hides login endpoint and reports disabled when token is unset', async () => {
     const app = createAdminRoutes({ getEnv: () => ({}) });
 
-    const sessionRes = await app.fetch(new Request('https://status.example.com/api/admin/session'));
+    const sessionRes = await app.fetch(
+      new Request(`https://status.example.com${ADMIN_API_ROUTES.session}`)
+    );
     expect(sessionRes.status).toBe(200);
     expect(await sessionRes.json()).toEqual({ enabled: false, authenticated: false });
     expect(sessionRes.headers.get('cache-control')).toContain('no-store');
     expect(sessionRes.headers.get('x-robots-tag')).toContain('noindex');
 
     const loginRes = await app.fetch(
-      new Request('https://status.example.com/api/admin/login', {
+      new Request(`https://status.example.com${ADMIN_API_ROUTES.login}`, {
         method: 'POST',
         headers: {
           'Content-Type': 'application/json',
@@ -173,7 +176,7 @@ describe('admin HTTP endpoints security', () => {
 
     expect(loginRes.status).toBe(200);
     const setCookie = loginRes.headers.get('set-cookie');
-    expect(setCookie).toContain(`${ADMIN_COOKIE_NAME_SECURE}=`);
+    expect(setCookie).toContain(`${ADMIN_COOKIE_NAMES.secure}=`);
     expect(setCookie).toContain('HttpOnly');
     expect(setCookie).toContain('SameSite=Strict');
     expect(setCookie).toContain('Secure');
@@ -182,15 +185,11 @@ describe('admin HTTP endpoints security', () => {
     const cookiePair = extractCookiePair(setCookie);
 
     const sessionRes = await app.fetch(
-      new Request('https://status.example.com/api/admin/session', {
+      new Request(`https://status.example.com${ADMIN_API_ROUTES.session}`, {
         headers: { Cookie: cookiePair },
       })
     );
-    const sessionBody = (await sessionRes.json()) as {
-      enabled: boolean;
-      authenticated: boolean;
-      expiresAt?: number;
-    };
+    const sessionBody = (await sessionRes.json()) as AdminSessionResponse;
     expect(sessionBody.enabled).toBe(true);
     expect(sessionBody.authenticated).toBe(true);
     expect(typeof sessionBody.expiresAt).toBe('number');

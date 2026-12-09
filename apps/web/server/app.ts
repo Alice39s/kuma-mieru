@@ -11,8 +11,9 @@ import { upstreamCacheTtlMs } from '@/services/utils/common';
 import { customFetch } from '@/services/utils/fetch';
 import { buildIconProxyUrl } from '@/utils/icon-proxy';
 import { normalizeBaseUrl } from '@/utils/url';
+import type { AdminRouteBindings } from '@/types/admin';
 import { Hono } from 'hono';
-import { createAdminRoutes, type AdminRouteBindings } from './admin-routes';
+import { createAdminRoutes } from './admin-routes';
 import {
   buildPrecompressedPayload,
   createSwrCache,

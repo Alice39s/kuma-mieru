@@ -116,3 +116,22 @@ export interface MonitorCardProps {
   isLiteView?: boolean;
   disableViewToggle?: boolean;
 }
+
+export type MonitorStatusKey = 'up' | 'down' | 'pending' | 'maintenance' | 'unknown';
+
+export interface StatusVisualConfig {
+  chartColor: 'success' | 'warning' | 'danger' | 'primary' | 'default';
+  ringFill: string;
+  iconClassName: string;
+  valueClassName: string;
+}
+
+export interface MonitorStatusCounts {
+  total: number;
+  up: number;
+  down: number;
+  pending: number;
+  maintenance: number;
+  unknown: number;
+  abnormal: number;
+}

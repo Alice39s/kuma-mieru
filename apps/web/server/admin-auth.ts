@@ -1,99 +1,36 @@
 import { createHash, createHmac, randomBytes, timingSafeEqual } from 'node:crypto';
+import { safeParse } from 'valibot';
+
 import {
-  integer,
-  literal,
-  maxLength,
-  minLength,
-  number,
-  object,
-  pipe,
-  safeParse,
-  string,
-} from 'valibot';
-
-export const MIN_ADMIN_TOKEN_LENGTH = 32;
-export const MAX_ADMIN_TOKEN_INPUT_LENGTH = 512;
-export const DEFAULT_ADMIN_SESSION_TTL_SECONDS = 1800;
-export const MIN_ADMIN_SESSION_TTL_SECONDS = 60;
-export const MAX_ADMIN_SESSION_TTL_SECONDS = 86_400;
-
-export const ADMIN_COOKIE_NAME_INSECURE = 'kuma_mieru_admin';
-export const ADMIN_COOKIE_NAME_SECURE = '__Host-kuma_mieru_admin';
-
-const SESSION_KEY_DOMAIN = 'kuma-mieru:admin-session:v1';
-const BASE64URL_PATTERN = /^[A-Za-z0-9_-]+$/;
-const MAX_SESSION_COOKIE_LENGTH = 512;
-
-export const ADMIN_NO_STORE_HEADERS: Record<string, string> = {
-  'Cache-Control': 'no-store, no-cache, must-revalidate, private',
-  Pragma: 'no-cache',
-  Expires: '0',
-  Vary: 'Cookie, Origin',
-  'X-Content-Type-Options': 'nosniff',
-  'X-Robots-Tag': 'noindex, nofollow',
-};
-
-export interface AdminAuthDisabledConfig {
-  enabled: false;
-  reason: 'unset' | 'too_short';
-}
-
-export interface AdminAuthEnabledConfig {
-  enabled: true;
-  token: string;
-  sessionTtlSeconds: number;
-  trustProxy: boolean;
-}
-
-export type AdminAuthConfig = AdminAuthDisabledConfig | AdminAuthEnabledConfig;
-
-export interface VerifiedAdminSession {
-  jti: string;
-  issuedAt: number;
-  expiresAt: number;
-}
-
-export interface IssuedAdminSession {
-  cookieValue: string;
-  jti: string;
-  expiresAt: number;
-}
-
-export interface LoginRateLimitResult {
-  allowed: boolean;
-  retryAfterSeconds: number;
-}
-
-export interface LoginRateLimiter {
-  check: (clientKey: string, nowMs?: number) => LoginRateLimitResult;
-  recordFailure: (clientKey: string, nowMs?: number) => LoginRateLimitResult;
-  recordSuccess: (clientKey: string) => void;
-}
-
-export interface SessionRevocationStore {
-  revoke: (jti: string, expiresAtMs: number, nowMs?: number) => void;
-  isRevoked: (jti: string, nowMs?: number) => boolean;
-}
-
-const sessionPayloadSchema = object({
-  v: literal(1),
-  iat: pipe(number(), integer()),
-  exp: pipe(number(), integer()),
-  jti: pipe(string(), minLength(16), maxLength(64)),
-});
-
-export const adminLoginBodySchema = object({
-  token: pipe(string(), minLength(1), maxLength(MAX_ADMIN_TOKEN_INPUT_LENGTH)),
-});
+  ADMIN_COOKIE_NAMES,
+  ADMIN_ENV_KEYS,
+  ADMIN_RATE_LIMIT_DEFAULTS,
+  ADMIN_REVOCATION_MAX_ENTRIES,
+  ADMIN_SESSION_KEY_DOMAIN,
+  ADMIN_SESSION_TTL,
+  ADMIN_TOKEN_LIMITS,
+  BASE64URL_PATTERN,
+  VALID_IP_CANDIDATE_PATTERN,
+} from '@/constants/admin';
+import type {
+  AdminAuthConfig,
+  IssuedAdminSession,
+  LoginRateLimitResult,
+  LoginRateLimiter,
+  LoginRateLimiterOptions,
+  SessionRevocationStore,
+  VerifiedAdminSession,
+} from '@/types/admin';
+import { adminSessionPayloadSchema } from './admin-schemas';
 
 let hasWarnedShortToken = false;
 
 function parseSessionTtlSeconds(raw: string | undefined): number {
-  if (!raw) return DEFAULT_ADMIN_SESSION_TTL_SECONDS;
+  if (!raw) return ADMIN_SESSION_TTL.defaultSeconds;
   const parsed = Number.parseInt(raw.trim(), 10);
-  if (!Number.isFinite(parsed)) return DEFAULT_ADMIN_SESSION_TTL_SECONDS;
-  if (parsed < MIN_ADMIN_SESSION_TTL_SECONDS || parsed > MAX_ADMIN_SESSION_TTL_SECONDS) {
-    return DEFAULT_ADMIN_SESSION_TTL_SECONDS;
+  if (!Number.isFinite(parsed)) return ADMIN_SESSION_TTL.defaultSeconds;
+  if (parsed < ADMIN_SESSION_TTL.minSeconds || parsed > ADMIN_SESSION_TTL.maxSeconds) {
+    return ADMIN_SESSION_TTL.defaultSeconds;
   }
   return parsed;
 }
@@ -101,16 +38,16 @@ function parseSessionTtlSeconds(raw: string | undefined): number {
 export function getAdminAuthConfig(
   sourceEnv: Record<string, string | undefined> = process.env
 ): AdminAuthConfig {
-  const token = sourceEnv.KUMA_MIERU_ADMIN_TOKEN?.trim() ?? '';
+  const token = sourceEnv[ADMIN_ENV_KEYS.token]?.trim() ?? '';
   if (!token) {
     return { enabled: false, reason: 'unset' };
   }
 
-  if (token.length < MIN_ADMIN_TOKEN_LENGTH) {
+  if (token.length < ADMIN_TOKEN_LIMITS.minLength) {
     if (!hasWarnedShortToken) {
       hasWarnedShortToken = true;
       console.warn(
-        `[admin-auth] KUMA_MIERU_ADMIN_TOKEN must be at least ${MIN_ADMIN_TOKEN_LENGTH} characters; admin mode stays disabled.`
+        `[admin-auth] ${ADMIN_ENV_KEYS.token} must be at least ${ADMIN_TOKEN_LIMITS.minLength} characters; admin mode stays disabled.`
       );
     }
     return { enabled: false, reason: 'too_short' };
@@ -119,8 +56,8 @@ export function getAdminAuthConfig(
   return {
     enabled: true,
     token,
-    sessionTtlSeconds: parseSessionTtlSeconds(sourceEnv.KUMA_MIERU_ADMIN_SESSION_TTL_SECONDS),
-    trustProxy: sourceEnv.KUMA_MIERU_TRUST_PROXY?.trim().toLowerCase() === 'true',
+    sessionTtlSeconds: parseSessionTtlSeconds(sourceEnv[ADMIN_ENV_KEYS.sessionTtlSeconds]),
+    trustProxy: sourceEnv[ADMIN_ENV_KEYS.trustProxy]?.trim().toLowerCase() === 'true',
   };
 }
 
@@ -142,7 +79,7 @@ export function verifyAdminToken(candidate: string, expected: string): boolean {
 }
 
 function deriveSessionSigningKey(token: string): Buffer {
-  return createHmac('sha256', token).update(SESSION_KEY_DOMAIN).digest();
+  return createHmac('sha256', token).update(ADMIN_SESSION_KEY_DOMAIN).digest();
 }
 
 function signPayloadSegment(signingKey: Buffer, payloadSegment: string): string {
@@ -156,8 +93,8 @@ export function issueAdminSessionToken(
 ): IssuedAdminSession {
   const issuedAtSec = Math.floor(nowMs / 1000);
   const clampedTtl = Math.min(
-    Math.max(Math.floor(ttlSeconds), MIN_ADMIN_SESSION_TTL_SECONDS),
-    MAX_ADMIN_SESSION_TTL_SECONDS
+    Math.max(Math.floor(ttlSeconds), ADMIN_SESSION_TTL.minSeconds),
+    ADMIN_SESSION_TTL.maxSeconds
   );
   const expiresAtSec = issuedAtSec + clampedTtl;
   const jti = randomBytes(16).toString('base64url');
@@ -183,7 +120,7 @@ export function verifyAdminSessionToken(
   revocations: SessionRevocationStore,
   nowMs = Date.now()
 ): VerifiedAdminSession | null {
-  if (!cookieValue || cookieValue.length > MAX_SESSION_COOKIE_LENGTH) {
+  if (!cookieValue || cookieValue.length > ADMIN_TOKEN_LIMITS.maxCookieLength) {
     return null;
   }
 
@@ -221,20 +158,14 @@ export function verifyAdminSessionToken(
     return null;
   }
 
-  const result = safeParse(sessionPayloadSchema, parsedJson);
+  const result = safeParse(adminSessionPayloadSchema, parsedJson);
   if (!result.success) {
     return null;
   }
 
   const { iat, exp, jti } = result.output;
   const nowSec = Math.floor(nowMs / 1000);
-  if (iat > nowSec + 5) {
-    return null;
-  }
-  if (exp <= nowSec) {
-    return null;
-  }
-  if (exp - iat > MAX_ADMIN_SESSION_TTL_SECONDS) {
+  if (iat > nowSec + 5 || exp <= nowSec || exp - iat > ADMIN_SESSION_TTL.maxSeconds) {
     return null;
   }
   if (revocations.isRevoked(jti, nowMs)) {
@@ -248,7 +179,9 @@ export function verifyAdminSessionToken(
   };
 }
 
-export function createRevocationStore(maxEntries = 2048): SessionRevocationStore {
+export function createRevocationStore(
+  maxEntries = ADMIN_REVOCATION_MAX_ENTRIES
+): SessionRevocationStore {
   const revoked = new Map<string, number>();
 
   function prune(nowMs: number) {
@@ -289,20 +222,13 @@ interface FailureBucket {
   lockedUntilMs: number;
 }
 
-export interface LoginRateLimiterOptions {
-  maxFailures?: number;
-  windowMs?: number;
-  lockMs?: number;
-  maxGlobalFailures?: number;
-  maxEntries?: number;
-}
-
 export function createLoginRateLimiter(options: LoginRateLimiterOptions = {}): LoginRateLimiter {
-  const maxFailures = options.maxFailures ?? 5;
-  const windowMs = options.windowMs ?? 15 * 60_000;
-  const lockMs = options.lockMs ?? 15 * 60_000;
-  const maxGlobalFailures = options.maxGlobalFailures ?? 40;
-  const maxEntries = options.maxEntries ?? 2048;
+  const maxFailures = options.maxFailures ?? ADMIN_RATE_LIMIT_DEFAULTS.maxFailures;
+  const windowMs = options.windowMs ?? ADMIN_RATE_LIMIT_DEFAULTS.windowMs;
+  const lockMs = options.lockMs ?? ADMIN_RATE_LIMIT_DEFAULTS.lockMs;
+  const maxGlobalFailures =
+    options.maxGlobalFailures ?? ADMIN_RATE_LIMIT_DEFAULTS.maxGlobalFailures;
+  const maxEntries = options.maxEntries ?? ADMIN_RATE_LIMIT_DEFAULTS.maxEntries;
 
   const clientBuckets = new Map<string, FailureBucket>();
   let globalBucket: FailureBucket = { count: 0, windowStartMs: 0, lockedUntilMs: 0 };
@@ -395,7 +321,7 @@ export function parseCookieHeader(cookieHeader: string | null): Map<string, stri
 export function hasAdminSessionCookie(cookieHeader: string | null): boolean {
   if (!cookieHeader) return false;
   const cookies = parseCookieHeader(cookieHeader);
-  return cookies.has(ADMIN_COOKIE_NAME_SECURE) || cookies.has(ADMIN_COOKIE_NAME_INSECURE);
+  return cookies.has(ADMIN_COOKIE_NAMES.secure) || cookies.has(ADMIN_COOKIE_NAMES.insecure);
 }
 
 export function extractAdminSessionCookie(
@@ -404,9 +330,11 @@ export function extractAdminSessionCookie(
 ): string | null {
   const cookies = parseCookieHeader(cookieHeader);
   if (preferSecure) {
-    return cookies.get(ADMIN_COOKIE_NAME_SECURE) ?? cookies.get(ADMIN_COOKIE_NAME_INSECURE) ?? null;
+    return (
+      cookies.get(ADMIN_COOKIE_NAMES.secure) ?? cookies.get(ADMIN_COOKIE_NAMES.insecure) ?? null
+    );
   }
-  return cookies.get(ADMIN_COOKIE_NAME_INSECURE) ?? cookies.get(ADMIN_COOKIE_NAME_SECURE) ?? null;
+  return cookies.get(ADMIN_COOKIE_NAMES.insecure) ?? cookies.get(ADMIN_COOKIE_NAMES.secure) ?? null;
 }
 
 export function isSecureRequest(req: Request, trustProxy: boolean): boolean {
@@ -438,7 +366,7 @@ export function buildSetAdminCookieHeader(
   ttlSeconds: number,
   secure: boolean
 ): string {
-  const name = secure ? ADMIN_COOKIE_NAME_SECURE : ADMIN_COOKIE_NAME_INSECURE;
+  const name = secure ? ADMIN_COOKIE_NAMES.secure : ADMIN_COOKIE_NAMES.insecure;
   const attrs = [
     `${name}=${cookieValue}`,
     'Path=/',
@@ -454,8 +382,8 @@ export function buildSetAdminCookieHeader(
 
 export function buildClearAdminCookieHeaders(): string[] {
   return [
-    `${ADMIN_COOKIE_NAME_INSECURE}=; Path=/; HttpOnly; SameSite=Strict; Max-Age=0`,
-    `${ADMIN_COOKIE_NAME_SECURE}=; Path=/; HttpOnly; SameSite=Strict; Secure; Max-Age=0`,
+    `${ADMIN_COOKIE_NAMES.insecure}=; Path=/; HttpOnly; SameSite=Strict; Max-Age=0`,
+    `${ADMIN_COOKIE_NAMES.secure}=; Path=/; HttpOnly; SameSite=Strict; Secure; Max-Age=0`,
   ];
 }
 
@@ -542,8 +470,6 @@ export function verifySameOriginMutation(req: Request, trustProxy: boolean): boo
   return false;
 }
 
-const VALID_IP_CANDIDATE = /^[0-9a-fA-F:.]{3,64}$/;
-
 export function resolveClientRateLimitKey(
   req: Request,
   trustProxy: boolean,
@@ -551,17 +477,17 @@ export function resolveClientRateLimitKey(
 ): string {
   if (trustProxy) {
     const cfIp = req.headers.get('cf-connecting-ip')?.trim();
-    if (cfIp && VALID_IP_CANDIDATE.test(cfIp)) return `ip:${cfIp}`;
+    if (cfIp && VALID_IP_CANDIDATE_PATTERN.test(cfIp)) return `ip:${cfIp}`;
 
     const realIp = req.headers.get('x-real-ip')?.trim();
-    if (realIp && VALID_IP_CANDIDATE.test(realIp)) return `ip:${realIp}`;
+    if (realIp && VALID_IP_CANDIDATE_PATTERN.test(realIp)) return `ip:${realIp}`;
 
     const forwardedFor = req.headers.get('x-forwarded-for')?.split(',')[0]?.trim();
-    if (forwardedFor && VALID_IP_CANDIDATE.test(forwardedFor)) return `ip:${forwardedFor}`;
+    if (forwardedFor && VALID_IP_CANDIDATE_PATTERN.test(forwardedFor)) return `ip:${forwardedFor}`;
   }
 
   const normalizedDirect = directIp?.trim();
-  if (normalizedDirect && VALID_IP_CANDIDATE.test(normalizedDirect)) {
+  if (normalizedDirect && VALID_IP_CANDIDATE_PATTERN.test(normalizedDirect)) {
     return `direct:${normalizedDirect}`;
   }
 
