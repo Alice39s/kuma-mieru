@@ -1,6 +1,8 @@
 import type {
   BorderStyle,
   CustomCssSnippet,
+  FontStyle,
+  LetterSpacing,
   Md3Options,
   RadiusPreset,
   SurfaceStyle,
@@ -8,9 +10,21 @@ import type {
   ThemePresetId,
 } from '@/types/theme';
 
+export const THEME_PRESET_CATEGORIES = [
+  'system',
+  'classic',
+  'minimal',
+  'editorial',
+  'nature',
+  'expressive',
+  'retro',
+] as const;
+
 export const THEME_PRESET_IDS = [
+  // System
   'default',
   'md3',
+  // Classic Editor
   'catppuccin',
   'dracula',
   'everforest',
@@ -21,16 +35,55 @@ export const THEME_PRESET_IDS = [
   'tokyo-night',
   'solarized',
   'vesper',
+  // Minimal & Brand
+  'modern-minimal',
+  'vercel',
+  'claude',
+  'supabase',
+  'twitter',
+  'clean-slate',
+  'graphite',
+  'mono',
+  // Warm & Editorial
+  'amber-minimal',
+  'mocha-mousse',
+  'caffeine',
+  'vintage-paper',
+  'elegant-luxury',
+  'solar-dusk',
+  'starry-night',
+  'tangerine',
+  // Nature & Serene
+  'nature',
+  'sage-garden',
+  'kodama-grove',
+  'ocean-breeze',
+  // Expressive & Tactile
+  'neo-brutalism',
+  'claymorphism',
+  'violet-bloom',
+  'amethyst-haze',
+  't3-chat',
+  'pastel-dreams',
+  'sunset-horizon',
+  'soft-pop',
+  'bubblegum',
+  // Retro & Cyber
+  'cyberpunk',
+  'doom-64',
+  'perpetuity',
+  'darkmatter',
 ] as const;
 
 export const QUICK_THEME_PRESET_IDS: readonly ThemePresetId[] = [
   'default',
   'md3',
+  'vercel',
+  'claude',
+  'neo-brutalism',
+  'claymorphism',
   'catppuccin',
   'dracula',
-  'everforest',
-  'gruvbox-material',
-  'nord',
   'tokyo-night',
   'vesper',
 ];
@@ -38,10 +91,12 @@ export const QUICK_THEME_PRESET_IDS: readonly ThemePresetId[] = [
 export const COLOR_MODES = ['light', 'dark', 'system'] as const;
 export const MD3_SCHEME_VARIANTS = ['tonal-spot', 'fidelity', 'expressive', 'neutral'] as const;
 export const MD3_CONTRAST_LEVELS = [0, 0.5, 1] as const;
-export const SURFACE_STYLES = ['flat', 'soft', 'elevated'] as const;
+export const SURFACE_STYLES = ['flat', 'soft', 'elevated', 'clay', 'brutal'] as const;
 export const DENSITY_MODES = ['compact', 'default', 'relaxed'] as const;
-export const BORDER_STYLES = ['none', 'subtle', 'crisp'] as const;
-export const RADIUS_PRESETS = ['sharp', 'subtle', 'rounded', 'pill'] as const;
+export const BORDER_STYLES = ['none', 'subtle', 'crisp', 'bold'] as const;
+export const RADIUS_PRESETS = ['none', 'sharp', 'subtle', 'rounded', 'pill'] as const;
+export const FONT_STYLES = ['sans', 'serif', 'mono'] as const;
+export const LETTER_SPACINGS = ['tight', 'normal', 'wide'] as const;
 export const THEME_ACCESS_MODES = ['locked', 'demo', 'admin'] as const;
 
 export const HEX_COLOR_PATTERN = /^#(?:[0-9a-fA-F]{6})$/;
@@ -151,6 +206,13 @@ export const THEME_RADIUS_VALUES: Record<
   RadiusPreset,
   { small: string; medium: string; large: string; card: string; control: string }
 > = {
+  none: {
+    small: '0px',
+    medium: '0px',
+    large: '0px',
+    card: '0px',
+    control: '0px',
+  },
   sharp: {
     small: '4px',
     medium: '6px',
@@ -173,10 +235,10 @@ export const THEME_RADIUS_VALUES: Record<
     control: '12px',
   },
   pill: {
-    small: '8px',
-    medium: '12px',
-    large: '16px',
-    card: '16px',
+    small: '10px',
+    medium: '14px',
+    large: '20px',
+    card: '18px',
     control: '9999px',
   },
 };
@@ -224,12 +286,55 @@ export const THEME_SURFACE_SHADOWS: Record<
       large: '0 20px 44px -6px rgba(0, 0, 0, 0.68)',
     },
   },
+  clay: {
+    light: {
+      small:
+        'inset 0 1px 0 0 rgba(255, 255, 255, 0.72), 2px 4px 12px 1px rgba(15, 23, 42, 0.09), 0 2px 4px 0 rgba(15, 23, 42, 0.05)',
+      medium:
+        'inset 0 1px 0 0 rgba(255, 255, 255, 0.75), 4px 8px 22px 2px rgba(15, 23, 42, 0.12), 0 3px 8px 0 rgba(15, 23, 42, 0.06)',
+      large:
+        'inset 0 1px 0 0 rgba(255, 255, 255, 0.78), 6px 14px 34px 4px rgba(15, 23, 42, 0.16), 0 6px 14px 0 rgba(15, 23, 42, 0.08)',
+    },
+    dark: {
+      small:
+        'inset 0 1px 0 0 rgba(255, 255, 255, 0.08), 2px 5px 14px 1px rgba(0, 0, 0, 0.48), 0 2px 4px 0 rgba(0, 0, 0, 0.36)',
+      medium:
+        'inset 0 1px 0 0 rgba(255, 255, 255, 0.1), 4px 10px 26px 2px rgba(0, 0, 0, 0.58), 0 4px 10px 0 rgba(0, 0, 0, 0.44)',
+      large: 'inset 0 1px 0 0 rgba(255, 255, 255, 0.12), 8px 16px 38px 4px rgba(0, 0, 0, 0.68)',
+    },
+  },
+  brutal: {
+    light: {
+      small: '3px 3px 0px 0px hsl(var(--km-shadow-color, var(--km-border-subtle)))',
+      medium: '4px 4px 0px 0px hsl(var(--km-shadow-color, var(--km-border-subtle)))',
+      large: '6px 6px 0px 0px hsl(var(--km-shadow-color, var(--km-border-subtle)))',
+    },
+    dark: {
+      small: '3px 3px 0px 0px hsl(var(--km-shadow-color, var(--km-border-subtle)))',
+      medium: '4px 4px 0px 0px hsl(var(--km-shadow-color, var(--km-border-subtle)))',
+      large: '6px 6px 0px 0px hsl(var(--km-shadow-color, var(--km-border-subtle)))',
+    },
+  },
 };
 
 export const THEME_BORDER_WIDTHS: Record<BorderStyle, string> = {
   none: '0px',
   subtle: '1px',
   crisp: '1px',
+  bold: '2px',
+};
+
+export const THEME_FONT_STACKS: Record<FontStyle, string> = {
+  sans: "var(--font-sans), ui-sans-serif, system-ui, -apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif",
+  serif:
+    "ui-serif, Georgia, 'Songti SC', 'Noto Serif SC', Cambria, 'Times New Roman', Times, serif",
+  mono: "var(--font-mono), ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, 'Liberation Mono', monospace",
+};
+
+export const THEME_LETTER_SPACINGS: Record<LetterSpacing, string> = {
+  tight: '-0.02em',
+  normal: '0em',
+  wide: '0.025em',
 };
 
 export const BLOCKED_CSS_AT_RULES = new Set(['import', 'charset', 'namespace']);
@@ -323,6 +428,9 @@ export const CUSTOM_CSS_COMPLETION_TOKENS: readonly string[] = [
   '--km-radius-control',
   '--km-card-border-width',
   '--km-card-shadow',
+  '--km-shadow-color',
+  '--km-font-body',
+  '--km-letter-spacing',
   '--md-sys-color-primary',
   '--md-sys-color-surface',
   '--md-sys-color-surface-container-low',

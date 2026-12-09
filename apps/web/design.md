@@ -42,7 +42,7 @@ version: 2026-12-08
 
 - `[MUST]` Base root font size remains `100%` so browser text scaling works natively.
 - `[MUST]` All numeric metrics (uptime percentages, latencies, counts, timestamps, WCAG ratios) use `font-variant-numeric: tabular-nums` via `.km-numeric`.
-- `[SHOULD]` UI prose uses `var(--font-sans)` (`Noto Sans SC` with system fallbacks); code blocks and numeric readouts in monospace-numeric themes use `var(--font-mono)` (`JetBrains Mono` with slashed zero `font-feature-settings: "zero" 1`).
+- `[SHOULD]` UI prose binds to `--km-font-body` (`sans` via `var(--font-sans)`, editorial `serif` system stack, or `mono` via `var(--font-mono)`) and `--km-letter-spacing` (`tight`, `normal`, `wide`); code blocks and numeric readouts in monospace-numeric themes use `var(--font-mono)` (`JetBrains Mono` with slashed zero `font-feature-settings: "zero" 1`).
 - `[SHOULD]` Under the Material Design 3 preset (`[data-km-preset="md3"]`), headings use restrained medium weight (`500`) and tight tracking (`-0.01em`).
 
 ### Color Semantics and Contrast
@@ -50,13 +50,13 @@ version: 2026-12-08
 - `[MUST]` Every surface, text, border, chart series, and alert tone binds to semantic CSS variables (`--km-*`, `--heroui-*`, and `--md-sys-color-*` under MD3) rather than hardcoded palette classes or hex literals.
 - `[MUST]` Primary text on page background and card surfaces meets WCAG AA (`>= 4.5:1`); status indicators remain distinguishable in both light and dark modes.
 - `[MUST]` Top status banners use tinted translucent semantic fills (`hsl(var(--km-status-*) / 0.14)`) with `text-foreground` text so light pastel status colors never lose legibility.
-- `[SHOULD]` Dark-first classic presets (`monokai`, `vesper`) still provide an adapted light palette with readable darkened accents when light mode is active. (Decision: ensures switching color mode never produces unreadable contrast.)
+- `[SHOULD]` Dark-first presets (`monokai`, `vesper`, `cyberpunk`, `doom-64`, `perpetuity`, `darkmatter`) still provide an adapted light palette with readable darkened accents when light mode is active. (Decision: ensures switching color mode never produces unreadable contrast.)
 
 ### Surfaces, Borders, Radii, and Elevation
 
 - `[MUST]` Under `[data-km-preset="md3"]`, resting cards use `box-shadow: none`, tonal surface container stepping (`--md-sys-color-surface-container-low` over `--md-sys-color-surface`), and a `1px` `--md-sys-color-outline-variant` border; shadows are reserved for floating popovers, menus, and drawers.
-- `[SHOULD]` Card border width, corner radii, shadow depth, and body padding respond to the five preset geometry attributes (`data-km-surface`, `data-km-border`, `data-km-density`, `data-km-radius`, `data-km-numeric`).
-- `[SHOULD]` Crisp-bordered presets (`vesper`, `gruvbox-material`, `monokai`, `solarized`) emphasize `1px` hairline borders and flat surfaces; `dracula` and `tokyo-night` add subtle accent border highlights on dark hover.
+- `[SHOULD]` Card border width (`none`/`subtle`/`crisp`/`bold`), corner radii (`none`/`sharp`/`subtle`/`rounded`/`pill`), surface elevation (`flat`/`soft`/`elevated`/`clay`/`brutal`), body padding, font family, and letter spacing respond to the seven preset geometry attributes (`data-km-surface`, `data-km-border`, `data-km-density`, `data-km-radius`, `data-km-numeric`, `data-km-font`, `data-km-tracking`).
+- `[SHOULD]` Tactile brutalist presets (`neo-brutalism`, `soft-pop`, `bubblegum`, `doom-64`, `mocha-mousse`, `kodama-grove`) pair solid offset shadows (`--km-shadow-color`) with crisp or `2px` bold borders; claymorphic presets (`claymorphism`, `pastel-dreams`) pair soft dual-layer shadows with subtle top highlight edges; `dracula`, `tokyo-night`, `cyberpunk`, and `perpetuity` add subtle accent border highlights on dark hover.
 
 ### Charts and Data Display
 
@@ -85,7 +85,7 @@ version: 2026-12-08
 | Panel & Banner Hooks   | `.km-surface-panel`, `.km-status-banner`, `.km-status-block`, `.km-group-section`, `.km-control-pill`                                                                   | `styles/globals.css`                                               | Alerts, toolbars, heartbeat bars, groups                          | Implemented |
 | Tabular Figures        | `.km-numeric`                                                                                                                                                           | `styles/globals.css`                                               | Percentages, latencies, timestamps, counts                        | Implemented |
 | Playground Isolation   | `[data-theme-playground]`                                                                                                                                               | `styles/globals.css`, `components/theme/ThemePlaygroundDrawer.tsx` | Inspector drawer, safe mode and share preview banners             | Implemented |
-| Theme Presets Registry | `THEME_PRESETS` (Default, MD3, and 10 classic dual-mode presets)                                                                                                        | `config/theme-presets.ts`                                          | Theme switching and preset cards                                  | Implemented |
+| Theme Presets Registry | `THEME_PRESETS` (45 dual-mode presets across system, classic, minimal, editorial, nature, expressive, and retro categories)                                             | `config/theme-presets.ts`, `config/theme-presets-curated.ts`       | Theme switching, search, category filter, and preset cards        | Implemented |
 
 ### Extension Boundary
 
@@ -120,12 +120,12 @@ version: 2026-12-08
 
 ## Glossary
 
-| Concept                         | Code Identifier                                                                             |
-| ------------------------------- | ------------------------------------------------------------------------------------------- |
-| Active preset selector          | `data-km-preset`                                                                            |
-| Geometry attributes             | `data-km-surface`, `data-km-border`, `data-km-density`, `data-km-radius`, `data-km-numeric` |
-| Semantic dashboard tokens       | `--km-*`                                                                                    |
-| HeroUI HSL channel tokens       | `--heroui-*`                                                                                |
-| Material Design 3 system tokens | `--md-sys-color-*`                                                                          |
-| Inspector isolation boundary    | `[data-theme-playground]`                                                                   |
-| Safe mode bypass indicator      | `data-km-safe-mode`                                                                         |
+| Concept                         | Code Identifier                                                                                                                 |
+| ------------------------------- | ------------------------------------------------------------------------------------------------------------------------------- |
+| Active preset selector          | `data-km-preset`                                                                                                                |
+| Geometry attributes             | `data-km-surface`, `data-km-border`, `data-km-density`, `data-km-radius`, `data-km-numeric`, `data-km-font`, `data-km-tracking` |
+| Semantic dashboard tokens       | `--km-*`                                                                                                                        |
+| HeroUI HSL channel tokens       | `--heroui-*`                                                                                                                    |
+| Material Design 3 system tokens | `--md-sys-color-*`                                                                                                              |
+| Inspector isolation boundary    | `[data-theme-playground]`                                                                                                       |
+| Safe mode bypass indicator      | `data-km-safe-mode`                                                                                                             |

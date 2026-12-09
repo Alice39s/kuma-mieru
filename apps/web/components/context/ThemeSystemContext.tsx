@@ -305,6 +305,8 @@ export function ThemeSystemProvider({
       root.removeAttribute('data-km-density');
       root.removeAttribute('data-km-radius');
       root.removeAttribute('data-km-numeric');
+      root.removeAttribute('data-km-font');
+      root.removeAttribute('data-km-tracking');
 
       for (const key of appliedVarKeysRef.current) {
         root.style.removeProperty(key);

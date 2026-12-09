@@ -17,7 +17,9 @@ import {
   CUSTOM_CSS_MAX_BYTES,
   DEFAULT_MD3_OPTIONS,
   DENSITY_MODES,
+  FONT_STYLES,
   HEX_COLOR_PATTERN,
+  LETTER_SPACINGS,
   MD3_CONTRAST_LEVELS,
   MD3_SCHEME_VARIANTS,
   RADIUS_PRESETS,
@@ -62,6 +64,8 @@ export const themeGeometryOverridesSchema = object({
   borderStyle: optional(picklist(BORDER_STYLES)),
   density: optional(picklist(DENSITY_MODES)),
   monoNumeric: optional(boolean()),
+  fontStyle: optional(picklist(FONT_STYLES)),
+  letterSpacing: optional(picklist(LETTER_SPACINGS)),
 });
 
 export const customCssConfigSchema = object({

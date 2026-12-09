@@ -148,7 +148,20 @@
     },
     "presets": {
       "darkFirstHint": "{name} 以深色为主设计，当前正展示浅色适配变体",
-      "switchToDark": "切至深色"
+      "switchToDark": "切至深色",
+      "searchPlaceholder": "搜索 {count} 套配色预设...",
+      "clearSearch": "清除筛选",
+      "emptySearch": "未找到匹配的主题预设",
+      "categories": {
+        "all": "全部",
+        "system": "系统",
+        "classic": "经典",
+        "minimal": "极简",
+        "editorial": "暖调",
+        "nature": "自然",
+        "expressive": "潮流",
+        "retro": "复古"
+      }
     },
     "md3": {
       "seedTitle": "动态色彩种子",
@@ -187,22 +200,38 @@
       "fixAa": "修正 AA",
       "radius": "圆角风格",
       "radiusOptions": {
+        "none": "直角",
         "sharp": "利落",
         "subtle": "微圆",
         "rounded": "圆润",
         "pill": "胶囊"
       },
-      "surfaceStyle": "表面层次",
+      "surfaceStyle": "表面材质",
       "surfaceOptions": {
         "flat": "扁平",
         "soft": "柔和",
-        "elevated": "浮层"
+        "elevated": "浮层",
+        "clay": "粘土",
+        "brutal": "硬影"
       },
       "borderStyle": "卡片边框",
       "borderOptions": {
-        "none": "无边框",
+        "none": "无边",
         "subtle": "细边",
-        "crisp": "清晰"
+        "crisp": "清晰",
+        "bold": "粗框"
+      },
+      "fontStyle": "字体风格",
+      "fontOptions": {
+        "sans": "无衬线",
+        "serif": "衬线",
+        "mono": "等宽"
+      },
+      "letterSpacing": "字距微调",
+      "trackingOptions": {
+        "tight": "紧凑",
+        "normal": "标准",
+        "wide": "舒展"
       },
       "density": "布局密度",
       "densityOptions": {

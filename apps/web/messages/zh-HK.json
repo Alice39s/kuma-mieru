@@ -148,7 +148,20 @@
     },
     "presets": {
       "darkFirstHint": "{name} 以深色為主設計，目前展示淺色適配變體",
-      "switchToDark": "切至深色"
+      "switchToDark": "切至深色",
+      "searchPlaceholder": "搜尋 {count} 套配色預設...",
+      "clearSearch": "清除篩選",
+      "emptySearch": "找不到符合的主題預設",
+      "categories": {
+        "all": "全部",
+        "system": "系統",
+        "classic": "經典",
+        "minimal": "極簡",
+        "editorial": "暖調",
+        "nature": "自然",
+        "expressive": "潮流",
+        "retro": "復古"
+      }
     },
     "md3": {
       "seedTitle": "動態色彩種子",
@@ -187,22 +200,38 @@
       "fixAa": "修正 AA",
       "radius": "圓角風格",
       "radiusOptions": {
+        "none": "直角",
         "sharp": "俐落",
         "subtle": "微圓",
         "rounded": "圓潤",
         "pill": "膠囊"
       },
-      "surfaceStyle": "表面層次",
+      "surfaceStyle": "表面材質",
       "surfaceOptions": {
         "flat": "扁平",
         "soft": "柔和",
-        "elevated": "浮層"
+        "elevated": "浮層",
+        "clay": "黏土",
+        "brutal": "硬影"
       },
       "borderStyle": "卡片邊框",
       "borderOptions": {
-        "none": "無邊框",
+        "none": "無邊",
         "subtle": "細邊",
-        "crisp": "清晰"
+        "crisp": "清晰",
+        "bold": "粗框"
+      },
+      "fontStyle": "字體風格",
+      "fontOptions": {
+        "sans": "無襯線",
+        "serif": "襯線",
+        "mono": "等寬"
+      },
+      "letterSpacing": "字距微調",
+      "trackingOptions": {
+        "tight": "緊湊",
+        "normal": "標準",
+        "wide": "舒展"
       },
       "density": "版面密度",
       "densityOptions": {

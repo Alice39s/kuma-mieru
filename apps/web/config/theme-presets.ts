@@ -1,6 +1,7 @@
 import type { ThemePresetDefinition, ThemePresetId } from '@/types/theme';
+import { CURATED_THEME_PRESETS } from './theme-presets-curated';
 
-export const THEME_PRESETS: readonly ThemePresetDefinition[] = [
+const BASE_THEME_PRESETS: readonly ThemePresetDefinition[] = [
   {
     id: 'default',
     name: 'Default',
@@ -669,6 +670,11 @@ export const THEME_PRESETS: readonly ThemePresetDefinition[] = [
       },
     },
   },
+];
+
+export const THEME_PRESETS: readonly ThemePresetDefinition[] = [
+  ...BASE_THEME_PRESETS,
+  ...CURATED_THEME_PRESETS,
 ];
 
 export const THEME_PRESET_MAP: Record<ThemePresetId, ThemePresetDefinition> = THEME_PRESETS.reduce(

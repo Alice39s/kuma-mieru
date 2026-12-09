@@ -148,7 +148,20 @@
     },
     "presets": {
       "darkFirstHint": "{name} est pensé pour le mode sombre (variante claire adaptée)",
-      "switchToDark": "Mode sombre"
+      "switchToDark": "Mode sombre",
+      "searchPlaceholder": "Rechercher parmi {count} thèmes...",
+      "clearSearch": "Effacer le filtre",
+      "emptySearch": "Aucun thème ne correspond",
+      "categories": {
+        "all": "Tous",
+        "system": "Système",
+        "classic": "Classique",
+        "minimal": "Minimal",
+        "editorial": "Éditorial",
+        "nature": "Nature",
+        "expressive": "Expressif",
+        "retro": "Rétro"
+      }
     },
     "md3": {
       "seedTitle": "Couleur source dynamique",
@@ -187,22 +200,38 @@
       "fixAa": "Corriger AA",
       "radius": "Arrondi",
       "radiusOptions": {
+        "none": "Aucun",
         "sharp": "Net",
         "subtle": "Subtil",
         "rounded": "Arrondi",
         "pill": "Pilule"
       },
-      "surfaceStyle": "Élévation",
+      "surfaceStyle": "Surface",
       "surfaceOptions": {
         "flat": "Plat",
         "soft": "Doux",
-        "elevated": "Élevé"
+        "elevated": "Élevé",
+        "clay": "Argile",
+        "brutal": "Brutal"
       },
       "borderStyle": "Bordure carte",
       "borderOptions": {
         "none": "Aucune",
         "subtle": "Fine",
-        "crisp": "Nette"
+        "crisp": "Nette",
+        "bold": "Épaisse"
+      },
+      "fontStyle": "Typographie",
+      "fontOptions": {
+        "sans": "Sans",
+        "serif": "Serif",
+        "mono": "Mono"
+      },
+      "letterSpacing": "Espacement",
+      "trackingOptions": {
+        "tight": "Serré",
+        "normal": "Normal",
+        "wide": "Large"
       },
       "density": "Densité",
       "densityOptions": {

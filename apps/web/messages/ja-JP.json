@@ -148,7 +148,20 @@
     },
     "presets": {
       "darkFirstHint": "{name} はダーク優先設計です（現在はライト調整版を表示中）",
-      "switchToDark": "ダークへ"
+      "switchToDark": "ダークへ",
+      "searchPlaceholder": "{count} 種類のプリセットを検索...",
+      "clearSearch": "絞り込みを解除",
+      "emptySearch": "一致するプリセットがありません",
+      "categories": {
+        "all": "すべて",
+        "system": "システム",
+        "classic": "クラシック",
+        "minimal": "ミニマル",
+        "editorial": "エディトリアル",
+        "nature": "ナチュラル",
+        "expressive": "エクスプレッシブ",
+        "retro": "レトロ"
+      }
     },
     "md3": {
       "seedTitle": "ダイナミックシードカラー",
@@ -187,22 +200,38 @@
       "fixAa": "AA 補正",
       "radius": "角丸",
       "radiusOptions": {
+        "none": "なし",
         "sharp": "シャープ",
         "subtle": "控えめ",
         "rounded": "丸み",
         "pill": "ピル"
       },
-      "surfaceStyle": "サーフェス高さ",
+      "surfaceStyle": "サーフェス質感",
       "surfaceOptions": {
         "flat": "フラット",
         "soft": "ソフト",
-        "elevated": "エレベート"
+        "elevated": "浮き",
+        "clay": "クレイ",
+        "brutal": "硬影"
       },
       "borderStyle": "カード枠線",
       "borderOptions": {
         "none": "なし",
         "subtle": "細線",
-        "crisp": "くっきり"
+        "crisp": "くっきり",
+        "bold": "太線"
+      },
+      "fontStyle": "フォント",
+      "fontOptions": {
+        "sans": "サンセリフ",
+        "serif": "セリフ",
+        "mono": "等幅"
+      },
+      "letterSpacing": "文字間隔",
+      "trackingOptions": {
+        "tight": "狭い",
+        "normal": "標準",
+        "wide": "広い"
       },
       "density": "表示密度",
       "densityOptions": {

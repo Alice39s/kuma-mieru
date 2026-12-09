@@ -6,13 +6,16 @@ import {
   BORDER_STYLES,
   CUSTOM_CSS_SNIPPETS,
   DENSITY_MODES,
+  FONT_STYLES,
+  LETTER_SPACINGS,
   MD3_CONTRAST_LEVELS,
   MD3_SCHEME_VARIANTS,
   MD3_SEED_SWATCHES,
   RADIUS_PRESETS,
   SURFACE_STYLES,
+  THEME_PRESET_CATEGORIES,
 } from '@/constants/theme';
-import type { PlaygroundTabId, ThemePresetDefinition } from '@/types/theme';
+import type { PlaygroundTabId, ThemePresetCategory, ThemePresetDefinition } from '@/types/theme';
 import { contrastRatio } from '@/utils/theme/color';
 import { formatCompiledThemeCss } from '@/utils/theme/compiler';
 import { getThemePreset } from '@/utils/theme/defaults';
@@ -41,6 +44,7 @@ import {
   Moon,
   Palette,
   RotateCcw,
+  Search,
   Share2,
   Sliders,
   Sparkles,
@@ -98,6 +102,15 @@ function getPresetPreviewSwatches(
   ];
 }
 
+function getPresetStyleBadge(preset: ThemePresetDefinition): string | null {
+  if (preset.style.surfaceStyle === 'brutal') return 'Brutal';
+  if (preset.style.surfaceStyle === 'clay') return 'Clay';
+  if (preset.style.fontStyle === 'serif') return 'Serif';
+  if (preset.style.fontStyle === 'mono') return 'Mono';
+  if (preset.darkFirst) return 'Dark';
+  return null;
+}
+
 function copyText(text: string, successMessage: string) {
   if (typeof navigator === 'undefined' || !navigator.clipboard) {
     toast.error('Clipboard is unavailable');
@@ -141,8 +154,25 @@ export function ThemePlaygroundDrawer() {
   } = useThemeSystem();
 
   const [isPeeking, setIsPeeking] = useState(false);
+  const [presetQuery, setPresetQuery] = useState('');
+  const [selectedCategory, setSelectedCategory] = useState<'all' | ThemePresetCategory>('all');
   const [importDraft, setImportDraft] = useState('');
   const [importError, setImportError] = useState<string | null>(null);
+
+  const filteredPresets = useMemo(() => {
+    const query = presetQuery.trim().toLowerCase();
+    return THEME_PRESETS.filter(preset => {
+      if (selectedCategory !== 'all' && preset.category !== selectedCategory) {
+        return false;
+      }
+      if (!query) return true;
+      return (
+        preset.name.toLowerCase().includes(query) ||
+        preset.id.toLowerCase().includes(query) ||
+        preset.category.toLowerCase().includes(query)
+      );
+    });
+  }, [presetQuery, selectedCategory]);
 
   const activePresetDef = getThemePreset(config.preset);
   const palette = compiled.resolvedPalette;
@@ -214,6 +244,9 @@ export function ThemePlaygroundDrawer() {
   const effectiveBorder = config.geometry.borderStyle ?? activePresetDef.style.borderStyle;
   const effectiveDensity = config.geometry.density ?? activePresetDef.style.density;
   const effectiveMonoNumeric = config.geometry.monoNumeric ?? activePresetDef.style.monoNumeric;
+  const effectiveFontStyle = config.geometry.fontStyle ?? activePresetDef.style.fontStyle ?? 'sans';
+  const effectiveLetterSpacing =
+    config.geometry.letterSpacing ?? activePresetDef.style.letterSpacing ?? 'normal';
 
   const bgFgContrast = contrastRatio(palette.foreground, palette.background);
   const cardFgContrast = contrastRatio(palette.foreground, palette.surfaceCard);
@@ -432,52 +465,121 @@ export function ThemePlaygroundDrawer() {
                   </div>
                 ) : null}
 
-                {/* Presets Grid */}
-                <div className="grid grid-cols-2 gap-2.5">
-                  {THEME_PRESETS.map(preset => {
-                    const isSelected = config.preset === preset.id;
-                    const swatches = getPresetPreviewSwatches(
-                      preset,
-                      resolvedMode,
-                      md3PreviewPalette
-                    );
-                    return (
+                {/* Search & Category Filter */}
+                <div className="space-y-2">
+                  <div className="relative">
+                    <Search className="pointer-events-none absolute left-2.5 top-1/2 h-3.5 w-3.5 -translate-y-1/2 text-default-400" />
+                    <input
+                      type="text"
+                      value={presetQuery}
+                      onChange={event => setPresetQuery(event.target.value)}
+                      placeholder={t('playground.presets.searchPlaceholder', {
+                        count: THEME_PRESETS.length,
+                      })}
+                      aria-label={t('playground.presets.searchPlaceholder', {
+                        count: THEME_PRESETS.length,
+                      })}
+                      className="w-full rounded-small border border-divider bg-content2/60 py-1.5 pl-8 pr-7 text-xs text-foreground placeholder:text-default-400 focus:border-primary focus:outline-none"
+                    />
+                    {presetQuery ? (
                       <button
-                        key={preset.id}
                         type="button"
-                        onClick={() => setPreset(preset.id)}
-                        className={`group flex flex-col gap-2 rounded-medium border p-2.5 text-left transition-all ${
-                          isSelected
-                            ? 'border-primary bg-primary/10 ring-1 ring-primary'
-                            : 'border-divider bg-content2/40 hover:border-primary/50 hover:bg-content2'
-                        }`}
+                        aria-label={t('playground.presets.clearSearch')}
+                        onClick={() => setPresetQuery('')}
+                        className="absolute right-2 top-1/2 -translate-y-1/2 text-default-400 hover:text-foreground"
                       >
-                        <div className="flex items-center justify-between gap-1">
-                          <span className="truncate text-xs font-semibold text-foreground">
-                            {preset.name}
-                          </span>
-                          {isSelected ? (
-                            <Check className="h-3.5 w-3.5 shrink-0 text-primary" />
-                          ) : preset.darkFirst ? (
-                            <span className="rounded bg-content3 px-1 py-0.5 text-[9px] font-medium text-default-500">
-                              Dark
-                            </span>
-                          ) : null}
-                        </div>
-
-                        <div className="flex h-4 w-full overflow-hidden rounded-small border border-divider">
-                          {swatches.map((hex, idx) => (
-                            <span
-                              key={`${preset.id}-${idx}`}
-                              className="flex-1"
-                              style={{ backgroundColor: hex }}
-                            />
-                          ))}
-                        </div>
+                        <X className="h-3.5 w-3.5" />
                       </button>
-                    );
-                  })}
+                    ) : null}
+                  </div>
+
+                  <div className="tab-scroll-list flex items-center gap-1 overflow-x-auto pb-0.5">
+                    {(['all', ...THEME_PRESET_CATEGORIES] as const).map(category => {
+                      const active = selectedCategory === category;
+                      return (
+                        <button
+                          key={category}
+                          type="button"
+                          onClick={() => setSelectedCategory(category)}
+                          className={`shrink-0 rounded-full border px-2.5 py-1 text-[11px] font-medium transition-colors ${
+                            active
+                              ? 'border-primary bg-primary/15 text-primary'
+                              : 'border-divider bg-content2/50 text-default-600 hover:bg-content2'
+                          }`}
+                        >
+                          {t(`playground.presets.categories.${category}`)}
+                        </button>
+                      );
+                    })}
+                  </div>
                 </div>
+
+                {/* Presets Grid */}
+                {filteredPresets.length === 0 ? (
+                  <div className="flex flex-col items-center justify-center gap-2 rounded-medium border border-dashed border-divider bg-content2/30 px-4 py-8 text-center">
+                    <p className="text-xs text-default-500">
+                      {t('playground.presets.emptySearch')}
+                    </p>
+                    <Button
+                      size="sm"
+                      variant="flat"
+                      className="h-7 px-2.5 text-xs"
+                      onPress={() => {
+                        setPresetQuery('');
+                        setSelectedCategory('all');
+                      }}
+                    >
+                      {t('playground.presets.clearSearch')}
+                    </Button>
+                  </div>
+                ) : (
+                  <div className="grid grid-cols-2 gap-2.5">
+                    {filteredPresets.map(preset => {
+                      const isSelected = config.preset === preset.id;
+                      const swatches = getPresetPreviewSwatches(
+                        preset,
+                        resolvedMode,
+                        md3PreviewPalette
+                      );
+                      const styleBadge = getPresetStyleBadge(preset);
+                      return (
+                        <button
+                          key={preset.id}
+                          type="button"
+                          onClick={() => setPreset(preset.id)}
+                          className={`group flex flex-col gap-2 rounded-medium border p-2.5 text-left transition-all ${
+                            isSelected
+                              ? 'border-primary bg-primary/10 ring-1 ring-primary'
+                              : 'border-divider bg-content2/40 hover:border-primary/50 hover:bg-content2'
+                          }`}
+                        >
+                          <div className="flex items-center justify-between gap-1">
+                            <span className="truncate text-xs font-semibold text-foreground">
+                              {preset.name}
+                            </span>
+                            {isSelected ? (
+                              <Check className="h-3.5 w-3.5 shrink-0 text-primary" />
+                            ) : styleBadge ? (
+                              <span className="shrink-0 rounded bg-content3 px-1 py-0.5 text-[9px] font-medium text-default-500">
+                                {styleBadge}
+                              </span>
+                            ) : null}
+                          </div>
+
+                          <div className="flex h-4 w-full overflow-hidden rounded-small border border-divider">
+                            {swatches.map((hex, idx) => (
+                              <span
+                                key={`${preset.id}-${idx}`}
+                                className="flex-1"
+                                style={{ backgroundColor: hex }}
+                              />
+                            ))}
+                          </div>
+                        </button>
+                      );
+                    })}
+                  </div>
+                )}
               </div>
             ) : null}
 
@@ -749,13 +851,13 @@ export function ThemePlaygroundDrawer() {
                     <span className="text-[11px] text-default-500">
                       {t('playground.tokens.radius')}
                     </span>
-                    <div className="grid grid-cols-4 gap-1">
+                    <div className="grid grid-cols-5 gap-1">
                       {RADIUS_PRESETS.map(option => (
                         <button
                           key={option}
                           type="button"
                           onClick={() => updateGeometry({ radius: option })}
-                          className={`rounded-small border px-2 py-1.5 text-[11px] font-medium transition-colors ${
+                          className={`rounded-small border px-1.5 py-1.5 text-[11px] font-medium transition-colors ${
                             effectiveRadius === option
                               ? 'border-primary bg-primary/15 text-primary'
                               : 'border-divider bg-content2/50 text-default-600'
@@ -772,13 +874,13 @@ export function ThemePlaygroundDrawer() {
                     <span className="text-[11px] text-default-500">
                       {t('playground.tokens.surfaceStyle')}
                     </span>
-                    <div className="grid grid-cols-3 gap-1">
+                    <div className="grid grid-cols-5 gap-1">
                       {SURFACE_STYLES.map(option => (
                         <button
                           key={option}
                           type="button"
                           onClick={() => updateGeometry({ surfaceStyle: option })}
-                          className={`rounded-small border px-2 py-1.5 text-[11px] font-medium transition-colors ${
+                          className={`rounded-small border px-1.5 py-1.5 text-[11px] font-medium transition-colors ${
                             effectiveSurface === option
                               ? 'border-primary bg-primary/15 text-primary'
                               : 'border-divider bg-content2/50 text-default-600'
@@ -795,7 +897,7 @@ export function ThemePlaygroundDrawer() {
                     <span className="text-[11px] text-default-500">
                       {t('playground.tokens.borderStyle')}
                     </span>
-                    <div className="grid grid-cols-3 gap-1">
+                    <div className="grid grid-cols-4 gap-1">
                       {BORDER_STYLES.map(option => (
                         <button
                           key={option}
@@ -808,6 +910,52 @@ export function ThemePlaygroundDrawer() {
                           }`}
                         >
                           {t(`playground.tokens.borderOptions.${option}`)}
+                        </button>
+                      ))}
+                    </div>
+                  </div>
+
+                  {/* Font Style */}
+                  <div className="space-y-1">
+                    <span className="text-[11px] text-default-500">
+                      {t('playground.tokens.fontStyle')}
+                    </span>
+                    <div className="grid grid-cols-3 gap-1">
+                      {FONT_STYLES.map(option => (
+                        <button
+                          key={option}
+                          type="button"
+                          onClick={() => updateGeometry({ fontStyle: option })}
+                          className={`rounded-small border px-2 py-1.5 text-[11px] font-medium transition-colors ${
+                            effectiveFontStyle === option
+                              ? 'border-primary bg-primary/15 text-primary'
+                              : 'border-divider bg-content2/50 text-default-600'
+                          }`}
+                        >
+                          {t(`playground.tokens.fontOptions.${option}`)}
+                        </button>
+                      ))}
+                    </div>
+                  </div>
+
+                  {/* Letter Spacing */}
+                  <div className="space-y-1">
+                    <span className="text-[11px] text-default-500">
+                      {t('playground.tokens.letterSpacing')}
+                    </span>
+                    <div className="grid grid-cols-3 gap-1">
+                      {LETTER_SPACINGS.map(option => (
+                        <button
+                          key={option}
+                          type="button"
+                          onClick={() => updateGeometry({ letterSpacing: option })}
+                          className={`rounded-small border px-2 py-1.5 text-[11px] font-medium transition-colors ${
+                            effectiveLetterSpacing === option
+                              ? 'border-primary bg-primary/15 text-primary'
+                              : 'border-divider bg-content2/50 text-default-600'
+                          }`}
+                        >
+                          {t(`playground.tokens.trackingOptions.${option}`)}
                         </button>
                       ))}
                     </div>

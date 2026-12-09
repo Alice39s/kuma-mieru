@@ -1,4 +1,10 @@
-import { THEME_BORDER_WIDTHS, THEME_RADIUS_VALUES, THEME_SURFACE_SHADOWS } from '@/constants/theme';
+import {
+  THEME_BORDER_WIDTHS,
+  THEME_FONT_STACKS,
+  THEME_LETTER_SPACINGS,
+  THEME_RADIUS_VALUES,
+  THEME_SURFACE_SHADOWS,
+} from '@/constants/theme';
 import type { CompiledTheme, ResolvedColorMode, ThemeConfig, ThemePalette } from '@/types/theme';
 import {
   buildColorScaleVars,
@@ -61,10 +67,15 @@ export function compileTheme(config: ThemeConfig, mode: ResolvedColorMode): Comp
   const borderStyle = config.geometry.borderStyle ?? preset.style.borderStyle;
   const density = config.geometry.density ?? preset.style.density;
   const monoNumeric = config.geometry.monoNumeric ?? preset.style.monoNumeric;
+  const fontStyle = config.geometry.fontStyle ?? preset.style.fontStyle ?? 'sans';
+  const letterSpacing = config.geometry.letterSpacing ?? preset.style.letterSpacing ?? 'normal';
 
   const radius = THEME_RADIUS_VALUES[radiusPreset];
   const shadows = THEME_SURFACE_SHADOWS[surfaceStyle][mode];
   const cardBorderWidth = THEME_BORDER_WIDTHS[borderStyle];
+  const fontBodyStack = THEME_FONT_STACKS[fontStyle];
+  const letterSpacingValue = THEME_LETTER_SPACINGS[letterSpacing];
+  const shadowColorHex = preset.style.shadowTint?.[mode] ?? palette.border;
 
   const variables: Record<string, string> = {
     ...extraSysVars,
@@ -129,8 +140,15 @@ export function compileTheme(config: ThemeConfig, mode: ResolvedColorMode): Comp
     '--km-card-shadow': shadows.small,
     '--km-popover-shadow': shadows.medium,
     '--km-modal-shadow': shadows.large,
+    '--km-shadow-color': hexToHslChannels(shadowColorHex),
+    '--km-font-body': fontBodyStack,
+    '--km-letter-spacing': letterSpacingValue,
     '--km-card-border-opacity':
-      borderStyle === 'crisp' ? '1' : borderStyle === 'subtle' ? '0.68' : '0',
+      borderStyle === 'bold' || borderStyle === 'crisp'
+        ? '1'
+        : borderStyle === 'subtle'
+          ? '0.68'
+          : '0',
   };
 
   return {
@@ -144,6 +162,8 @@ export function compileTheme(config: ThemeConfig, mode: ResolvedColorMode): Comp
       'data-km-density': density,
       'data-km-radius': radiusPreset,
       'data-km-numeric': monoNumeric ? 'mono' : 'sans',
+      'data-km-font': fontStyle,
+      'data-km-tracking': letterSpacing,
     },
     themeColor: palette.background,
     resolvedPalette: palette,

@@ -4,16 +4,20 @@ import type {
   BORDER_STYLES,
   COLOR_MODES,
   DENSITY_MODES,
+  FONT_STYLES,
+  LETTER_SPACINGS,
   MD3_CONTRAST_LEVELS,
   MD3_SCHEME_VARIANTS,
   RADIUS_PRESETS,
   SURFACE_STYLES,
   THEME_ACCESS_MODES,
+  THEME_PRESET_CATEGORIES,
   THEME_PRESET_IDS,
 } from '@/constants/theme';
 import type { AdminUnlockResult } from '@/types/admin';
 
 export type ThemePresetId = (typeof THEME_PRESET_IDS)[number];
+export type ThemePresetCategory = (typeof THEME_PRESET_CATEGORIES)[number];
 export type ColorMode = (typeof COLOR_MODES)[number];
 export type ResolvedColorMode = 'light' | 'dark';
 export type Md3SchemeVariant = (typeof MD3_SCHEME_VARIANTS)[number];
@@ -22,6 +26,8 @@ export type SurfaceStyle = (typeof SURFACE_STYLES)[number];
 export type DensityMode = (typeof DENSITY_MODES)[number];
 export type BorderStyle = (typeof BORDER_STYLES)[number];
 export type RadiusPreset = (typeof RADIUS_PRESETS)[number];
+export type FontStyle = (typeof FONT_STYLES)[number];
+export type LetterSpacing = (typeof LETTER_SPACINGS)[number];
 export type ThemeAccessMode = (typeof THEME_ACCESS_MODES)[number];
 export type PlaygroundTabId = 'presets' | 'md3' | 'tokens' | 'css' | 'share';
 
@@ -50,6 +56,8 @@ export interface ThemeGeometryOverrides {
   borderStyle?: BorderStyle;
   density?: DensityMode;
   monoNumeric?: boolean;
+  fontStyle?: FontStyle;
+  letterSpacing?: LetterSpacing;
 }
 
 export interface CustomCssConfig {
@@ -105,12 +113,18 @@ export interface ThemeStyleProfile {
   borderStyle: BorderStyle;
   density: DensityMode;
   monoNumeric: boolean;
+  fontStyle?: FontStyle;
+  letterSpacing?: LetterSpacing;
+  shadowTint?: {
+    light: string;
+    dark: string;
+  };
 }
 
 export interface ThemePresetDefinition {
   id: ThemePresetId;
   name: string;
-  category: 'system' | 'classic';
+  category: ThemePresetCategory;
   darkFirst?: boolean;
   descriptionKey: string;
   style: ThemeStyleProfile;
@@ -135,6 +149,8 @@ export interface CompiledTheme {
     'data-km-density': DensityMode;
     'data-km-radius': RadiusPreset;
     'data-km-numeric': 'mono' | 'sans';
+    'data-km-font': FontStyle;
+    'data-km-tracking': LetterSpacing;
   };
   themeColor: string;
   resolvedPalette: ThemePalette;

@@ -59,9 +59,9 @@ describe('theme color utilities', () => {
 });
 
 describe('theme presets and compiler', () => {
-  test('includes default, md3, and all 10 classic themes', () => {
+  test('includes default, md3, classic, and curated dual-mode presets', () => {
     expect(THEME_PRESETS.map(p => p.id)).toEqual([...THEME_PRESET_IDS]);
-    expect(THEME_PRESETS).toHaveLength(12);
+    expect(THEME_PRESETS).toHaveLength(45);
   });
 
   test('every preset compiles cleanly in both light and dark modes with readable contrast', () => {
@@ -77,7 +77,14 @@ describe('theme presets and compiler', () => {
         );
         expect(compiled.variables['--km-status-up']).toBeDefined();
         expect(compiled.variables['--km-status-maintenance']).toBeDefined();
+        expect(compiled.variables['--km-font-body']).toBeDefined();
+        expect(compiled.variables['--km-letter-spacing']).toBeDefined();
+        expect(compiled.variables['--km-shadow-color']).toMatch(
+          /^\d+(?:\.\d+)? \d+(?:\.\d+)?% \d+(?:\.\d+)?%$/
+        );
         expect(compiled.attributes['data-km-preset']).toBe(preset.id);
+        expect(['sans', 'serif', 'mono']).toContain(compiled.attributes['data-km-font']);
+        expect(['tight', 'normal', 'wide']).toContain(compiled.attributes['data-km-tracking']);
 
         const fgBgContrast = contrastRatio(
           compiled.resolvedPalette.foreground,
@@ -91,6 +98,51 @@ describe('theme presets and compiler', () => {
         expect(fgCardContrast).toBeGreaterThanOrEqual(4.5);
       }
     }
+  });
+
+  test('compiles brutal, clay, bold border, zero radius, serif/mono font, and tracking details', () => {
+    const brutalLight = compileTheme(
+      createDefaultThemeConfig({ defaultPreset: 'neo-brutalism' }),
+      'light'
+    );
+    expect(brutalLight.attributes['data-km-radius']).toBe('none');
+    expect(brutalLight.attributes['data-km-surface']).toBe('brutal');
+    expect(brutalLight.attributes['data-km-border']).toBe('bold');
+    expect(brutalLight.variables['--km-radius-card']).toBe('0px');
+    expect(brutalLight.variables['--km-card-border-width']).toBe('2px');
+    expect(brutalLight.variables['--km-card-shadow']).toContain('3px 3px 0px 0px');
+
+    const clayLight = compileTheme(
+      createDefaultThemeConfig({ defaultPreset: 'claymorphism' }),
+      'light'
+    );
+    expect(clayLight.attributes['data-km-surface']).toBe('clay');
+    expect(clayLight.variables['--km-card-shadow']).toContain('inset 0 1px 0 0');
+
+    const serifPaper = compileTheme(
+      createDefaultThemeConfig({ defaultPreset: 'vintage-paper' }),
+      'light'
+    );
+    expect(serifPaper.attributes['data-km-font']).toBe('serif');
+    expect(serifPaper.variables['--km-font-body']).toContain('serif');
+
+    const customOverrides = compileTheme(
+      parse(themeConfigSchema, {
+        version: 1,
+        preset: 'vercel',
+        geometry: {
+          radius: 'none',
+          surfaceStyle: 'brutal',
+          borderStyle: 'bold',
+          fontStyle: 'mono',
+          letterSpacing: 'wide',
+        },
+      }),
+      'dark'
+    );
+    expect(customOverrides.attributes['data-km-font']).toBe('mono');
+    expect(customOverrides.attributes['data-km-tracking']).toBe('wide');
+    expect(customOverrides.variables['--km-letter-spacing']).toBe('0.025em');
   });
 
   test('MD3 engine generates standard --md-sys-color-* roles for every scheme variant', () => {
@@ -230,8 +282,12 @@ describe('share payload and JSON import/export', () => {
         primary: '#2563eb',
       },
       geometry: {
-        radius: 'rounded',
+        radius: 'none',
+        surfaceStyle: 'brutal',
+        borderStyle: 'bold',
         density: 'compact',
+        fontStyle: 'mono',
+        letterSpacing: 'tight',
       },
       customCss: {
         enabled: true,
@@ -253,7 +309,7 @@ describe('share payload and JSON import/export', () => {
     expect(envSnippet).toContain('KUMA_MIERU_MD3_HARMONIZE_STATUS=false');
     expect(envSnippet).toContain(`KUMA_MIERU_THEME_OVERRIDES='{"primary":"#2563eb"}'`);
     expect(envSnippet).toContain(
-      `KUMA_MIERU_THEME_GEOMETRY='{"radius":"rounded","density":"compact"}'`
+      `KUMA_MIERU_THEME_GEOMETRY='{"radius":"none","surfaceStyle":"brutal","borderStyle":"bold","density":"compact","fontStyle":"mono","letterSpacing":"tight"}'`
     );
 
     const cssMatch = envSnippet.match(/KUMA_MIERU_CUSTOM_CSS="([\s\S]*)"$/);

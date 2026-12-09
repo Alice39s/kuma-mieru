@@ -148,7 +148,20 @@
     },
     "presets": {
       "darkFirstHint": "{name} is designed dark-first; showing adapted light variant",
-      "switchToDark": "Use Dark"
+      "switchToDark": "Use Dark",
+      "searchPlaceholder": "Search {count} presets...",
+      "clearSearch": "Clear filter",
+      "emptySearch": "No presets match your filter",
+      "categories": {
+        "all": "All",
+        "system": "System",
+        "classic": "Classic",
+        "minimal": "Minimal",
+        "editorial": "Editorial",
+        "nature": "Nature",
+        "expressive": "Expressive",
+        "retro": "Retro"
+      }
     },
     "md3": {
       "seedTitle": "Dynamic Color Seed",
@@ -187,6 +200,7 @@
       "fixAa": "Fix AA",
       "radius": "Corner Radius",
       "radiusOptions": {
+        "none": "None",
         "sharp": "Sharp",
         "subtle": "Subtle",
         "rounded": "Rounded",
@@ -196,13 +210,28 @@
       "surfaceOptions": {
         "flat": "Flat",
         "soft": "Soft",
-        "elevated": "Elevated"
+        "elevated": "Elevated",
+        "clay": "Clay",
+        "brutal": "Brutal"
       },
       "borderStyle": "Card Border",
       "borderOptions": {
         "none": "None",
         "subtle": "Subtle",
-        "crisp": "Crisp"
+        "crisp": "Crisp",
+        "bold": "Bold"
+      },
+      "fontStyle": "Typography",
+      "fontOptions": {
+        "sans": "Sans",
+        "serif": "Serif",
+        "mono": "Mono"
+      },
+      "letterSpacing": "Letter Spacing",
+      "trackingOptions": {
+        "tight": "Tight",
+        "normal": "Normal",
+        "wide": "Wide"
       },
       "density": "Density",
       "densityOptions": {

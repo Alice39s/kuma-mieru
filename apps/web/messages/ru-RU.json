@@ -148,7 +148,20 @@
     },
     "presets": {
       "darkFirstHint": "{name} создана для тёмного режима (показана светлая адаптация)",
-      "switchToDark": "Тёмный"
+      "switchToDark": "Тёмный",
+      "searchPlaceholder": "Поиск среди {count} тем...",
+      "clearSearch": "Сбросить фильтр",
+      "emptySearch": "Подходящих тем не найдено",
+      "categories": {
+        "all": "Все",
+        "system": "Система",
+        "classic": "Классика",
+        "minimal": "Минимал",
+        "editorial": "Тёплые",
+        "nature": "Природа",
+        "expressive": "Яркие",
+        "retro": "Ретро"
+      }
     },
     "md3": {
       "seedTitle": "Базовый цвет",
@@ -187,22 +200,38 @@
       "fixAa": "Испр. AA",
       "radius": "Скругление",
       "radiusOptions": {
+        "none": "Нет",
         "sharp": "Острое",
         "subtle": "Лёгкое",
         "rounded": "Мягкое",
         "pill": "Пилюли"
       },
-      "surfaceStyle": "Тени",
+      "surfaceStyle": "Поверхность",
       "surfaceOptions": {
-        "flat": "Плоские",
+        "flat": "Плоск.",
         "soft": "Мягкие",
-        "elevated": "Объёмные"
+        "elevated": "Объём",
+        "clay": "Глина",
+        "brutal": "Жёстк."
       },
       "borderStyle": "Рамка карточек",
       "borderOptions": {
         "none": "Нет",
         "subtle": "Тонкая",
-        "crisp": "Чёткая"
+        "crisp": "Чёткая",
+        "bold": "Толстая"
+      },
+      "fontStyle": "Шрифт",
+      "fontOptions": {
+        "sans": "Гротеск",
+        "serif": "Антиква",
+        "mono": "Моно"
+      },
+      "letterSpacing": "Межбуквенный",
+      "trackingOptions": {
+        "tight": "Узкий",
+        "normal": "Норма",
+        "wide": "Широкий"
       },
       "density": "Плотность",
       "densityOptions": {

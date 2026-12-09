@@ -27,6 +27,9 @@
     --km-card-shadow: 0 1px 2px 0 rgba(15, 23, 42, 0.06), 0 1px 3px 0 rgba(15, 23, 42, 0.04);
     --km-popover-shadow: 0 4px 14px -2px rgba(15, 23, 42, 0.08);
     --km-modal-shadow: 0 12px 28px -6px rgba(15, 23, 42, 0.14);
+    --km-shadow-color: 240 5.9% 90%;
+    --km-font-body: var(--font-sans), ui-sans-serif, system-ui, -apple-system, sans-serif;
+    --km-letter-spacing: 0em;
     --km-motion-standard: cubic-bezier(0.2, 0, 0, 1);
     --km-motion-emphasized: cubic-bezier(0.05, 0.7, 0.1, 1);
   }
@@ -56,6 +59,8 @@
   body {
     background-color: hsl(var(--heroui-background));
     color: hsl(var(--heroui-foreground));
+    font-family: var(--km-font-body);
+    letter-spacing: var(--km-letter-spacing, 0em);
   }
 
   :where(a, button, input, select, textarea, [tabindex]):focus-visible {
@@ -217,24 +222,83 @@
     border-radius: 9999px;
   }
 
-  /* Crisp border & flat precision cues for Vesper, Gruvbox Material, Monokai, Solarized */
+  /* Crisp and bold border precision cues */
   [data-km-border='crisp'] .km-monitor-card,
-  [data-km-border='crisp'] .km-surface-panel {
+  [data-km-border='crisp'] .km-surface-panel,
+  [data-km-border='bold'] .km-monitor-card,
+  [data-km-border='bold'] .km-surface-panel {
     border-color: hsl(var(--km-border-subtle));
+  }
+
+  [data-km-border='bold'] .km-status-banner {
+    border: 2px solid hsl(var(--km-border-subtle));
+  }
+
+  /* Zero-radius brutalist and monospace geometry */
+  [data-km-radius='none'] .km-monitor-card,
+  [data-km-radius='none'] .km-surface-panel,
+  [data-km-radius='none'] .km-status-banner,
+  [data-km-radius='none'] .km-control-pill {
+    border-radius: 0px;
+  }
+
+  [data-km-radius='none'] .km-status-block {
+    border-radius: 0px;
+  }
+
+  /* Tactile brutalist offset-shadow interaction */
+  [data-km-surface='brutal'] .km-monitor-card,
+  [data-km-surface='brutal'] .km-surface-panel {
+    transition:
+      transform 140ms var(--km-motion-standard),
+      box-shadow 140ms var(--km-motion-standard),
+      border-color 140ms var(--km-motion-standard);
+  }
+
+  @media (hover: hover) {
+    [data-km-surface='brutal'] .km-monitor-card:hover {
+      transform: translate(-1px, -1px);
+      box-shadow: 4px 4px 0px 0px hsl(var(--km-shadow-color, var(--km-border-subtle)));
+    }
+
+    [data-km-surface='clay'] .km-monitor-card:hover {
+      box-shadow: var(--km-popover-shadow);
+    }
+  }
+
+  /* Typography family & tracking overrides above Tailwind utilities */
+  [data-km-font='serif'] body,
+  [data-km-font='mono'] body {
+    font-family: var(--km-font-body);
+  }
+
+  [data-km-tracking='tight'] body,
+  [data-km-tracking='wide'] body {
+    letter-spacing: var(--km-letter-spacing);
+  }
+
+  /* Editorial serif heading refinement */
+  [data-km-font='serif'] h1:not([data-theme-playground] *),
+  [data-km-font='serif'] h2:not([data-theme-playground] *),
+  [data-km-font='serif'] h3:not([data-theme-playground] *) {
+    letter-spacing: -0.01em;
   }
 
   [data-km-preset='vesper'] .km-monitor-card:hover,
   [data-km-preset='gruvbox-material'] .km-monitor-card:hover,
-  [data-km-preset='monokai'] .km-monitor-card:hover {
-    border-color: hsl(var(--km-accent) / 0.55);
+  [data-km-preset='monokai'] .km-monitor-card:hover,
+  [data-km-preset='doom-64'] .km-monitor-card:hover {
+    border-color: hsl(var(--km-accent) / 0.65);
   }
 
-  /* Subtle ambient glow accents for Dracula and Tokyo Night */
+  /* Subtle ambient glow accents for Dracula, Tokyo Night, Cyberpunk, and Perpetuity */
   [data-km-preset='dracula'].dark .km-monitor-card:hover,
-  [data-km-preset='tokyo-night'].dark .km-monitor-card:hover {
-    border-color: hsl(var(--km-accent) / 0.45);
+  [data-km-preset='tokyo-night'].dark .km-monitor-card:hover,
+  [data-km-preset='cyberpunk'].dark .km-monitor-card:hover,
+  [data-km-preset='perpetuity'].dark .km-monitor-card:hover {
+    border-color: hsl(var(--km-accent) / 0.55);
     box-shadow:
-      0 0 0 1px hsl(var(--km-accent) / 0.16),
+      0 0 0 1px hsl(var(--km-accent) / 0.2),
       var(--km-card-shadow);
   }
 
@@ -283,6 +347,8 @@
     --heroui-radius-small: 8px;
     --heroui-radius-medium: 12px;
     --heroui-radius-large: 16px;
+    font-family: var(--font-sans), ui-sans-serif, system-ui, -apple-system, sans-serif;
+    letter-spacing: 0em;
     color: hsl(var(--heroui-foreground));
   }
 

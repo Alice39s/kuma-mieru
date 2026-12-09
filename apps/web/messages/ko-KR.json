@@ -148,7 +148,20 @@
     },
     "presets": {
       "darkFirstHint": "{name}은 다크 모드 중심 디자인입니다(현재 라이트 변형 표시 중)",
-      "switchToDark": "다크로 전환"
+      "switchToDark": "다크로 전환",
+      "searchPlaceholder": "{count}개 프리셋 검색...",
+      "clearSearch": "필터 초기화",
+      "emptySearch": "일치하는 프리셋이 없습니다",
+      "categories": {
+        "all": "전체",
+        "system": "시스템",
+        "classic": "클래식",
+        "minimal": "미니멀",
+        "editorial": "에디토리얼",
+        "nature": "내추럴",
+        "expressive": "익스프레시브",
+        "retro": "레트로"
+      }
     },
     "md3": {
       "seedTitle": "동적 시드 색상",
@@ -187,22 +200,38 @@
       "fixAa": "AA 보정",
       "radius": "모서리 반경",
       "radiusOptions": {
+        "none": "없음",
         "sharp": "각진",
         "subtle": "약간 둥근",
         "rounded": "둥근",
         "pill": "필"
       },
-      "surfaceStyle": "표면 입체감",
+      "surfaceStyle": "표면 질감",
       "surfaceOptions": {
         "flat": "플랫",
         "soft": "소프트",
-        "elevated": "강조"
+        "elevated": "강조",
+        "clay": "클레이",
+        "brutal": "하드"
       },
       "borderStyle": "카드 테두리",
       "borderOptions": {
         "none": "없음",
         "subtle": "은은하게",
-        "crisp": "선명하게"
+        "crisp": "선명하게",
+        "bold": "굵게"
+      },
+      "fontStyle": "글꼴 스타일",
+      "fontOptions": {
+        "sans": "산세리프",
+        "serif": "세리프",
+        "mono": "고정폭"
+      },
+      "letterSpacing": "자간",
+      "trackingOptions": {
+        "tight": "좁게",
+        "normal": "보통",
+        "wide": "넓게"
       },
       "density": "밀도",
       "densityOptions": {

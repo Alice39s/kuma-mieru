@@ -148,7 +148,20 @@
     },
     "presets": {
       "darkFirstHint": "{name} foi criado para modo escuro (exibindo adaptação clara)",
-      "switchToDark": "Usar escuro"
+      "switchToDark": "Usar escuro",
+      "searchPlaceholder": "Buscar entre {count} presets...",
+      "clearSearch": "Limpar filtro",
+      "emptySearch": "Nenhum preset encontrado",
+      "categories": {
+        "all": "Todos",
+        "system": "Sistema",
+        "classic": "Clássico",
+        "minimal": "Minimal",
+        "editorial": "Editorial",
+        "nature": "Natureza",
+        "expressive": "Expressivo",
+        "retro": "Retrô"
+      }
     },
     "md3": {
       "seedTitle": "Cor semente dinâmica",
@@ -187,22 +200,38 @@
       "fixAa": "Corrigir AA",
       "radius": "Raio das bordas",
       "radiusOptions": {
+        "none": "Zero",
         "sharp": "Reto",
         "subtle": "Suave",
         "rounded": "Arred.",
         "pill": "Pílula"
       },
-      "surfaceStyle": "Elevação",
+      "surfaceStyle": "Superfície",
       "surfaceOptions": {
         "flat": "Plano",
         "soft": "Suave",
-        "elevated": "Elevado"
+        "elevated": "Elevado",
+        "clay": "Argila",
+        "brutal": "Brutal"
       },
       "borderStyle": "Borda do card",
       "borderOptions": {
         "none": "Nenhuma",
         "subtle": "Sutil",
-        "crisp": "Nítida"
+        "crisp": "Nítida",
+        "bold": "Forte"
+      },
+      "fontStyle": "Tipografia",
+      "fontOptions": {
+        "sans": "Sans",
+        "serif": "Serif",
+        "mono": "Mono"
+      },
+      "letterSpacing": "Espaçamento",
+      "trackingOptions": {
+        "tight": "Justo",
+        "normal": "Normal",
+        "wide": "Amplo"
       },
       "density": "Densidade",
       "densityOptions": {
