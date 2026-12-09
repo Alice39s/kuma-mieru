@@ -234,19 +234,25 @@ export function servePrecompressed(
   options?: ServePrecompressedOptions
 ): Response {
   const allowPrecompressedGzip = options?.allowPrecompressedGzip ?? true;
-  const headers: Record<string, string> = {
-    ...payload.headers,
-    ...options?.extraHeaders,
-    'Content-Type': payload.contentType,
-    ETag: payload.etag,
-  };
+  // Use Headers for case-insensitive override so extraHeaders cleanly replace lowercase upstream headers.
+  const headers = new Headers();
+  for (const [key, value] of Object.entries(payload.headers)) {
+    headers.set(key, value);
+  }
+  if (options?.extraHeaders) {
+    for (const [key, value] of Object.entries(options.extraHeaders)) {
+      headers.set(key, value);
+    }
+  }
+  headers.set('Content-Type', payload.contentType);
+  headers.set('ETag', payload.etag);
 
   if (allowPrecompressedGzip) {
-    const existingVary = headers.Vary;
+    const existingVary = headers.get('vary');
     if (!existingVary) {
-      headers.Vary = 'Accept-Encoding';
+      headers.set('Vary', 'Accept-Encoding');
     } else if (!existingVary.toLowerCase().includes('accept-encoding')) {
-      headers.Vary = `${existingVary}, Accept-Encoding`;
+      headers.set('Vary', `${existingVary}, Accept-Encoding`);
     }
   }
 
@@ -260,8 +266,8 @@ export function servePrecompressed(
     payload.gzip.byteLength < payload.raw.byteLength;
 
   if (useGzip) {
-    headers['Content-Encoding'] = 'gzip';
-    headers['Content-Length'] = String(payload.gzip.byteLength);
+    headers.set('Content-Encoding', 'gzip');
+    headers.set('Content-Length', String(payload.gzip.byteLength));
     return new Response(req.method === 'HEAD' ? null : payload.gzip, {
       status: payload.status,
       headers,
@@ -269,7 +275,7 @@ export function servePrecompressed(
   }
 
   if (allowPrecompressedGzip || req.method === 'HEAD') {
-    headers['Content-Length'] = String(payload.raw.byteLength);
+    headers.set('Content-Length', String(payload.raw.byteLength));
   }
   return new Response(req.method === 'HEAD' ? null : payload.raw, {
     status: payload.status,

@@ -33,6 +33,7 @@ import {
   useContext,
   useEffect,
   useMemo,
+  useReducer,
   useRef,
   useState,
   useSyncExternalStore,
@@ -66,7 +67,7 @@ function updateThemeColorMeta(color: string) {
     meta = document.createElement('meta');
     meta.name = 'theme-color';
     meta.setAttribute('data-km-dynamic', 'true');
-    document.head.appendChild(meta);
+    document.head.prepend(meta);
   }
   meta.content = color;
 }
@@ -117,6 +118,143 @@ function readAdminUrlState() {
 }
 
 const subscribeNoop = () => () => {};
+interface ThemeEditorReducerState {
+  draftConfig: ThemeConfig;
+  previewConfig: ThemeConfig | null;
+  undoStack: ThemeConfig[];
+  cssResetNonce: number;
+  hasRestoredDemoDraft: boolean;
+}
+
+type ThemeEditorAction =
+  | { type: 'load_draft'; config: ThemeConfig; previewConfig?: ThemeConfig | null }
+  | { type: 'clear_admin'; baseline: ThemeConfig }
+  | {
+      type: 'mutate';
+      isSharePreview: boolean;
+      updater: (prev: ThemeConfig) => ThemeConfig;
+      resetInvalidCss?: boolean;
+    }
+  | { type: 'reset_default'; baseline: ThemeConfig; isSharePreview: boolean }
+  | { type: 'undo'; isSharePreview: boolean }
+  | { type: 'apply_share_preview' }
+  | { type: 'exit_share_preview' }
+  | { type: 'clear_custom_css_safe_mode' };
+
+function pushUndoSnapshot(stack: ThemeConfig[], snapshot: ThemeConfig): ThemeConfig[] {
+  const prev = stack[stack.length - 1];
+  if (prev && JSON.stringify(prev) === JSON.stringify(snapshot)) {
+    return stack;
+  }
+  return [...stack.slice(-(MAX_THEME_UNDO_HISTORY - 1)), snapshot];
+}
+
+function themeEditorReducer(
+  state: ThemeEditorReducerState,
+  action: ThemeEditorAction
+): ThemeEditorReducerState {
+  switch (action.type) {
+    case 'load_draft':
+      return {
+        draftConfig: action.config,
+        previewConfig:
+          action.previewConfig !== undefined ? action.previewConfig : state.previewConfig,
+        undoStack: [],
+        cssResetNonce: state.cssResetNonce + 1,
+        hasRestoredDemoDraft: true,
+      };
+    case 'clear_admin':
+      return {
+        draftConfig: action.baseline,
+        previewConfig: null,
+        undoStack: [],
+        cssResetNonce: state.cssResetNonce + 1,
+        hasRestoredDemoDraft: state.hasRestoredDemoDraft,
+      };
+    case 'mutate': {
+      const current = action.isSharePreview
+        ? (state.previewConfig ?? state.draftConfig)
+        : state.draftConfig;
+      const next = action.updater(current);
+      if (JSON.stringify(current) === JSON.stringify(next)) {
+        return state;
+      }
+      const nextStack = pushUndoSnapshot(state.undoStack, current);
+      const nextNonce = action.resetInvalidCss ? state.cssResetNonce + 1 : state.cssResetNonce;
+      if (action.isSharePreview) {
+        return {
+          ...state,
+          previewConfig: next,
+          undoStack: nextStack,
+          cssResetNonce: nextNonce,
+        };
+      }
+      return {
+        ...state,
+        draftConfig: next,
+        undoStack: nextStack,
+        cssResetNonce: nextNonce,
+      };
+    }
+    case 'reset_default': {
+      const active = action.isSharePreview
+        ? (state.previewConfig ?? state.draftConfig)
+        : state.draftConfig;
+      return {
+        draftConfig: action.baseline,
+        previewConfig: null,
+        undoStack: pushUndoSnapshot(state.undoStack, active),
+        cssResetNonce: state.cssResetNonce + 1,
+        hasRestoredDemoDraft: state.hasRestoredDemoDraft,
+      };
+    }
+    case 'undo': {
+      if (state.undoStack.length === 0) return state;
+      const previous = state.undoStack[state.undoStack.length - 1];
+      const remaining = state.undoStack.slice(0, -1);
+      if (action.isSharePreview) {
+        return {
+          ...state,
+          previewConfig: previous,
+          undoStack: remaining,
+          cssResetNonce: state.cssResetNonce + 1,
+        };
+      }
+      return {
+        ...state,
+        draftConfig: previous,
+        undoStack: remaining,
+        cssResetNonce: state.cssResetNonce + 1,
+      };
+    }
+    case 'apply_share_preview':
+      if (!state.previewConfig) return state;
+      return {
+        draftConfig: state.previewConfig,
+        previewConfig: null,
+        undoStack: [],
+        cssResetNonce: state.cssResetNonce + 1,
+        hasRestoredDemoDraft: state.hasRestoredDemoDraft,
+      };
+    case 'exit_share_preview':
+      return {
+        ...state,
+        previewConfig: null,
+        undoStack: [],
+        cssResetNonce: state.cssResetNonce + 1,
+      };
+    case 'clear_custom_css_safe_mode':
+      return {
+        ...state,
+        draftConfig: {
+          ...state.draftConfig,
+          customCss: { enabled: false, code: '' },
+        },
+        cssResetNonce: state.cssResetNonce + 1,
+      };
+  }
+}
+
 const getClientHydrated = () => true;
 const getServerHydrated = () => false;
 
@@ -143,19 +281,29 @@ export function ThemeSystemProvider({
   const [adminExpiresAt, setAdminExpiresAt] = useState<number | null>(null);
   const [isUnlockModalOpen, setIsUnlockModalOpen] = useState(false);
 
-  const [draftConfig, setDraftConfig] = useState<ThemeConfig>(() =>
-    effectiveDemoMode ? loadAdminSessionDraft(adminBaselineConfig) : adminBaselineConfig
+  const [editorState, dispatchEditor] = useReducer(
+    themeEditorReducer,
+    adminBaselineConfig,
+    base => ({
+      draftConfig: base,
+      previewConfig: null,
+      undoStack: [],
+      cssResetNonce: 0,
+      hasRestoredDemoDraft: false,
+    })
   );
-  const [previewConfig, setPreviewConfig] = useState<ThemeConfig | null>(null);
+  const { draftConfig, previewConfig, undoStack, cssResetNonce, hasRestoredDemoDraft } =
+    editorState;
+
   const [shareError, setShareError] = useState<string | null>(null);
   const [isSafeMode, setIsSafeMode] = useState(false);
 
   const [isPlaygroundOpen, setIsPlaygroundOpen] = useState(false);
   const [activeTab, setActiveTab] = useState<PlaygroundTabId>('presets');
-  const [undoStack, setUndoStack] = useState<ThemeConfig[]>([]);
   const [upstreamCustomCss, setUpstreamCustomCss] = useState('');
 
-  const appliedVarKeysRef = useRef<Set<string>>(new Set());
+  const appliedVarKeysRef = useRef<Set<string> | null>(null);
+  const lastCssResetNonceRef = useRef(0);
   const pendingTabRef = useRef<PlaygroundTabId | undefined>(undefined);
 
   const canCustomizeTheme = isAdminAuthenticated || effectiveDemoMode;
@@ -225,11 +373,14 @@ export function ThemeSystemProvider({
     (expiresAt: number | null) => {
       setIsAdminAuthenticated(true);
       setAdminExpiresAt(expiresAt);
-      setDraftConfig(loadAdminSessionDraft(adminBaselineConfig));
       const urlState = readAdminUrlState();
       setIsSafeMode(urlState.isSafeMode);
-      setPreviewConfig(urlState.previewConfig);
       setShareError(urlState.shareError);
+      dispatchEditor({
+        type: 'load_draft',
+        config: loadAdminSessionDraft(adminBaselineConfig),
+        previewConfig: urlState.previewConfig,
+      });
     },
     [adminBaselineConfig]
   );
@@ -238,13 +389,18 @@ export function ThemeSystemProvider({
     setIsAdminAuthenticated(false);
     setAdminExpiresAt(null);
     setIsPlaygroundOpen(false);
-    setPreviewConfig(null);
     setShareError(null);
     setIsSafeMode(false);
-    setUndoStack([]);
-    setDraftConfig(adminBaselineConfig);
+    dispatchEditor({ type: 'clear_admin', baseline: adminBaselineConfig });
     clearAdminSessionDraft();
   }, [adminBaselineConfig]);
+
+  // Restore Demo Sandbox sessionStorage draft after hydration to prevent SSR/client mismatch.
+  useEffect(() => {
+    if (!isHydrated || !effectiveDemoMode || hasRestoredDemoDraft) return;
+    const restored = loadAdminSessionDraft(adminBaselineConfig);
+    dispatchEditor({ type: 'load_draft', config: restored, previewConfig: null });
+  }, [isHydrated, effectiveDemoMode, hasRestoredDemoDraft, adminBaselineConfig]);
 
   // Restore an active HttpOnly admin session cookie on mount if admin auth is enabled.
   useEffect(() => {
@@ -296,6 +452,20 @@ export function ThemeSystemProvider({
     if (!isHydrated) return;
 
     const root = document.documentElement;
+    if (appliedVarKeysRef.current === null) {
+      const existing = new Set<string>();
+      for (let i = 0; i < root.style.length; i += 1) {
+        const propName = root.style[i];
+        if (
+          propName.startsWith('--heroui-') ||
+          propName.startsWith('--km-') ||
+          propName.startsWith('--md-sys-')
+        ) {
+          existing.add(propName);
+        }
+      }
+      appliedVarKeysRef.current = existing;
+    }
 
     if (effectiveSafeMode) {
       root.setAttribute('data-km-safe-mode', 'true');
@@ -352,10 +522,16 @@ export function ThemeSystemProvider({
 
     // Admin and demo sandbox sessions edit the full custom CSS draft without double-applying server CSS.
     upsertStyleTag(THEME_STYLE_IDS.server, '');
+    const configSwitched = lastCssResetNonceRef.current !== cssResetNonce;
+    lastCssResetNonceRef.current = cssResetNonce;
+
     if (!activeConfig.customCss.enabled || !activeConfig.customCss.code.trim()) {
       upsertStyleTag(THEME_STYLE_IDS.user, '');
     } else if (userCssResult.valid) {
       upsertStyleTag(THEME_STYLE_IDS.user, userCssResult.css);
+    } else if (configSwitched) {
+      // Clear stale stylesheet when switching to an imported/shared config whose CSS is invalid.
+      upsertStyleTag(THEME_STYLE_IDS.user, '');
     }
   }, [
     isHydrated,
@@ -366,6 +542,7 @@ export function ThemeSystemProvider({
     serverCssResult,
     upstreamCssResult,
     userCssResult,
+    cssResetNonce,
     activeConfig.customCss.enabled,
     activeConfig.customCss.code,
   ]);
@@ -375,41 +552,46 @@ export function ThemeSystemProvider({
     if (!isHydrated || !canCustomizeTheme || effectiveSharePreview || effectiveSafeMode) {
       return;
     }
+    if (effectiveDemoMode && !hasRestoredDemoDraft) {
+      return;
+    }
     try {
       window.sessionStorage.setItem(THEME_ADMIN_DRAFT_SESSION_KEY, JSON.stringify(draftConfig));
     } catch {
       // Ignore storage quota errors in restricted browsing contexts.
     }
-  }, [isHydrated, canCustomizeTheme, effectiveSharePreview, effectiveSafeMode, draftConfig]);
+  }, [
+    isHydrated,
+    canCustomizeTheme,
+    effectiveDemoMode,
+    hasRestoredDemoDraft,
+    effectiveSharePreview,
+    effectiveSafeMode,
+    draftConfig,
+  ]);
 
   const mutateConfig = useCallback(
-    (updater: (prev: ThemeConfig) => ThemeConfig) => {
+    (updater: (prev: ThemeConfig) => ThemeConfig, options?: { resetInvalidCss?: boolean }) => {
       if (!canCustomizeTheme) return;
-
-      if (effectiveSharePreview) {
-        setPreviewConfig(prev => {
-          const current = prev ?? draftConfig;
-          const next = updater(current);
-          setUndoStack(history => [...history.slice(-(MAX_THEME_UNDO_HISTORY - 1)), current]);
-          return next;
-        });
-        return;
-      }
-
-      setDraftConfig(current => {
-        const next = updater(current);
-        setUndoStack(history => [...history.slice(-(MAX_THEME_UNDO_HISTORY - 1)), current]);
-        return next;
+      dispatchEditor({
+        type: 'mutate',
+        isSharePreview: effectiveSharePreview,
+        updater,
+        resetInvalidCss: options?.resetInvalidCss,
       });
     },
-    [canCustomizeTheme, effectiveSharePreview, draftConfig]
+    [canCustomizeTheme, effectiveSharePreview]
   );
 
   useEffect(() => {
     if (!canCustomizeTheme) return;
 
     const handleKeyDown = (event: KeyboardEvent) => {
-      if (event.altKey && event.shiftKey && event.key.toLowerCase() === 'r') {
+      if (
+        event.altKey &&
+        event.shiftKey &&
+        (event.code === 'KeyR' || event.key.toLowerCase() === 'r')
+      ) {
         event.preventDefault();
         mutateConfig(prev => ({
           ...prev,
@@ -539,6 +721,7 @@ export function ThemeSystemProvider({
       mutateConfig(prev => ({
         ...prev,
         preset: 'md3',
+        overrides: prev.preset === 'md3' ? prev.overrides : {},
         md3: { ...prev.md3, ...patch },
       }));
     },
@@ -595,32 +778,10 @@ export function ThemeSystemProvider({
 
   const replaceConfig = useCallback(
     (next: ThemeConfig) => {
-      mutateConfig(() => parse(themeConfigSchema, next));
+      mutateConfig(() => parse(themeConfigSchema, next), { resetInvalidCss: true });
     },
     [mutateConfig]
   );
-
-  const resetToDefault = useCallback(() => {
-    if (!canCustomizeTheme) return;
-    setPreviewConfig(null);
-    setUndoStack(history => [...history.slice(-(MAX_THEME_UNDO_HISTORY - 1)), draftConfig]);
-    setDraftConfig(adminBaselineConfig);
-    clearAdminSessionDraft();
-  }, [canCustomizeTheme, adminBaselineConfig, draftConfig]);
-
-  const undo = useCallback(() => {
-    if (!canCustomizeTheme) return;
-    setUndoStack(history => {
-      if (history.length === 0) return history;
-      const previous = history[history.length - 1];
-      if (effectiveSharePreview) {
-        setPreviewConfig(previous);
-      } else {
-        setDraftConfig(previous);
-      }
-      return history.slice(0, -1);
-    });
-  }, [canCustomizeTheme, effectiveSharePreview]);
 
   const stripUrlParams = useCallback((keys: string[]) => {
     const url = new URL(window.location.href);
@@ -636,16 +797,34 @@ export function ThemeSystemProvider({
     }
   }, []);
 
+  const resetToDefault = useCallback(() => {
+    if (!canCustomizeTheme) return;
+    dispatchEditor({
+      type: 'reset_default',
+      baseline: adminBaselineConfig,
+      isSharePreview: effectiveSharePreview,
+    });
+    if (effectiveSharePreview) {
+      setShareError(null);
+      stripUrlParams([THEME_QUERY_PARAMS.share]);
+    }
+    clearAdminSessionDraft();
+  }, [canCustomizeTheme, adminBaselineConfig, effectiveSharePreview, stripUrlParams]);
+
+  const undo = useCallback(() => {
+    if (!canCustomizeTheme) return;
+    dispatchEditor({ type: 'undo', isSharePreview: effectiveSharePreview });
+  }, [canCustomizeTheme, effectiveSharePreview]);
+
   const applySharePreview = useCallback(() => {
     if (!isAdminAuthenticated || !previewConfig) return;
-    setDraftConfig(previewConfig);
-    setPreviewConfig(null);
+    dispatchEditor({ type: 'apply_share_preview' });
     stripUrlParams([THEME_QUERY_PARAMS.share]);
   }, [isAdminAuthenticated, previewConfig, stripUrlParams]);
 
   const exitSharePreview = useCallback(() => {
     if (!isAdminAuthenticated) return;
-    setPreviewConfig(null);
+    dispatchEditor({ type: 'exit_share_preview' });
     setShareError(null);
     stripUrlParams([THEME_QUERY_PARAMS.share]);
   }, [isAdminAuthenticated, stripUrlParams]);
@@ -658,10 +837,7 @@ export function ThemeSystemProvider({
 
   const clearCustomCssAndExitSafeMode = useCallback(() => {
     if (!isAdminAuthenticated) return;
-    setDraftConfig(prev => ({
-      ...prev,
-      customCss: { enabled: false, code: '' },
-    }));
+    dispatchEditor({ type: 'clear_custom_css_safe_mode' });
     setIsSafeMode(false);
     stripUrlParams([THEME_QUERY_PARAMS.safe, THEME_QUERY_PARAMS.theme]);
   }, [isAdminAuthenticated, stripUrlParams]);

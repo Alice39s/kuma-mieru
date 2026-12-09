@@ -26,6 +26,7 @@ export function ColorSwatchPicker({
 
   const safeHex = isValidHex(value) ? normalizeHex(value) : '#3b82f6';
   const inputValue = draft ?? value;
+  const isDraftInvalid = draft !== null && !isValidHex(draft);
   const ratio =
     contrastAgainst && isValidHex(contrastAgainst)
       ? contrastRatio(safeHex, normalizeHex(contrastAgainst))
@@ -99,15 +100,26 @@ export function ColorSwatchPicker({
             onChange={event => handleInputChange(event.target.value)}
             onBlur={handleBlur}
             aria-label={`${label} hex`}
+            aria-invalid={isDraftInvalid}
             spellCheck={false}
-            className="km-numeric w-[76px] rounded-small border border-divider bg-content1 px-1.5 py-1 text-xs text-foreground focus:border-primary focus:outline-none"
+            className={`font-mono w-[76px] rounded-small border bg-content1 px-1.5 py-1 text-xs text-foreground focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary ${
+              isDraftInvalid
+                ? 'border-danger focus:border-danger'
+                : 'border-divider focus:border-primary'
+            }`}
           />
         </div>
       </div>
 
       {isOpen ? (
         <div className="mt-2.5 border-t border-divider pt-2.5 [&_.react-colorful]:h-36 [&_.react-colorful]:w-full">
-          <HexColorPicker color={safeHex} onChange={next => onChange(next.toLowerCase())} />
+          <HexColorPicker
+            color={safeHex}
+            onChange={next => {
+              setDraft(null);
+              onChange(next.toLowerCase());
+            }}
+          />
         </div>
       ) : null}
     </div>

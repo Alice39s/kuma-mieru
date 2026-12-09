@@ -1,5 +1,6 @@
 import type { ThemePresetDefinition, ThemePresetId } from '@/types/theme';
 import { CURATED_THEME_PRESETS } from './theme-presets-curated';
+import { WINDOWS_THEME_PRESETS } from './theme-presets-windows';
 
 const BASE_THEME_PRESETS: readonly ThemePresetDefinition[] = [
   {
@@ -220,13 +221,13 @@ const BASE_THEME_PRESETS: readonly ThemePresetDefinition[] = [
         surfacePopover: '#f8f5e4',
         surfaceActive: '#e6e2cc',
         foreground: '#5c6a72',
-        mutedForeground: '#829181',
+        mutedForeground: '#5e6b62',
         border: '#d8d3ba',
-        primary: '#8da101',
+        primary: '#5d6e00',
         primaryForeground: '#fdf6e3',
-        secondary: '#3a94c5',
+        secondary: '#2d769e',
         secondaryForeground: '#fdf6e3',
-        focus: '#8da101',
+        focus: '#5d6e00',
         statusUp: '#8da101',
         statusDown: '#f85552',
         statusPending: '#dfa000',
@@ -675,6 +676,7 @@ const BASE_THEME_PRESETS: readonly ThemePresetDefinition[] = [
 export const THEME_PRESETS: readonly ThemePresetDefinition[] = [
   ...BASE_THEME_PRESETS,
   ...CURATED_THEME_PRESETS,
+  ...WINDOWS_THEME_PRESETS,
 ];
 
 export const THEME_PRESET_MAP: Record<ThemePresetId, ThemePresetDefinition> = THEME_PRESETS.reduce(

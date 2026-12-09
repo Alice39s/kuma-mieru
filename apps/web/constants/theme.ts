@@ -18,6 +18,7 @@ export const THEME_PRESET_CATEGORIES = [
   'nature',
   'expressive',
   'retro',
+  'windows',
 ] as const;
 
 export const THEME_PRESET_IDS = [
@@ -73,6 +74,12 @@ export const THEME_PRESET_IDS = [
   'doom-64',
   'perpetuity',
   'darkmatter',
+  // Windows Eras
+  'win95',
+  'win2k',
+  'winxp',
+  'win10',
+  'win11',
 ] as const;
 
 export const QUICK_THEME_PRESET_IDS: readonly ThemePresetId[] = [
@@ -105,6 +112,8 @@ export const CUSTOM_CSS_MAX_BYTES = 32_768;
 export const CUSTOM_CSS_MAX_RULES = 500;
 export const CUSTOM_CSS_MAX_DEPTH = 10;
 export const MAX_THEME_UNDO_HISTORY = 24;
+export const THEME_SHARE_MAX_ENCODED_CHARS = 65_536;
+export const THEME_SHARE_MAX_DECODED_CHARS = 131_072;
 
 export const THEME_ADMIN_DRAFT_SESSION_KEY = 'km-theme-admin-draft-v1';
 
@@ -351,12 +360,21 @@ export const DANGEROUS_CSS_VALUE_PATTERNS: ReadonlyArray<{ pattern: RegExp; reas
   { pattern: /-moz-binding\s*:/i, reason: 'Legacy -moz-binding is not allowed' },
 ];
 
-export const EXTERNAL_CSS_URL_PATTERN = /url\(\s*['"]?\s*(?:https?:|\/\/)/i;
+export const EXTERNAL_CSS_RESOURCE_FUNCTIONS = [
+  'url',
+  'image-set',
+  '-webkit-image-set',
+  'image',
+  'src',
+  'cross-fade',
+] as const;
+
+export const EXTERNAL_CSS_URL_PATTERN = /(?:https?:|\/\/)/i;
 
 export const THEME_PLAYGROUND_EXCLUSION =
   ':not([data-theme-playground]):not([data-theme-playground] *)';
 
-export const ROOT_CSS_SELECTOR_PATTERN = /^(?::root|html|body)(?:$|[.#[:\s>+~])/;
+export const ROOT_CSS_SELECTOR_PATTERN = /^(?::root|html|body)(?:$|[.#[:][^\s>+~]*$)/;
 
 export const CUSTOM_CSS_SNIPPETS: readonly CustomCssSnippet[] = [
   {

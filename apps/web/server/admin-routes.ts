@@ -9,6 +9,7 @@ import {
   createLoginRateLimiter,
   createRevocationStore,
   extractAdminSessionCookie,
+  extractAllAdminSessionCookies,
   getAdminAuthConfig,
   isSecureRequest,
   issueAdminSessionToken,
@@ -210,10 +211,9 @@ export function createAdminRoutes(options: CreateAdminRoutesOptions = {}) {
     }
 
     if (authConfig.enabled) {
-      const secure = isSecureRequest(c.req.raw, authConfig.trustProxy);
-      const cookieValue = extractAdminSessionCookie(c.req.header('cookie') ?? null, secure);
-      if (cookieValue) {
-        const nowMs = now();
+      const cookieValues = extractAllAdminSessionCookies(c.req.header('cookie') ?? null);
+      const nowMs = now();
+      for (const cookieValue of cookieValues) {
         const session = verifyAdminSessionToken(cookieValue, authConfig.token, revocations, nowMs);
         if (session) {
           revocations.revoke(session.jti, session.expiresAt, nowMs);

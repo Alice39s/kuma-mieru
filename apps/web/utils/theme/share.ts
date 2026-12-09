@@ -2,9 +2,36 @@ import { compressToEncodedURIComponent, decompressFromEncodedURIComponent } from
 import { parse, safeParse, summarize } from 'valibot';
 
 import { themeConfigSchema } from '@/config/theme-schemas';
-import { THEME_ENV_KEYS, THEME_QUERY_PARAMS } from '@/constants/theme';
+import {
+  THEME_ENV_KEYS,
+  THEME_QUERY_PARAMS,
+  THEME_SHARE_MAX_DECODED_CHARS,
+  THEME_SHARE_MAX_ENCODED_CHARS,
+} from '@/constants/theme';
 import type { ThemeConfig, ThemeDeploymentConfig } from '@/types/theme';
 import { createDefaultThemeConfig } from './defaults';
+
+function encodeBase64Utf8(value: string): string {
+  const bytes = new TextEncoder().encode(value);
+  let binary = '';
+  for (const byte of bytes) {
+    binary += String.fromCharCode(byte);
+  }
+  return btoa(binary);
+}
+
+function decodeBase64Utf8(base64: string): string | null {
+  try {
+    const binary = atob(base64);
+    const bytes = new Uint8Array(binary.length);
+    for (let i = 0; i < binary.length; i += 1) {
+      bytes[i] = binary.charCodeAt(i);
+    }
+    return new TextDecoder().decode(bytes);
+  } catch {
+    return null;
+  }
+}
 
 export function encodeThemeSharePayload(config: ThemeConfig): string {
   const validated = parse(themeConfigSchema, config);
@@ -18,10 +45,16 @@ export function decodeThemeSharePayload(
   if (!trimmed) {
     return { ok: false, error: 'Empty share payload' };
   }
+  if (trimmed.length > THEME_SHARE_MAX_ENCODED_CHARS) {
+    return { ok: false, error: 'Shared theme payload exceeds maximum allowed size' };
+  }
 
   const decompressed = decompressFromEncodedURIComponent(trimmed);
   if (!decompressed) {
     return { ok: false, error: 'Unable to decode shared theme link' };
+  }
+  if (decompressed.length > THEME_SHARE_MAX_DECODED_CHARS) {
+    return { ok: false, error: 'Decoded shared theme payload exceeds maximum allowed size' };
   }
 
   let parsedJson: unknown;
@@ -87,7 +120,11 @@ function compactRecord<T extends Record<string, unknown>>(record: T): Record<str
 
 export function decodeEnvCustomCss(raw: string): string {
   if (!raw) return '';
-  return raw.replace(/\\(n|r|"|\\|\$)/g, (_match, seq: string) => {
+  if (raw.startsWith('base64:')) {
+    const decoded = decodeBase64Utf8(raw.slice('base64:'.length).trim());
+    if (decoded !== null) return decoded;
+  }
+  return raw.replace(/\\(n|r|"|\\|\$|`)/g, (_match, seq: string) => {
     if (seq === 'n') return '\n';
     if (seq === 'r') return '\r';
     return seq;
@@ -99,7 +136,8 @@ export function exportEnvSnippet(config: ThemeConfig): string {
   const lines = [`${THEME_ENV_KEYS.defaultTheme}=${validated.preset}`];
 
   if (validated.preset === 'md3') {
-    lines.push(`${THEME_ENV_KEYS.md3Seed}=${validated.md3.seedColor}`);
+    // Quote hex values so dotenv parsers do not treat '#' as an inline comment.
+    lines.push(`${THEME_ENV_KEYS.md3Seed}="${validated.md3.seedColor}"`);
     lines.push(`${THEME_ENV_KEYS.md3Variant}=${validated.md3.variant}`);
     if (validated.md3.contrast !== 0) {
       lines.push(`${THEME_ENV_KEYS.md3Contrast}=${validated.md3.contrast}`);
@@ -120,14 +158,13 @@ export function exportEnvSnippet(config: ThemeConfig): string {
   }
 
   if (validated.customCss.enabled && validated.customCss.code.trim()) {
-    const escaped = validated.customCss.code
-      .trim()
-      .replace(/\\/g, '\\\\')
-      .replace(/\$/g, '\\$')
-      .replace(/"/g, '\\"')
-      .replace(/\r/g, '\\r')
-      .replace(/\n/g, '\\n');
-    lines.push(`${THEME_ENV_KEYS.customCss}="${escaped}"`);
+    const css = validated.customCss.code.trim();
+    const isSimpleSingleLine = !/[\r\n'"$`\\#]/.test(css);
+    if (isSimpleSingleLine) {
+      lines.push(`${THEME_ENV_KEYS.customCss}='${css}'`);
+    } else {
+      lines.push(`${THEME_ENV_KEYS.customCss}="base64:${encodeBase64Utf8(css)}"`);
+    }
   }
 
   return lines.join('\n');

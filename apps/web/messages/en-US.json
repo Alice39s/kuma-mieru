@@ -160,7 +160,8 @@
         "editorial": "Editorial",
         "nature": "Nature",
         "expressive": "Expressive",
-        "retro": "Retro"
+        "retro": "Retro",
+        "windows": "Windows"
       }
     },
     "md3": {
@@ -244,6 +245,7 @@
     "css": {
       "enable": "Enable Custom CSS",
       "escapeHint": "Press Alt+Shift+R to disable, or open ?safe=1 for Safe Mode",
+      "demoEscapeHint": "Press Alt+Shift+R to disable; external URLs are blocked in Demo Sandbox",
       "upstreamActive": "Sanitized upstream Uptime Kuma customCSS is active",
       "placeholder": "/* Write custom CSS using --km-*, --heroui-*, --md-sys-* or .km-* */",
       "diagnosticsTitle": "CSS validation failed (keeping last valid stylesheet)",

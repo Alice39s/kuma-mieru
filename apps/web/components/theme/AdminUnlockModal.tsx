@@ -112,7 +112,7 @@ export function AdminUnlockModal() {
                   type="button"
                   aria-label={isVisible ? 'Hide token' : 'Show token'}
                   onClick={() => setIsVisible(prev => !prev)}
-                  className="text-default-400 transition-colors hover:text-foreground focus:outline-none"
+                  className="rounded text-default-400 transition-colors hover:text-foreground focus-visible:outline-2 focus-visible:outline-focus focus-visible:outline-offset-2"
                 >
                   {isVisible ? <EyeOff className="h-4 w-4" /> : <Eye className="h-4 w-4" />}
                 </button>

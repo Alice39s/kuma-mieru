@@ -13,7 +13,7 @@ import type { SiteConfig } from '@/types/config';
 import type { PageTabMeta } from '@/types/page';
 import { useTheme } from 'next-themes';
 import dynamic from 'next/dynamic';
-import { useEffect } from 'react';
+import { useEffect, useState } from 'react';
 
 const LazyThemePlaygroundDrawer = dynamic(
   () => import('@/components/theme/ThemePlaygroundDrawer').then(mod => mod.ThemePlaygroundDrawer),
@@ -42,6 +42,14 @@ export function AppShell({ children, footerConfig, pageTabs }: AppShellProps) {
     setUpstreamCustomCss,
   } = useThemeSystem();
   const { config: liveConfig } = useConfig();
+  const [hasOpenedUnlockModal, setHasOpenedUnlockModal] = useState(false);
+  const [hasOpenedPlayground, setHasOpenedPlayground] = useState(false);
+  if (isUnlockModalOpen && !hasOpenedUnlockModal) {
+    setHasOpenedUnlockModal(true);
+  }
+  if (isPlaygroundOpen && !hasOpenedPlayground) {
+    setHasOpenedPlayground(true);
+  }
   const resolvedFooterConfig = liveConfig?.config ?? footerConfig;
   const resolvedPageTabs = liveConfig?.pageTabs ?? pageTabs;
   const failedTabs = (resolvedPageTabs ?? []).filter(tab => tab.health === 'unavailable');
@@ -84,8 +92,12 @@ export function AppShell({ children, footerConfig, pageTabs }: AppShellProps) {
         {children}
       </main>
       <Footer config={resolvedFooterConfig} />
-      {isAdminEnabled && isUnlockModalOpen ? <LazyAdminUnlockModal /> : null}
-      {canCustomizeTheme && isPlaygroundOpen ? <LazyThemePlaygroundDrawer /> : null}
+      {isAdminEnabled && (hasOpenedUnlockModal || isUnlockModalOpen) ? (
+        <LazyAdminUnlockModal />
+      ) : null}
+      {canCustomizeTheme && (hasOpenedPlayground || isPlaygroundOpen) ? (
+        <LazyThemePlaygroundDrawer />
+      ) : null}
     </div>
   );
 }

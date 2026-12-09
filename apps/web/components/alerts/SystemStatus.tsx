@@ -71,11 +71,13 @@ export function SystemStatusAlert() {
       className={cn(
         'km-status-banner relative overflow-hidden w-full py-3.5 md:py-4 px-4 md:px-6 mx-auto my-4 border transition-colors'
       )}
-      style={{
-        backgroundColor: `hsl(var(${statusToken}) / 0.14)`,
-        borderColor: `hsl(var(${statusToken}) / 0.36)`,
-        backgroundImage: `linear-gradient(110deg, hsl(var(${statusToken}) / 0.18) 0%, hsl(var(${statusToken}) / 0.05) 60%, transparent 100%)`,
-      }}
+      style={
+        {
+          backgroundColor: `hsl(var(${statusToken}) / 0.14)`,
+          '--km-banner-border': `hsl(var(${statusToken}) / 0.36)`,
+          backgroundImage: `linear-gradient(110deg, hsl(var(${statusToken}) / 0.18) 0%, hsl(var(${statusToken}) / 0.05) 60%, transparent 100%)`,
+        } as React.CSSProperties
+      }
     >
       <div className="max-w-(--breakpoint-xl) mx-auto">
         <div className="flex flex-col items-center md:items-start">

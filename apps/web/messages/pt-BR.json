@@ -160,7 +160,8 @@
         "editorial": "Editorial",
         "nature": "Natureza",
         "expressive": "Expressivo",
-        "retro": "Retrô"
+        "retro": "Retrô",
+        "windows": "Windows"
       }
     },
     "md3": {
@@ -244,6 +245,7 @@
     "css": {
       "enable": "Ativar CSS personalizado",
       "escapeHint": "Alt+Shift+R desativa na hora; use ?safe=1 para Modo Seguro",
+      "demoEscapeHint": "Alt+Shift+R desativa na hora; URLs externas são bloqueadas no sandbox de demo",
       "upstreamActive": "customCSS sanitizado do Uptime Kuma está ativo",
       "placeholder": "/* Use tokens --km-*, --heroui-*, --md-sys-* e classes .km-* */",
       "diagnosticsTitle": "Erro de validação CSS (último estilo válido mantido)",

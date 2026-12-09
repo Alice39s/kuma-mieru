@@ -160,7 +160,8 @@
         "editorial": "暖调",
         "nature": "自然",
         "expressive": "潮流",
-        "retro": "复古"
+        "retro": "复古",
+        "windows": "Windows"
       }
     },
     "md3": {
@@ -244,6 +245,7 @@
     "css": {
       "enable": "启用自定义 CSS",
       "escapeHint": "快捷键 Alt+Shift+R 可立即关闭，或访问 ?safe=1 熔断",
+      "demoEscapeHint": "快捷键 Alt+Shift+R 可立即关闭；演示沙箱已禁用外部 URL 资源",
       "upstreamActive": "已启用经过安全过滤的上游 Uptime Kuma Custom CSS",
       "placeholder": "/* 支持 --km-*、--heroui-*、--md-sys-* 变量与 .km-* 类名 */",
       "diagnosticsTitle": "CSS 校验未通过（已保留上次合法样式）",

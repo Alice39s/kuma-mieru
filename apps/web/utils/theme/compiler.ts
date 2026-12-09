@@ -62,6 +62,23 @@ export function compileTheme(config: ThemeConfig, mode: ResolvedColorMode): Comp
 
   const palette = applyPaletteOverrides(basePalette, config);
 
+  if (config.preset === 'md3') {
+    if (config.overrides.background) {
+      extraSysVars['--md-sys-color-surface'] = palette.background;
+    }
+    if (config.overrides.surfaceCard) {
+      extraSysVars['--md-sys-color-surface-container-low'] = palette.surfaceCard;
+      extraSysVars['--md-sys-color-surface-container'] = palette.surfaceElevated;
+    }
+    if (config.overrides.divider) {
+      extraSysVars['--md-sys-color-outline-variant'] = palette.border;
+    }
+    if (config.overrides.primary) {
+      extraSysVars['--md-sys-color-primary'] = palette.primary;
+      extraSysVars['--md-sys-color-on-primary'] = palette.primaryForeground;
+    }
+  }
+
   const radiusPreset = config.geometry.radius ?? preset.style.radius;
   const surfaceStyle = config.geometry.surfaceStyle ?? preset.style.surfaceStyle;
   const borderStyle = config.geometry.borderStyle ?? preset.style.borderStyle;

@@ -1,7 +1,7 @@
 import {
   boolean,
+  check,
   literal,
-  maxLength,
   object,
   optional,
   picklist,
@@ -68,9 +68,17 @@ export const themeGeometryOverridesSchema = object({
   letterSpacing: optional(picklist(LETTER_SPACINGS)),
 });
 
+const customCssByteLengthSchema = pipe(
+  string(),
+  check(
+    value => new TextEncoder().encode(value).length <= CUSTOM_CSS_MAX_BYTES,
+    `Custom CSS exceeds maximum size (${CUSTOM_CSS_MAX_BYTES} bytes)`
+  )
+);
+
 export const customCssConfigSchema = object({
   enabled: optional(boolean(), true),
-  code: optional(pipe(string(), maxLength(CUSTOM_CSS_MAX_BYTES)), ''),
+  code: optional(customCssByteLengthSchema, ''),
 });
 
 export const themeConfigSchema = object({
@@ -90,6 +98,6 @@ export const themeDeploymentConfigSchema = object({
   md3HarmonizeStatus: optional(boolean()),
   overrides: optional(themeTokenOverridesSchema),
   geometry: optional(themeGeometryOverridesSchema),
-  customCss: optional(pipe(string(), maxLength(CUSTOM_CSS_MAX_BYTES)), ''),
+  customCss: optional(customCssByteLengthSchema, ''),
   allowUpstreamCustomCss: optional(boolean(), false),
 });

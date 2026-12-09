@@ -160,7 +160,8 @@
         "editorial": "エディトリアル",
         "nature": "ナチュラル",
         "expressive": "エクスプレッシブ",
-        "retro": "レトロ"
+        "retro": "レトロ",
+        "windows": "Windows"
       }
     },
     "md3": {
@@ -244,6 +245,7 @@
     "css": {
       "enable": "カスタム CSS を有効化",
       "escapeHint": "Alt+Shift+R で即時無効化、または ?safe=1 でセーフモード起動",
+      "demoEscapeHint": "Alt+Shift+R で即時無効化（デモサンドボックスでは外部 URL を制限）",
       "upstreamActive": "サニタイズ済みの上流 Uptime Kuma customCSS が有効です",
       "placeholder": "/* --km-*, --heroui-*, --md-sys-* や .km-* を使用可能 */",
       "diagnosticsTitle": "CSS 検証エラー（直前の有効なスタイルを維持）",

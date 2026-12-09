@@ -1,7 +1,7 @@
 'use client';
 
 import { useThemeSystem } from '@/components/context/ThemeSystemContext';
-import { THEME_PRESETS } from '@/config/theme-presets';
+import { THEME_PRESET_MAP } from '@/config/theme-presets';
 import { QUICK_THEME_PRESET_IDS } from '@/constants/theme';
 import {
   Button,
@@ -51,7 +51,7 @@ export const ThemeSwitch = ({
 
   const currentTheme = (theme as keyof typeof mode) || 'system';
   const themeIcon = mode[currentTheme]?.navIcon || mode.system.navIcon;
-  const quickPresets = THEME_PRESETS.filter(preset => QUICK_THEME_PRESET_IDS.includes(preset.id));
+  const quickPresets = QUICK_THEME_PRESET_IDS.map(id => THEME_PRESET_MAP[id]);
 
   if (!mounted) {
     return (

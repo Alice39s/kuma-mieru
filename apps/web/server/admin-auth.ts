@@ -345,11 +345,19 @@ export function extractAdminSessionCookie(
 ): string | null {
   const cookies = parseCookieHeader(cookieHeader);
   if (preferSecure) {
-    return (
-      cookies.get(ADMIN_COOKIE_NAMES.secure) ?? cookies.get(ADMIN_COOKIE_NAMES.insecure) ?? null
-    );
+    return cookies.get(ADMIN_COOKIE_NAMES.secure) ?? null;
   }
-  return cookies.get(ADMIN_COOKIE_NAMES.insecure) ?? cookies.get(ADMIN_COOKIE_NAMES.secure) ?? null;
+  return cookies.get(ADMIN_COOKIE_NAMES.insecure) ?? null;
+}
+
+export function extractAllAdminSessionCookies(cookieHeader: string | null): string[] {
+  const cookies = parseCookieHeader(cookieHeader);
+  const values: string[] = [];
+  const secureCookie = cookies.get(ADMIN_COOKIE_NAMES.secure);
+  if (secureCookie) values.push(secureCookie);
+  const insecureCookie = cookies.get(ADMIN_COOKIE_NAMES.insecure);
+  if (insecureCookie && insecureCookie !== secureCookie) values.push(insecureCookie);
+  return values;
 }
 
 export function isSecureRequest(req: Request, trustProxy: boolean): boolean {
@@ -416,6 +424,11 @@ function normalizeOriginCandidate(raw: string): string | null {
   }
 }
 
+function isSafeHostHeader(value: string | undefined): value is string {
+  if (!value) return false;
+  return !/[\\/@\s]/.test(value);
+}
+
 function getExpectedOrigins(req: Request, trustProxy: boolean): Set<string> {
   const expected = new Set<string>();
   let urlProtocol = 'http:';
@@ -430,7 +443,7 @@ function getExpectedOrigins(req: Request, trustProxy: boolean): Set<string> {
   }
 
   const hostHeader = req.headers.get('host')?.trim();
-  if (hostHeader && !hostHeader.includes('/') && !hostHeader.includes('\\')) {
+  if (isSafeHostHeader(hostHeader)) {
     const normalized = normalizeOriginCandidate(`${urlProtocol}//${hostHeader}`);
     if (normalized) expected.add(normalized);
   }
@@ -441,11 +454,11 @@ function getExpectedOrigins(req: Request, trustProxy: boolean): Set<string> {
     const proto =
       forwardedProto === 'https' ? 'https:' : forwardedProto === 'http' ? 'http:' : urlProtocol;
     const forwardedHost = req.headers.get('x-forwarded-host')?.split(',')[0]?.trim();
-    if (forwardedHost && !forwardedHost.includes('/') && !forwardedHost.includes('\\')) {
+    if (isSafeHostHeader(forwardedHost)) {
       const normalized = normalizeOriginCandidate(`${proto}//${forwardedHost}`);
       if (normalized) expected.add(normalized);
     }
-    if (hostHeader && !hostHeader.includes('/') && !hostHeader.includes('\\')) {
+    if (isSafeHostHeader(hostHeader)) {
       const normalized = normalizeOriginCandidate(`${proto}//${hostHeader}`);
       if (normalized) expected.add(normalized);
     }
@@ -491,14 +504,22 @@ export function resolveClientRateLimitKey(
   directIp?: string | null
 ): string {
   if (trustProxy) {
-    const cfIp = req.headers.get('cf-connecting-ip')?.trim();
-    if (cfIp && VALID_IP_CANDIDATE_PATTERN.test(cfIp)) return `ip:${cfIp}`;
+    const forwardedHeader = req.headers.get('x-forwarded-for');
+    if (forwardedHeader) {
+      const hops = forwardedHeader
+        .split(',')
+        .map(part => part.trim())
+        .filter(Boolean);
+      for (let i = hops.length - 1; i >= 0; i -= 1) {
+        const candidate = hops[i];
+        if (candidate && VALID_IP_CANDIDATE_PATTERN.test(candidate)) {
+          return `ip:${candidate}`;
+        }
+      }
+    }
 
     const realIp = req.headers.get('x-real-ip')?.trim();
     if (realIp && VALID_IP_CANDIDATE_PATTERN.test(realIp)) return `ip:${realIp}`;
-
-    const forwardedFor = req.headers.get('x-forwarded-for')?.split(',')[0]?.trim();
-    if (forwardedFor && VALID_IP_CANDIDATE_PATTERN.test(forwardedFor)) return `ip:${forwardedFor}`;
   }
 
   const normalizedDirect = directIp?.trim();

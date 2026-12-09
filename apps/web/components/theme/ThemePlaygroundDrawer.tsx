@@ -56,7 +56,7 @@ import {
 import { useTranslations } from 'next-intl';
 import { useTheme } from 'next-themes';
 import dynamic from 'next/dynamic';
-import { useMemo, useState } from 'react';
+import { useEffect, useMemo, useState } from 'react';
 import { toast } from 'sonner';
 import { ColorSwatchPicker } from './ColorSwatchPicker';
 
@@ -103,6 +103,12 @@ function getPresetPreviewSwatches(
 }
 
 function getPresetStyleBadge(preset: ThemePresetDefinition): string | null {
+  if (preset.category === 'windows') {
+    if (preset.id === 'win95' || preset.id === 'win2k') return '3D';
+    if (preset.id === 'winxp') return 'Luna';
+    if (preset.id === 'win10') return 'Metro';
+    if (preset.id === 'win11') return 'Mica';
+  }
   if (preset.style.surfaceStyle === 'brutal') return 'Brutal';
   if (preset.style.surfaceStyle === 'clay') return 'Clay';
   if (preset.style.fontStyle === 'serif') return 'Serif';
@@ -158,6 +164,18 @@ export function ThemePlaygroundDrawer() {
   const [selectedCategory, setSelectedCategory] = useState<'all' | ThemePresetCategory>('all');
   const [importDraft, setImportDraft] = useState('');
   const [importError, setImportError] = useState<string | null>(null);
+
+  useEffect(() => {
+    if (!isPlaygroundOpen) return;
+    const handleKeyDown = (event: KeyboardEvent) => {
+      if (event.key !== 'Escape' || event.isComposing) return;
+      if (document.querySelector('.cm-tooltip-autocomplete')) return;
+      event.preventDefault();
+      closePlayground();
+    };
+    window.addEventListener('keydown', handleKeyDown);
+    return () => window.removeEventListener('keydown', handleKeyDown);
+  }, [isPlaygroundOpen, closePlayground]);
 
   const filteredPresets = useMemo(() => {
     const query = presetQuery.trim().toLowerCase();
@@ -479,7 +497,7 @@ export function ThemePlaygroundDrawer() {
                       aria-label={t('playground.presets.searchPlaceholder', {
                         count: THEME_PRESETS.length,
                       })}
-                      className="w-full rounded-small border border-divider bg-content2/60 py-1.5 pl-8 pr-7 text-xs text-foreground placeholder:text-default-400 focus:border-primary focus:outline-none"
+                      className="w-full rounded-small border border-divider bg-content2/60 py-1.5 pl-8 pr-7 text-xs text-foreground placeholder:text-default-400 focus:border-primary focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary"
                     />
                     {presetQuery ? (
                       <button
@@ -1007,7 +1025,11 @@ export function ThemePlaygroundDrawer() {
                     <p className="text-xs font-semibold text-foreground">
                       {t('playground.css.enable')}
                     </p>
-                    <p className="text-[11px] text-default-500">{t('playground.css.escapeHint')}</p>
+                    <p className="text-[11px] text-default-500">
+                      {isDemoMode
+                        ? t('playground.css.demoEscapeHint')
+                        : t('playground.css.escapeHint')}
+                    </p>
                   </div>
                   <Switch
                     size="sm"
@@ -1182,7 +1204,7 @@ export function ThemePlaygroundDrawer() {
                     }}
                     rows={4}
                     placeholder={t('playground.share.importPlaceholder')}
-                    className="w-full rounded-small border border-divider bg-content1 p-2 font-mono text-xs text-foreground focus:border-primary focus:outline-none"
+                    className="w-full rounded-small border border-divider bg-content1 p-2 font-mono text-xs text-foreground focus:border-primary focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary"
                   />
                   {importError ? <p className="text-[11px] text-danger">{importError}</p> : null}
                   <Button

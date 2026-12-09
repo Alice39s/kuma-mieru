@@ -160,7 +160,8 @@
         "editorial": "Тёплые",
         "nature": "Природа",
         "expressive": "Яркие",
-        "retro": "Ретро"
+        "retro": "Ретро",
+        "windows": "Windows"
       }
     },
     "md3": {
@@ -244,6 +245,7 @@
     "css": {
       "enable": "Включить Custom CSS",
       "escapeHint": "Alt+Shift+R отключает CSS; ?safe=1 открывает безопасный режим",
+      "demoEscapeHint": "Alt+Shift+R отключает CSS; внешние URL заблокированы в демо-песочнице",
       "upstreamActive": "Активен очищенный customCSS из Uptime Kuma",
       "placeholder": "/* Используйте токены --km-*, --heroui-*, --md-sys-* и .km-* */",
       "diagnosticsTitle": "Ошибка проверки CSS (сохранён последний рабочий стиль)",

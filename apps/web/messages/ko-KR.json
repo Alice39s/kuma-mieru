@@ -160,7 +160,8 @@
         "editorial": "에디토리얼",
         "nature": "내추럴",
         "expressive": "익스프레시브",
-        "retro": "레트로"
+        "retro": "레트로",
+        "windows": "Windows"
       }
     },
     "md3": {
@@ -244,6 +245,7 @@
     "css": {
       "enable": "사용자 지정 CSS 사용",
       "escapeHint": "Alt+Shift+R로 즉시 비활성화하거나 ?safe=1 안전 모드를 사용하세요",
+      "demoEscapeHint": "Alt+Shift+R로 즉시 비활성화할 수 있습니다 (데모 샌드박스는 외부 URL 차단)",
       "upstreamActive": "검증된 업스트림 Uptime Kuma customCSS가 적용 중입니다",
       "placeholder": "/* --km-*, --heroui-*, --md-sys-* 변수와 .km-* 클래스 사용 가능 */",
       "diagnosticsTitle": "CSS 검증 실패 (이전 유효 스타일 유지)",

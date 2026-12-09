@@ -7,6 +7,7 @@ import {
   CUSTOM_CSS_MAX_DEPTH,
   CUSTOM_CSS_MAX_RULES,
   DANGEROUS_CSS_VALUE_PATTERNS,
+  EXTERNAL_CSS_RESOURCE_FUNCTIONS,
   EXTERNAL_CSS_URL_PATTERN,
   ROOT_CSS_SELECTOR_PATTERN,
   THEME_PLAYGROUND_EXCLUSION,
@@ -60,14 +61,128 @@ function splitSelectorList(selectorList: string): string[] {
   return parts;
 }
 
-function protectSingleSelector(selector: string): string {
-  const trimmed = selector.trim();
-  if (!trimmed) return trimmed;
-  if (trimmed.includes('data-theme-playground')) return trimmed;
-  if (ROOT_CSS_SELECTOR_PATTERN.test(trimmed)) return trimmed;
-  if (trimmed.startsWith('::')) return trimmed;
+function normalizeCssForInspection(raw: string): string {
+  // Strip CSS comments, collapse backslash-newline continuations, and decode CSS escapes per Syntax Level 3.
+  const withoutComments = raw.replace(/\/\*[\s\S]*?\*\//g, '');
+  const withoutContinuations = withoutComments.replace(/\\\r?\n/g, '');
+  return withoutContinuations.replace(
+    /\\([0-9a-fA-F]{1,6})(?:\r\n|[\t \r\n\f])?|\\([^\r\n\f])/g,
+    (_match, hex: string | undefined, escapedChar: string | undefined) => {
+      if (hex) {
+        const codePoint = Number.parseInt(hex, 16);
+        if (
+          codePoint === 0 ||
+          codePoint > 0x10ffff ||
+          (codePoint >= 0xd800 && codePoint <= 0xdfff)
+        ) {
+          return '\uFFFD';
+        }
+        return String.fromCodePoint(codePoint);
+      }
+      return escapedChar ?? '';
+    }
+  );
+}
 
-  const pseudoElementIndex = trimmed.indexOf('::');
+function stripAsciiUrlControlWhitespace(value: string): string {
+  return value.replace(/[\t\n\r\f]/g, '');
+}
+
+function hasExternalResourceFunctionUrl(normalizedValue: string): boolean {
+  const lower = normalizedValue.toLowerCase();
+  for (const fnName of EXTERNAL_CSS_RESOURCE_FUNCTIONS) {
+    let searchFrom = 0;
+    while (searchFrom < lower.length) {
+      const idx = lower.indexOf(fnName, searchFrom);
+      if (idx === -1) break;
+      searchFrom = idx + fnName.length;
+
+      // Ensure function name is not a suffix of an identifier (e.g. "my-url(").
+      const prevChar = idx > 0 ? lower[idx - 1] : '';
+      if (prevChar && /[a-z0-9_-]/.test(prevChar)) continue;
+
+      let cursor = idx + fnName.length;
+      while (cursor < lower.length && /\s/.test(lower[cursor] ?? '')) cursor += 1;
+      if (lower[cursor] !== '(') continue;
+
+      // Scan balanced parentheses while respecting quoted strings.
+      let depth = 0;
+      let quote: '"' | "'" | null = null;
+      const startArgs = cursor + 1;
+      let endArgs = lower.length;
+      for (let i = cursor; i < normalizedValue.length; i += 1) {
+        const ch = normalizedValue[i];
+        if (quote) {
+          if (ch === quote && normalizedValue[i - 1] !== '\\') quote = null;
+          continue;
+        }
+        if (ch === '"' || ch === "'") {
+          quote = ch;
+          continue;
+        }
+        if (ch === '(') depth += 1;
+        else if (ch === ')') {
+          depth -= 1;
+          if (depth === 0) {
+            endArgs = i;
+            break;
+          }
+        }
+      }
+
+      const argsSlice = stripAsciiUrlControlWhitespace(normalizedValue.slice(startArgs, endArgs));
+      if (EXTERNAL_CSS_URL_PATTERN.test(argsSlice)) {
+        return true;
+      }
+    }
+  }
+  return false;
+}
+
+function findTopLevelPseudoElementIndex(selector: string): number {
+  let parenDepth = 0;
+  let bracketDepth = 0;
+  let quote: '"' | "'" | null = null;
+
+  for (let i = 0; i < selector.length; i += 1) {
+    const ch = selector[i];
+    if (quote) {
+      if (ch === quote && selector[i - 1] !== '\\') quote = null;
+      continue;
+    }
+    if (ch === '"' || ch === "'") {
+      quote = ch;
+      continue;
+    }
+    if (ch === '(') parenDepth += 1;
+    else if (ch === ')') parenDepth = Math.max(0, parenDepth - 1);
+    else if (ch === '[') bracketDepth += 1;
+    else if (ch === ']') bracketDepth = Math.max(0, bracketDepth - 1);
+    else if (parenDepth === 0 && bracketDepth === 0 && ch === ':') {
+      if (selector[i + 1] === ':') {
+        return i;
+      }
+      // Legacy CSS2 single-colon pseudo-elements (:before, :after, :first-line, :first-letter)
+      const rest = selector.slice(i + 1).toLowerCase();
+      if (/^(?:before|after|first-line|first-letter)(?:$|[^a-z0-9_-])/.test(rest)) {
+        return i;
+      }
+    }
+  }
+
+  return -1;
+}
+
+function protectSingleSelector(selector: string): string {
+  // Strip comments before rewriting so comments containing "::" cannot hijack pseudo-element splitting.
+  const trimmed = selector.replace(/\/\*[\s\S]*?\*\//g, '').trim();
+  if (!trimmed) return trimmed;
+  if (ROOT_CSS_SELECTOR_PATTERN.test(trimmed)) return trimmed;
+
+  const pseudoElementIndex = findTopLevelPseudoElementIndex(trimmed);
+  if (pseudoElementIndex === 0) {
+    return `${THEME_PLAYGROUND_EXCLUSION}${trimmed}`;
+  }
   if (pseudoElementIndex > 0) {
     const base = trimmed.slice(0, pseudoElementIndex);
     const pseudo = trimmed.slice(pseudoElementIndex);
@@ -189,12 +304,44 @@ export function compileCustomCss(
   const blockExternalUrls = options.blockExternalUrls ?? false;
 
   root.walkAtRules((atRule: AtRule) => {
-    const name = atRule.name.toLowerCase();
-    if (BLOCKED_CSS_AT_RULES.has(name)) {
+    const rawHeader = `${atRule.name}${atRule.raws.afterName ?? ''}${atRule.params}`;
+    const normalizedHeader = normalizeCssForInspection(rawHeader).trim().toLowerCase();
+    const reconstructedName = normalizedHeader.match(/^[a-z-]+/)?.[0] ?? '';
+    const normalizedName = normalizeCssForInspection(atRule.name).trim().toLowerCase();
+    if (
+      atRule.name.includes('\\') ||
+      atRule.params.trimStart().startsWith('\\') ||
+      BLOCKED_CSS_AT_RULES.has(normalizedName) ||
+      BLOCKED_CSS_AT_RULES.has(reconstructedName)
+    ) {
       diagnostics.push({
         ...nodeRange(atRule),
         severity: 'error',
-        message: `@${name} is not allowed in Custom CSS`,
+        message: `@${reconstructedName || normalizedName || atRule.name} is not allowed in Custom CSS`,
+      });
+      atRule.remove();
+      return;
+    }
+
+    const normalizedParams = normalizeCssForInspection(atRule.params);
+    const compactParams = stripAsciiUrlControlWhitespace(normalizedParams);
+    for (const check of DANGEROUS_CSS_VALUE_PATTERNS) {
+      if (check.pattern.test(normalizedParams) || check.pattern.test(compactParams)) {
+        diagnostics.push({
+          ...nodeRange(atRule),
+          severity: 'error',
+          message: check.reason,
+        });
+        atRule.remove();
+        return;
+      }
+    }
+
+    if (blockExternalUrls && hasExternalResourceFunctionUrl(normalizedParams)) {
+      diagnostics.push({
+        ...nodeRange(atRule),
+        severity: 'error',
+        message: 'External URLs are disabled in Demo mode',
       });
       atRule.remove();
       return;
@@ -235,14 +382,25 @@ export function compileCustomCss(
     }
 
     if (protectPlayground && !isInsideKeyframes(rule)) {
+      const normalizedSelector = normalizeCssForInspection(rule.selector).toLowerCase();
+      if (normalizedSelector.includes('data-theme-playground')) {
+        diagnostics.push({
+          ...nodeRange(rule),
+          severity: 'error',
+          message: 'Selectors targeting [data-theme-playground] are not allowed in Custom CSS',
+        });
+        rule.remove();
+        return;
+      }
+
       const selectors = splitSelectorList(rule.selector);
       rule.selector = selectors.map(protectSingleSelector).join(', ');
     }
   });
 
   root.walkDecls((decl: Declaration) => {
-    const prop = decl.prop.toLowerCase();
-    if (BLOCKED_CSS_PROPERTIES.has(prop)) {
+    const normalizedProp = normalizeCssForInspection(decl.prop).trim().toLowerCase();
+    if (decl.prop.includes('\\') || BLOCKED_CSS_PROPERTIES.has(normalizedProp)) {
       diagnostics.push({
         ...nodeRange(decl),
         severity: 'error',
@@ -252,8 +410,11 @@ export function compileCustomCss(
       return;
     }
 
+    const normalizedValue = normalizeCssForInspection(decl.value);
+    const compactValue = stripAsciiUrlControlWhitespace(normalizedValue);
+
     for (const check of DANGEROUS_CSS_VALUE_PATTERNS) {
-      if (check.pattern.test(decl.value)) {
+      if (check.pattern.test(normalizedValue) || check.pattern.test(compactValue)) {
         diagnostics.push({
           ...nodeRange(decl),
           severity: 'error',
@@ -264,7 +425,7 @@ export function compileCustomCss(
       }
     }
 
-    if (blockExternalUrls && EXTERNAL_CSS_URL_PATTERN.test(decl.value)) {
+    if (blockExternalUrls && hasExternalResourceFunctionUrl(normalizedValue)) {
       diagnostics.push({
         ...nodeRange(decl),
         severity: 'error',

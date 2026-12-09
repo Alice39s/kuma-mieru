@@ -173,6 +173,15 @@ const productionConfig = {
         ],
       },
       {
+        source: '/api/admin/(.*)',
+        headers: [
+          {
+            key: 'Cache-Control',
+            value: 'no-store, no-cache, must-revalidate, private',
+          },
+        ],
+      },
+      {
         source: '/_next/static/(.*)',
         headers: [
           {

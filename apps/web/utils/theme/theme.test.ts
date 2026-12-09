@@ -1,4 +1,5 @@
 import { describe, expect, test } from 'bun:test';
+import dotenv from 'dotenv';
 import { parse } from 'valibot';
 
 import { THEME_PRESETS } from '@/config/theme-presets';
@@ -59,9 +60,9 @@ describe('theme color utilities', () => {
 });
 
 describe('theme presets and compiler', () => {
-  test('includes default, md3, classic, and curated dual-mode presets', () => {
+  test('includes default, md3, classic, curated, and Windows era dual-mode presets', () => {
     expect(THEME_PRESETS.map(p => p.id)).toEqual([...THEME_PRESET_IDS]);
-    expect(THEME_PRESETS).toHaveLength(45);
+    expect(THEME_PRESETS).toHaveLength(50);
   });
 
   test('every preset compiles cleanly in both light and dark modes with readable contrast', () => {
@@ -143,6 +144,12 @@ describe('theme presets and compiler', () => {
     expect(customOverrides.attributes['data-km-font']).toBe('mono');
     expect(customOverrides.attributes['data-km-tracking']).toBe('wide');
     expect(customOverrides.variables['--km-letter-spacing']).toBe('0.025em');
+
+    for (const winId of ['win95', 'win2k', 'winxp', 'win10', 'win11'] as const) {
+      const compiledWin = compileTheme(createDefaultThemeConfig({ defaultPreset: winId }), 'light');
+      expect(compiledWin.attributes['data-km-preset']).toBe(winId);
+      expect(compiledWin.variables['--heroui-primary']).toBeDefined();
+    }
   });
 
   test('MD3 engine generates standard --md-sys-color-* roles for every scheme variant', () => {
@@ -158,6 +165,24 @@ describe('theme presets and compiler', () => {
         contrastRatio(dark.palette.foreground, dark.palette.surfaceCard)
       ).toBeGreaterThanOrEqual(4.5);
     }
+  });
+
+  test('MD3 overrides propagate to --md-sys-color-* tokens', () => {
+    const config = parse(themeConfigSchema, {
+      version: 1,
+      preset: 'md3',
+      overrides: {
+        background: '#101216',
+        surfaceCard: '#1b1f27',
+        divider: '#334155',
+        primary: '#22c55e',
+      },
+    });
+    const compiled = compileTheme(config, 'dark');
+    expect(compiled.variables['--md-sys-color-surface']).toBe('#101216');
+    expect(compiled.variables['--md-sys-color-surface-container-low']).toBe('#1b1f27');
+    expect(compiled.variables['--md-sys-color-outline-variant']).toBe('#334155');
+    expect(compiled.variables['--md-sys-color-primary']).toBe('#22c55e');
   });
 
   test('formats compiled CSS with both :root and .dark blocks', () => {
@@ -214,6 +239,60 @@ describe('custom CSS sanitizer and playground protection', () => {
       { layer: 'km-user-css', blockExternalUrls: true }
     );
     expect(demoProtocolRelativeUrl.valid).toBe(false);
+
+    // Obfuscation and alternative resource-loading CSS functions must also be blocked.
+    for (const bypassPayload of [
+      'div { background: \\75 rl("https://evil.invalid/a"); }',
+      'div { background: url("\\68 ttps://evil.invalid/a"); }',
+      'div { background: url("ht\\\ntps://evil.invalid/a"); }',
+      'div { background: url(/*comment*/"https://evil.invalid/a"); }',
+      'div { background: image-set("https://evil.invalid/a.png" 1x); }',
+      'div { background: image-set(url(data:image/gif;base64,R0lGODlhAQABAAAAACw=) 1x, "https://evil.invalid/a.png" 2x); }',
+      'div { background: cross-fade(url(a.png), "https://evil.invalid/a.png"); }',
+      'div { background: -webkit-image-set("https://evil.invalid/a.png" 1x); }',
+      'div { background: url("ht\\09 tps:/\\09 /evil.invalid/track.png"); }',
+      'div { background: url("java\\09 script:alert(1)"); }',
+      '@imp\\6f rt "https://evil.invalid/a.css";',
+      'div { b\\65 havior: url(foo); }',
+      'div { background: url("java/*x*/script:alert(1)"); }',
+    ]) {
+      const bypassResult = compileCustomCss(bypassPayload, {
+        layer: 'km-user-css',
+        blockExternalUrls: true,
+      });
+      expect(bypassResult.valid).toBe(false);
+    }
+
+    // Direct targeting of [data-theme-playground] is rejected; descendant, comment, attribute, and global pseudo-element selectors are scoped.
+    const directPlaygroundAttack = compileCustomCss('[data-theme-playground] { display: none; }', {
+      layer: 'km-user-css',
+      protectPlayground: true,
+    });
+    expect(directPlaygroundAttack.valid).toBe(false);
+
+    const commentPseudoBypass = compileCustomCss(
+      '* /* :: */ { opacity: 0.2; } :not([title="::"]) * { opacity: 0.3; } ::selection { background: red; }',
+      { layer: 'km-user-css', protectPlayground: true }
+    );
+    expect(commentPseudoBypass.valid).toBe(true);
+    expect(commentPseudoBypass.css).toContain(
+      '*:not([data-theme-playground]):not([data-theme-playground] *)'
+    );
+    expect(commentPseudoBypass.css).toContain(
+      ':not([title="::"]) *:not([data-theme-playground]):not([data-theme-playground] *)'
+    );
+    expect(commentPseudoBypass.css).toContain(
+      ':not([data-theme-playground]):not([data-theme-playground] *)::selection'
+    );
+
+    const bodyDescendant = compileCustomCss('body * { opacity: 0.2; }', {
+      layer: 'km-user-css',
+      protectPlayground: true,
+    });
+    expect(bodyDescendant.valid).toBe(true);
+    expect(bodyDescendant.css).toContain(
+      'body *:not([data-theme-playground]):not([data-theme-playground] *)'
+    );
   });
 
   test('reports syntax error with line and column', () => {
@@ -291,7 +370,7 @@ describe('share payload and JSON import/export', () => {
       },
       customCss: {
         enabled: true,
-        code: '.km-card[data-name="main"]::after {\n  content: "$ok";\n}',
+        code: '.km-card[data-name="main"]::after {\n  content: "$ok `cmd` \\n";\n}',
       },
     });
     const json = exportThemeJson(config);
@@ -301,20 +380,21 @@ describe('share payload and JSON import/export', () => {
     const invalid = parseThemeJson('{"preset": "not-a-preset"}');
     expect(invalid.ok).toBe(false);
 
-    const envSnippet = exportEnvSnippet(config);
-    expect(envSnippet).toContain('KUMA_MIERU_DEFAULT_THEME=md3');
-    expect(envSnippet).toContain('KUMA_MIERU_MD3_SEED=#6750a4');
-    expect(envSnippet).toContain('KUMA_MIERU_MD3_VARIANT=fidelity');
-    expect(envSnippet).toContain('KUMA_MIERU_MD3_CONTRAST=0.5');
-    expect(envSnippet).toContain('KUMA_MIERU_MD3_HARMONIZE_STATUS=false');
-    expect(envSnippet).toContain(`KUMA_MIERU_THEME_OVERRIDES='{"primary":"#2563eb"}'`);
-    expect(envSnippet).toContain(
-      `KUMA_MIERU_THEME_GEOMETRY='{"radius":"none","surfaceStyle":"brutal","borderStyle":"bold","density":"compact","fontStyle":"mono","letterSpacing":"tight"}'`
-    );
+    const oversizedShare = decodeThemeSharePayload('a'.repeat(70_000));
+    expect(oversizedShare.ok).toBe(false);
 
-    const cssMatch = envSnippet.match(/KUMA_MIERU_CUSTOM_CSS="([\s\S]*)"$/);
-    expect(cssMatch).not.toBeNull();
-    expect(decodeEnvCustomCss(cssMatch?.[1] ?? '')).toBe(config.customCss.code);
+    const envSnippet = exportEnvSnippet(config);
+    const parsedEnv = dotenv.parse(envSnippet);
+    expect(parsedEnv.KUMA_MIERU_DEFAULT_THEME).toBe('md3');
+    expect(parsedEnv.KUMA_MIERU_MD3_SEED).toBe('#6750a4');
+    expect(parsedEnv.KUMA_MIERU_MD3_VARIANT).toBe('fidelity');
+    expect(parsedEnv.KUMA_MIERU_MD3_CONTRAST).toBe('0.5');
+    expect(parsedEnv.KUMA_MIERU_MD3_HARMONIZE_STATUS).toBe('false');
+    expect(parsedEnv.KUMA_MIERU_THEME_OVERRIDES).toBe('{"primary":"#2563eb"}');
+    expect(parsedEnv.KUMA_MIERU_THEME_GEOMETRY).toBe(
+      '{"radius":"none","surfaceStyle":"brutal","borderStyle":"bold","density":"compact","fontStyle":"mono","letterSpacing":"tight"}'
+    );
+    expect(decodeEnvCustomCss(parsedEnv.KUMA_MIERU_CUSTOM_CSS ?? '')).toBe(config.customCss.code);
   });
 
   test('boot script only applies deployment snapshot and never reads client theme overrides', () => {

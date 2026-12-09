@@ -5,10 +5,12 @@ import type { AdminSessionResponse } from '@/types/admin';
 import {
   createLoginRateLimiter,
   createRevocationStore,
+  extractAdminSessionCookie,
   getAdminAuthConfig,
   hasAdminSessionCookie,
   isThemeDemoModeEnabled,
   issueAdminSessionToken,
+  resolveClientRateLimitKey,
   verifyAdminSessionToken,
   verifyAdminToken,
   verifySameOriginMutation,
@@ -314,5 +316,40 @@ describe('admin HTTP endpoints security', () => {
       })
     );
     expect(oversized.status).toBe(413);
+  });
+
+  test('enforces strict HTTPS __Host- cookie isolation, right-most proxy IP, and rejects @ in host', () => {
+    // HTTPS requests must never fall back to non-__Host- cookies
+    expect(
+      extractAdminSessionCookie(`${ADMIN_COOKIE_NAMES.insecure}=insecure-val`, true)
+    ).toBeNull();
+    expect(
+      extractAdminSessionCookie(
+        `${ADMIN_COOKIE_NAMES.insecure}=insecure-val; ${ADMIN_COOKIE_NAMES.secure}=secure-val`,
+        true
+      )
+    ).toBe('secure-val');
+    expect(extractAdminSessionCookie(`${ADMIN_COOKIE_NAMES.secure}=secure-val`, false)).toBeNull();
+
+    // Trust proxy ignores spoofed CF-Connecting-IP and reads the right-most X-Forwarded-For hop
+    const proxyReq = new Request('https://status.example.com/api/admin/login', {
+      method: 'POST',
+      headers: {
+        'CF-Connecting-IP': '198.51.100.99',
+        'X-Forwarded-For': '198.51.100.1, 203.0.113.42',
+      },
+    });
+    expect(resolveClientRateLimitKey(proxyReq, true, '127.0.0.1')).toBe('ip:203.0.113.42');
+
+    // Host/X-Forwarded-Host containing '@' must not match a forged origin
+    const userinfoHostReq = new Request('http://127.0.0.1:3000/api/admin/login', {
+      method: 'POST',
+      headers: {
+        Origin: 'https://evil.invalid',
+        'X-Forwarded-Proto': 'https',
+        'X-Forwarded-Host': 'status.example.com@evil.invalid',
+      },
+    });
+    expect(verifySameOriginMutation(userinfoHostReq, true)).toBe(false);
   });
 });

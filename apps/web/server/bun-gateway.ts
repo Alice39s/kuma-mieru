@@ -49,12 +49,22 @@ const ssrPageCache = createSwrCache<PrecompressedPayload>(SSR_CACHE_TTL_MS, {
   maxEntries: MAX_SSR_CACHE_ENTRIES,
 });
 
-function extractLocaleBucket(cookieHeader: string | null): string {
-  if (!cookieHeader) return 'default';
-  const match = cookieHeader.match(/(?:^|;\s*)NEXT_LOCALE=([^;]+)/);
-  const raw = match?.[1]?.trim();
-  if (!raw || raw.length > 32) return 'default';
-  return raw;
+function extractLocaleBucket(
+  cookieHeader: string | null,
+  acceptLanguageHeader: string | null
+): string {
+  if (cookieHeader) {
+    const match = cookieHeader.match(/(?:^|;\s*)(?:Next_i18n|NEXT_LOCALE)=([^;]+)/);
+    const raw = match?.[1]?.trim();
+    if (raw && raw.length <= 32) {
+      return `cookie:${raw}`;
+    }
+  }
+  const primaryLang = acceptLanguageHeader?.split(',')[0]?.split(';')[0]?.trim().toLowerCase();
+  if (primaryLang && primaryLang.length <= 32) {
+    return `lang:${primaryLang}`;
+  }
+  return 'default';
 }
 
 function isWithinRoot(rootDir: string, fullPath: string): boolean {
@@ -274,7 +284,10 @@ async function handleRequest(req: Request, remoteIp: string | null = null): Prom
     SSR_CACHE_TTL_MS > 0;
 
   if (isCacheablePage) {
-    const locale = extractLocaleBucket(req.headers.get('cookie'));
+    const locale = extractLocaleBucket(
+      req.headers.get('cookie'),
+      req.headers.get('accept-language')
+    );
     const cacheKey = `${pathname}${url.search}|${locale}`;
     let setCookieHeaders: string[] | undefined;
     const payload = await ssrPageCache
@@ -296,8 +309,16 @@ async function handleRequest(req: Request, remoteIp: string | null = null): Prom
         }
         throw err;
       });
+    const extraHeaders: Record<string, string> = {
+      Vary: 'Accept-Encoding, Cookie, Accept-Language',
+    };
+    if (setCookieHeaders && setCookieHeaders.length > 0) {
+      extraHeaders['Cache-Control'] = 'private, no-store, no-cache, must-revalidate';
+    } else if (payload.status !== 200) {
+      extraHeaders['Cache-Control'] = 'no-store';
+    }
     const response = servePrecompressed(req, payload, {
-      extraHeaders: { Vary: 'Accept-Encoding, Cookie' },
+      extraHeaders,
       allowPrecompressedGzip: true,
     });
     if (setCookieHeaders && setCookieHeaders.length > 0) {

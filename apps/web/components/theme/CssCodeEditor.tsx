@@ -9,7 +9,7 @@ import { defaultKeymap, history, historyKeymap, indentWithTab } from '@codemirro
 import { css } from '@codemirror/lang-css';
 import { HighlightStyle, bracketMatching, syntaxHighlighting } from '@codemirror/language';
 import { type Diagnostic, linter } from '@codemirror/lint';
-import { EditorState } from '@codemirror/state';
+import { Compartment, EditorState } from '@codemirror/state';
 import { EditorView, keymap, lineNumbers, placeholder } from '@codemirror/view';
 import { tags } from '@lezer/highlight';
 import { useEffect, useMemo, useRef } from 'react';
@@ -114,6 +114,10 @@ export function CssCodeEditor({
   const containerRef = useRef<HTMLDivElement>(null);
   const viewRef = useRef<EditorView | null>(null);
   const onChangeRef = useRef(onChange);
+  const initialValueRef = useRef(value);
+  const themeCompartmentRef = useRef(new Compartment());
+  const placeholderCompartmentRef = useRef(new Compartment());
+  const linterCompartmentRef = useRef(new Compartment());
 
   useEffect(() => {
     onChangeRef.current = onChange;
@@ -164,7 +168,7 @@ export function CssCodeEditor({
     if (!parent) return;
 
     const state = EditorState.create({
-      doc: value,
+      doc: initialValueRef.current,
       extensions: [
         lineNumbers(),
         history(),
@@ -173,8 +177,8 @@ export function CssCodeEditor({
         autocompletion({
           override: [kmTokenCompletions],
         }),
-        postcssLinter,
-        placeholder(placeholderText),
+        linterCompartmentRef.current.of(postcssLinter),
+        placeholderCompartmentRef.current.of(placeholder(placeholderText)),
         EditorView.lineWrapping,
         keymap.of([...defaultKeymap, ...historyKeymap, indentWithTab]),
         EditorView.updateListener.of(update => {
@@ -182,7 +186,7 @@ export function CssCodeEditor({
             onChangeRef.current(update.state.doc.toString());
           }
         }),
-        ...buildEditorTheme(mode),
+        themeCompartmentRef.current.of(buildEditorTheme(mode)),
       ],
     });
 
@@ -193,9 +197,27 @@ export function CssCodeEditor({
       view.destroy();
       viewRef.current = null;
     };
-    // Recreate editor when light/dark mode or placeholder changes; document sync is handled below.
+    // Create the CodeMirror view once; dynamic mode/placeholder/linter updates reconfigure via Compartments below.
     // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, [mode, placeholderText, postcssLinter]);
+  }, []);
+
+  useEffect(() => {
+    viewRef.current?.dispatch({
+      effects: themeCompartmentRef.current.reconfigure(buildEditorTheme(mode)),
+    });
+  }, [mode]);
+
+  useEffect(() => {
+    viewRef.current?.dispatch({
+      effects: placeholderCompartmentRef.current.reconfigure(placeholder(placeholderText)),
+    });
+  }, [placeholderText]);
+
+  useEffect(() => {
+    viewRef.current?.dispatch({
+      effects: linterCompartmentRef.current.reconfigure(postcssLinter),
+    });
+  }, [postcssLinter]);
 
   useEffect(() => {
     const view = viewRef.current;
