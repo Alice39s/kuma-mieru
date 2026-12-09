@@ -63,6 +63,7 @@ dist/
 !README*
 !SECURITY.md
 !apps/docs/design.md
+!apps/web/design.md
 !.github/release-notes/*.md
 
 .release-artifacts/
