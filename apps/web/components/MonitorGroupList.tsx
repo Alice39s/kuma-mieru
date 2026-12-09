@@ -68,7 +68,7 @@ export default function MonitorGroupList({
         transition={{ duration: 0.2 }}
       >
         {monitorGroups.map(group => (
-          <div key={group.id} className="mb-8">
+          <section key={group.id} className="km-group-section mb-8">
             <h2 className={`text-2xl font-bold mb-4 ${group.isGroupMatched ? 'text-primary' : ''}`}>
               {group.name}
               {group.isGroupMatched && (
@@ -100,7 +100,7 @@ export default function MonitorGroupList({
                 ))}
               </AnimatePresence>
             </div>
-          </div>
+          </section>
         ))}
       </motion.div>
     </AnimatePresence>

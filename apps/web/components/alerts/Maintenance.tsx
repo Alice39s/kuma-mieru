@@ -32,33 +32,29 @@ function MaintenanceScheduleCard({
 
   if (!timeline) return null;
 
-  const cardTone = isActive
-    ? 'border-amber-200 dark:border-amber-800 bg-linear-to-r from-amber-50 to-orange-50 dark:from-amber-950/30 dark:to-orange-950/30'
-    : 'border-blue-200 dark:border-blue-800 bg-linear-to-r from-blue-50 to-indigo-50 dark:from-blue-950/30 dark:to-indigo-950/30';
+  const cardTone = isActive ? 'border-warning/35 bg-warning/10' : 'border-primary/35 bg-primary/10';
 
   return (
-    <Card className={clsx('border', cardTone)}>
+    <Card className={clsx('km-surface-panel border shadow-none', cardTone)}>
       <CardBody className="p-4">
         <div className="mb-4 flex items-center justify-between gap-2">
           <div className="flex items-center gap-2">
             {isActive ? (
-              <Timer className="h-4 w-4 text-amber-600 dark:text-amber-400" />
+              <Timer className="h-4 w-4 text-warning" />
             ) : (
-              <Clock className="h-4 w-4 text-blue-600 dark:text-blue-400" />
+              <Clock className="h-4 w-4 text-primary" />
             )}
-            <span className="text-sm font-semibold text-gray-800 dark:text-gray-100">
-              {statusTitle}
-            </span>
+            <span className="text-sm font-semibold text-foreground">{statusTitle}</span>
           </div>
           {isActive ? (
-            <Chip size="sm" color="warning" variant="flat">
+            <Chip size="sm" color="warning" variant="flat" className="km-numeric">
               {timeline.progressPercent}%
             </Chip>
           ) : null}
         </div>
 
         <div className="space-y-3">
-          <div className="flex flex-wrap items-center gap-3 text-sm text-gray-600 dark:text-gray-300">
+          <div className="km-numeric flex flex-wrap items-center gap-3 text-sm text-default-500">
             <div className="flex items-center gap-1.5">
               <Calendar className="h-4 w-4" />
               <span>{format.dateTime(timeline.displayStartTime, dateTimeFormat)}</span>
@@ -73,10 +69,8 @@ function MaintenanceScheduleCard({
           {isActive ? (
             <div className="space-y-2">
               <div className="flex items-center justify-between">
-                <span className="text-sm font-medium text-amber-700 dark:text-amber-300">
-                  {t('Progress')}
-                </span>
-                <span className="text-sm text-amber-700 dark:text-amber-300">
+                <span className="text-sm font-medium text-warning">{t('Progress')}</span>
+                <span className="text-sm text-warning">
                   {t('EndsIn', {
                     time: format.relativeTime(timeline.endTime, now),
                   })}
@@ -85,7 +79,7 @@ function MaintenanceScheduleCard({
               <Progress value={timeline.progressPercent} color="warning" className="h-3" />
             </div>
           ) : (
-            <div className="pt-1 text-sm font-medium text-blue-600 dark:text-blue-400">
+            <div className="pt-1 text-sm font-medium text-primary">
               {t('StartsIn', {
                 time: format.relativeTime(timeline.startTime, now),
               })}
@@ -146,7 +140,7 @@ function MaintenanceAlert({ maintenance }: { maintenance: Maintenance }) {
         />
 
         {maintenance.description && renderedDescription ? (
-          <Card className="border border-gray-200/80 bg-white/70 dark:border-gray-700/70 dark:bg-zinc-900/60">
+          <Card className="km-surface-panel border border-divider bg-content2 shadow-none">
             <CardBody className="p-4">
               <div
                 className={getMarkdownClasses()}
@@ -157,7 +151,7 @@ function MaintenanceAlert({ maintenance }: { maintenance: Maintenance }) {
           </Card>
         ) : null}
 
-        <div className="flex items-center justify-end border-t border-gray-200/80 pt-3 text-sm text-gray-500 dark:border-gray-700/70 dark:text-gray-400">
+        <div className="flex items-center justify-end border-t border-divider pt-3 text-sm text-default-500">
           {t('timezoneInfo', {
             timezone: maintenance.timezoneOffset || 'UTC',
           })}

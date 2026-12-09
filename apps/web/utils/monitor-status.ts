@@ -12,31 +12,31 @@ interface StatusVisualConfig {
 export const MONITOR_STATUS_VISUAL: Record<MonitorStatusKey, StatusVisualConfig> = {
   up: {
     chartColor: 'success',
-    ringFill: '#17c964',
+    ringFill: 'hsl(var(--km-status-up))',
     iconClassName: 'text-success',
     valueClassName: 'text-success-600 dark:text-success-500',
   },
   down: {
     chartColor: 'danger',
-    ringFill: '#f31260',
+    ringFill: 'hsl(var(--km-status-down))',
     iconClassName: 'text-danger',
     valueClassName: 'text-danger-600 dark:text-danger-500',
   },
   pending: {
     chartColor: 'warning',
-    ringFill: '#f5a524',
+    ringFill: 'hsl(var(--km-status-pending))',
     iconClassName: 'text-warning',
     valueClassName: 'text-warning-600 dark:text-warning-500',
   },
   maintenance: {
     chartColor: 'primary',
-    ringFill: '#338ef7',
-    iconClassName: 'text-primary',
-    valueClassName: 'text-primary-600 dark:text-primary-400',
+    ringFill: 'hsl(var(--km-status-maintenance))',
+    iconClassName: 'text-[hsl(var(--km-status-maintenance))]',
+    valueClassName: 'text-[hsl(var(--km-status-maintenance))]',
   },
   unknown: {
     chartColor: 'default',
-    ringFill: '#a1a1aa',
+    ringFill: 'hsl(var(--km-status-unknown))',
     iconClassName: 'text-default-500',
     valueClassName: 'text-default-500 dark:text-default-400',
   },

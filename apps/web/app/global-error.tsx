@@ -98,9 +98,41 @@ const GlobalErrorLanguageSwitch = ({
   );
 };
 
+const subscribeToColorScheme = (callback: () => void) => {
+  if (typeof window === 'undefined') return () => {};
+  const media = window.matchMedia('(prefers-color-scheme: dark)');
+  media.addEventListener('change', callback);
+  window.addEventListener('storage', callback);
+  return () => {
+    media.removeEventListener('change', callback);
+    window.removeEventListener('storage', callback);
+  };
+};
+
+const getClientDarkPreference = (): boolean => {
+  if (typeof window === 'undefined') return false;
+  try {
+    const stored = window.localStorage.getItem('theme');
+    return (
+      stored === 'dark' ||
+      ((!stored || stored === 'system') &&
+        window.matchMedia('(prefers-color-scheme: dark)').matches)
+    );
+  } catch {
+    return false;
+  }
+};
+
+const getServerDarkPreference = (): boolean => false;
+
 export default function GlobalError({ error, reset }: { error: Error; reset: () => void }) {
   const router = useRouter();
   const [isRetrying, startRetryTransition] = useTransition();
+  const isDark = useSyncExternalStore(
+    subscribeToColorScheme,
+    getClientDarkPreference,
+    getServerDarkPreference
+  );
   const browserLocale = useSyncExternalStore(
     subscribeToLanguageChange,
     getBrowserLocale,
@@ -162,8 +194,8 @@ export default function GlobalError({ error, reset }: { error: Error; reset: () 
   );
 
   return (
-    <html lang={lang}>
-      <body className="min-h-screen bg-background font-sans antialiased">
+    <html lang={lang} className={isDark ? 'dark' : undefined}>
+      <body className="min-h-screen bg-background text-foreground font-sans antialiased">
         <div className="relative flex min-h-screen flex-col">
           <main className="container mx-auto flex max-w-2xl grow items-center justify-center px-4 py-12 sm:px-6 sm:py-16">
             <div className="w-full rounded-2xl border border-danger/30 bg-danger/10 p-6 shadow-medium">

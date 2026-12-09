@@ -103,9 +103,9 @@ export function MonitorCard({
     >
       <Card
         className={clsx(
-          'h-full grid grid-rows-[auto_1fr]',
+          'km-monitor-card h-full grid grid-rows-[auto_1fr]',
           isHome ? 'w-full' : 'w-full md:w-2/3 mx-auto',
-          isHome && 'cursor-pointer hover:shadow-md transition-all'
+          isHome && 'cursor-pointer transition-all'
         )}
       >
         <CardHeader className="grid grid-cols-[1fr_auto] gap-4 items-start">
@@ -149,7 +149,7 @@ export function MonitorCard({
             )}
           </div>
         </CardHeader>
-        <CardBody className="grid grid-rows-[auto_auto_1fr] gap-4">
+        <CardBody className="km-card-body grid grid-rows-[auto_auto_1fr] gap-4">
           <StatusBlockIndicator heartbeats={heartbeats} isHome={isHome} showHeader={true} />
 
           <Divider />

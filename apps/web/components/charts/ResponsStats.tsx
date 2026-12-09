@@ -49,7 +49,7 @@ export function ResponsStats({
 
     return (
       <div className="flex flex-col gap-2">
-        <span className="text-md text-gray-500">
+        <span className="text-md text-default-500 km-numeric">
           {t('uptimeStatus')}: {formattedValue}%
         </span>
       </div>
@@ -83,11 +83,18 @@ export function ResponsStats({
               cy="50%"
             >
               <PolarAngleAxis type="number" domain={[0, 100]} angleAxisId={0} tick={false} />
-              <RadialBar background dataKey="value" cornerRadius={30} fill={fill} />
+              <RadialBar
+                background={{ fill: 'hsl(var(--heroui-default-200))' }}
+                dataKey="value"
+                cornerRadius={30}
+                fill={fill}
+              />
             </RadialBarChart>
           </ResponsiveContainer>
         </div>
-        <span className={clsx(textSize, valueClassName ?? 'text-gray-500')}>{formattedValue}%</span>
+        <span className={clsx('km-numeric', textSize, valueClassName ?? 'text-default-500')}>
+          {formattedValue}%
+        </span>
       </div>
     </HeroUITooltip>
   );

@@ -15,6 +15,14 @@ interface ChartTooltipProps {
   label?: string | number;
 }
 
+const LATENCY_TEXT_CLASS: Record<string, string> = {
+  success: 'text-success',
+  warning: 'text-warning',
+  danger: 'text-danger',
+  primary: 'text-primary',
+  default: 'text-default-500',
+};
+
 export function ChartTooltip({ active, payload, label }: ChartTooltipProps) {
   const t = useTranslations();
   if (active && payload && payload.length) {
@@ -41,10 +49,10 @@ export function ChartTooltip({ active, payload, label }: ChartTooltipProps) {
         statusColor = 'text-success';
         break;
       case 2: // pending
-        statusColor = 'text-pending';
+        statusColor = 'text-warning';
         break;
       case 3: // maintenance
-        statusColor = 'text-danger';
+        statusColor = 'text-[hsl(var(--km-status-maintenance))]';
         break;
       default: // 0, offline
         statusColor = 'text-danger';
@@ -52,6 +60,7 @@ export function ChartTooltip({ active, payload, label }: ChartTooltipProps) {
 
     const ping = payload[0]?.value;
     const latencyColor = getLatencyColor(ping || 0);
+    const latencyClass = LATENCY_TEXT_CLASS[latencyColor] ?? 'text-foreground';
 
     const formattedDate = label
       ? (() => {
@@ -60,25 +69,27 @@ export function ChartTooltip({ active, payload, label }: ChartTooltipProps) {
               typeof label === 'number' ? label : Number.parseInt(label.toString(), 10);
             return dayjs(timestamp).isValid()
               ? dayjs(timestamp).format('YYYY-MM-DD HH:mm:ss')
-              : '错误的时间戳';
+              : 'Invalid timestamp';
           } catch (e) {
-            console.error('日期解析错误:', e);
-            return '错误的时间戳';
+            console.error('Date parse error:', e);
+            return 'Invalid timestamp';
           }
         })()
       : '';
 
     return (
-      <div className="flex h-auto min-w-[140px] items-center gap-x-2 rounded-medium bg-content1 dark:bg-content2 p-2 text-tiny shadow-small">
+      <div className="flex h-auto min-w-[140px] items-center gap-x-2 rounded-medium border border-divider bg-content3 p-2 text-tiny shadow-medium">
         <div className="flex w-full flex-col gap-y-1">
           <div className="flex w-full items-center gap-x-2">
             <div className="flex w-full items-center gap-x-1 text-small">
               <span className={`text-small font-medium ${statusColor}`}>{statusText}</span>
-              <span className="text-foreground-400">-</span>
-              <span className={`text-${latencyColor}`}>{formatLatency(ping || 0)}</span>
+              <span className="text-default-400">-</span>
+              <span className={`km-numeric ${latencyClass}`}>{formatLatency(ping || 0)}</span>
             </div>
           </div>
-          <span className="text-small font-medium text-foreground-400">{formattedDate}</span>
+          <span className="km-numeric text-small font-medium text-default-500">
+            {formattedDate}
+          </span>
         </div>
       </div>
     );

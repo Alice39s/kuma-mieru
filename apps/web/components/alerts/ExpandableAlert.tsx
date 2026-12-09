@@ -16,27 +16,21 @@ interface ExpandableAlertProps {
 }
 
 const toneClassMap: Record<AlertTone, string> = {
-  default:
-    'border-gray-200/80 bg-white/90 text-gray-900 dark:border-gray-700/80 dark:bg-zinc-900/80 dark:text-gray-100',
-  primary:
-    'border-blue-200/80 bg-blue-50/80 text-blue-950 dark:border-blue-800/70 dark:bg-blue-950/35 dark:text-blue-100',
-  secondary:
-    'border-violet-200/80 bg-violet-50/80 text-violet-950 dark:border-violet-800/70 dark:bg-violet-950/35 dark:text-violet-100',
-  success:
-    'border-emerald-200/80 bg-emerald-50/80 text-emerald-950 dark:border-emerald-800/70 dark:bg-emerald-950/35 dark:text-emerald-100',
-  warning:
-    'border-amber-200/80 bg-amber-50/80 text-amber-950 dark:border-amber-800/70 dark:bg-amber-950/35 dark:text-amber-100',
-  danger:
-    'border-rose-200/80 bg-rose-50/80 text-rose-950 dark:border-rose-800/70 dark:bg-rose-950/35 dark:text-rose-100',
+  default: 'border-divider bg-content1 text-foreground',
+  primary: 'border-primary/35 bg-primary/10 text-foreground',
+  secondary: 'border-secondary/35 bg-secondary/10 text-foreground',
+  success: 'border-success/35 bg-success/10 text-foreground',
+  warning: 'border-warning/35 bg-warning/10 text-foreground',
+  danger: 'border-danger/35 bg-danger/10 text-foreground',
 };
 
 const iconClassMap: Record<AlertTone, string> = {
-  default: 'bg-gray-100 text-gray-600 dark:bg-gray-800 dark:text-gray-300',
-  primary: 'bg-blue-100 text-blue-700 dark:bg-blue-900/60 dark:text-blue-300',
-  secondary: 'bg-violet-100 text-violet-700 dark:bg-violet-900/60 dark:text-violet-300',
-  success: 'bg-emerald-100 text-emerald-700 dark:bg-emerald-900/60 dark:text-emerald-300',
-  warning: 'bg-amber-100 text-amber-700 dark:bg-amber-900/60 dark:text-amber-300',
-  danger: 'bg-rose-100 text-rose-700 dark:bg-rose-900/60 dark:text-rose-300',
+  default: 'bg-content2 text-default-600',
+  primary: 'bg-primary/15 text-primary',
+  secondary: 'bg-secondary/15 text-secondary',
+  success: 'bg-success/15 text-success',
+  warning: 'bg-warning/15 text-warning',
+  danger: 'bg-danger/15 text-danger',
 };
 
 export function ExpandableAlert({
@@ -64,7 +58,7 @@ export function ExpandableAlert({
   return (
     <div
       className={clsx(
-        'w-full overflow-hidden rounded-xl border shadow-xs',
+        'km-surface-panel w-full overflow-hidden border',
         toneClassMap[color],
         className
       )}
@@ -93,13 +87,11 @@ export function ExpandableAlert({
               {title}
             </h5>
             {!isExpanded && preview ? (
-              <p className="mt-1 line-clamp-2 text-sm text-gray-600 dark:text-gray-300">
-                {preview}
-              </p>
+              <p className="mt-1 line-clamp-2 text-sm text-default-500">{preview}</p>
             ) : null}
           </div>
 
-          <div className="ml-2 mt-0.5 shrink-0 text-gray-500 dark:text-gray-400">
+          <div className="ml-2 mt-0.5 shrink-0 text-default-500">
             {isExpanded ? <ChevronUp className="h-4 w-4" /> : <ChevronDown className="h-4 w-4" />}
           </div>
         </div>
@@ -118,7 +110,7 @@ export function ExpandableAlert({
           inert={!isExpanded}
           className="overflow-hidden"
         >
-          <div className="border-t border-black/8 px-4 pb-4 pt-4 dark:border-white/8">
+          <div className="border-t border-divider px-4 pb-4 pt-4">
             {hasEverExpanded ? children : null}
           </div>
         </div>
