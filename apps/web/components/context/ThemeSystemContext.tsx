@@ -1,30 +1,32 @@
 'use client';
 
+import { themeConfigSchema } from '@/config/theme-schemas';
+import { ADMIN_API_ROUTES } from '@/constants/admin';
 import {
-  type CompiledTheme,
-  type CustomCssDiagnostic,
   DEFAULT_THEME_DEPLOYMENT_CONFIG,
-  type Md3Options,
-  type ResolvedColorMode,
+  MAX_THEME_UNDO_HISTORY,
   THEME_ADMIN_DRAFT_SESSION_KEY,
-  type ThemeConfig,
-  type ThemeDeploymentConfig,
-  type ThemeGeometryOverrides,
-  type ThemePresetId,
-  type ThemeTokenOverrides,
-  createDefaultThemeConfig,
-  themeConfigSchema,
+  THEME_QUERY_PARAMS,
+  THEME_STYLE_IDS,
+} from '@/constants/theme';
+import type { AdminLoginResponse, AdminSessionResponse, AdminUnlockResult } from '@/types/admin';
+import type {
+  Md3Options,
+  PlaygroundTabId,
+  ResolvedColorMode,
+  ThemeConfig,
+  ThemeGeometryOverrides,
+  ThemePresetId,
+  ThemeSystemContextValue,
+  ThemeSystemProviderProps,
+  ThemeTokenOverrides,
 } from '@/types/theme';
 import { compileTheme } from '@/utils/theme/compiler';
 import { compileCustomCss } from '@/utils/theme/custom-css';
-import {
-  SAFE_MODE_QUERY_PARAM,
-  SHARE_QUERY_PARAM,
-  decodeThemeSharePayload,
-} from '@/utils/theme/share';
+import { createDefaultThemeConfig } from '@/utils/theme/defaults';
+import { decodeThemeSharePayload } from '@/utils/theme/share';
 import { useTheme } from 'next-themes';
 import {
-  type ReactNode,
   createContext,
   useCallback,
   useContext,
@@ -37,66 +39,7 @@ import {
 import { Toaster, toast } from 'sonner';
 import { parse, safeParse } from 'valibot';
 
-export type PlaygroundTabId = 'presets' | 'md3' | 'tokens' | 'css' | 'share';
-
-export type AdminUnlockResult =
-  | { ok: true }
-  | {
-      ok: false;
-      error: 'invalid_token' | 'rate_limited' | 'disabled' | 'network_error';
-      retryAfterSeconds?: number;
-    };
-
-interface ThemeSystemContextValue {
-  config: ThemeConfig;
-  deployment: ThemeDeploymentConfig;
-  resolvedMode: ResolvedColorMode;
-  compiled: CompiledTheme;
-  isAdminEnabled: boolean;
-  isAdminAuthenticated: boolean;
-  adminExpiresAt: number | null;
-  isUnlockModalOpen: boolean;
-  isPlaygroundOpen: boolean;
-  activeTab: PlaygroundTabId;
-  isSafeMode: boolean;
-  isSharePreview: boolean;
-  shareError: string | null;
-  cssDiagnostics: CustomCssDiagnostic[];
-  upstreamCssDiagnostics: CustomCssDiagnostic[];
-  hasUpstreamCss: boolean;
-  canUndo: boolean;
-  openUnlockModal: () => void;
-  closeUnlockModal: () => void;
-  unlockAdmin: (token: string) => Promise<AdminUnlockResult>;
-  lockAdmin: () => Promise<void>;
-  openPlayground: (tab?: PlaygroundTabId) => void;
-  closePlayground: () => void;
-  togglePlayground: () => void;
-  setActiveTab: (tab: PlaygroundTabId) => void;
-  setPreset: (preset: ThemePresetId) => void;
-  updateMd3: (patch: Partial<Md3Options>) => void;
-  updateOverrides: (patch: Partial<ThemeTokenOverrides>) => void;
-  clearOverrides: () => void;
-  updateGeometry: (patch: Partial<ThemeGeometryOverrides>) => void;
-  clearGeometry: () => void;
-  setCustomCssCode: (code: string) => void;
-  setCustomCssEnabled: (enabled: boolean) => void;
-  replaceConfig: (next: ThemeConfig) => void;
-  resetToDefault: () => void;
-  undo: () => void;
-  applySharePreview: () => void;
-  exitSharePreview: () => void;
-  exitSafeMode: () => void;
-  clearCustomCssAndExitSafeMode: () => void;
-  setUpstreamCustomCss: (rawCss: string) => void;
-}
-
 const ThemeSystemContext = createContext<ThemeSystemContextValue | null>(null);
-
-const MAX_UNDO_HISTORY = 24;
-const SERVER_STYLE_ID = 'km-server-custom-css';
-const UPSTREAM_STYLE_ID = 'km-upstream-custom-css';
-const USER_STYLE_ID = 'km-user-custom-css';
 
 function upsertStyleTag(id: string, css: string) {
   if (typeof document === 'undefined') return;
@@ -157,8 +100,9 @@ function readAdminUrlState() {
     };
   }
   const params = new URLSearchParams(window.location.search);
-  const isSafeMode = params.get(SAFE_MODE_QUERY_PARAM) === '1' || params.get('theme') === 'safe';
-  const sharedParam = params.get(SHARE_QUERY_PARAM);
+  const isSafeMode =
+    params.get(THEME_QUERY_PARAMS.safe) === '1' || params.get(THEME_QUERY_PARAMS.theme) === 'safe';
+  const sharedParam = params.get(THEME_QUERY_PARAMS.share);
 
   if (sharedParam && !isSafeMode) {
     const decoded = decodeThemeSharePayload(sharedParam);
@@ -174,12 +118,6 @@ function readAdminUrlState() {
 const subscribeNoop = () => () => {};
 const getClientHydrated = () => true;
 const getServerHydrated = () => false;
-
-export interface ThemeSystemProviderProps {
-  deployment?: ThemeDeploymentConfig;
-  isAdminEnabled?: boolean;
-  children: ReactNode;
-}
 
 export function ThemeSystemProvider({
   deployment = DEFAULT_THEME_DEPLOYMENT_CONFIG,
@@ -290,18 +228,14 @@ export function ThemeSystemProvider({
     if (!isHydrated || !isAdminEnabled) return;
     let cancelled = false;
 
-    void fetch('/api/admin/session', {
+    void fetch(ADMIN_API_ROUTES.session, {
       method: 'GET',
       credentials: 'same-origin',
       cache: 'no-store',
     })
       .then(async res => {
         if (!res.ok) return null;
-        return (await res.json()) as {
-          enabled?: boolean;
-          authenticated?: boolean;
-          expiresAt?: number;
-        };
+        return (await res.json()) as AdminSessionResponse;
       })
       .then(data => {
         if (cancelled || !data) return;
@@ -354,9 +288,9 @@ export function ThemeSystemProvider({
       }
       appliedVarKeysRef.current.clear();
 
-      upsertStyleTag(SERVER_STYLE_ID, '');
-      upsertStyleTag(UPSTREAM_STYLE_ID, '');
-      upsertStyleTag(USER_STYLE_ID, '');
+      upsertStyleTag(THEME_STYLE_IDS.server, '');
+      upsertStyleTag(THEME_STYLE_IDS.upstream, '');
+      upsertStyleTag(THEME_STYLE_IDS.user, '');
       root.style.colorScheme = resolvedMode;
       return;
     }
@@ -382,21 +316,21 @@ export function ThemeSystemProvider({
     root.style.colorScheme = resolvedMode;
     updateThemeColorMeta(compiled.themeColor);
 
-    upsertStyleTag(UPSTREAM_STYLE_ID, upstreamCssResult.valid ? upstreamCssResult.css : '');
+    upsertStyleTag(THEME_STYLE_IDS.upstream, upstreamCssResult.valid ? upstreamCssResult.css : '');
 
     if (!isAdminAuthenticated) {
       // Visitors strictly render server deployment CSS; never inject client-mutable CSS.
-      upsertStyleTag(SERVER_STYLE_ID, serverCssResult.valid ? serverCssResult.css : '');
-      upsertStyleTag(USER_STYLE_ID, '');
+      upsertStyleTag(THEME_STYLE_IDS.server, serverCssResult.valid ? serverCssResult.css : '');
+      upsertStyleTag(THEME_STYLE_IDS.user, '');
       return;
     }
 
     // Authenticated admins edit the full custom CSS draft directly without double-applying server CSS.
-    upsertStyleTag(SERVER_STYLE_ID, '');
+    upsertStyleTag(THEME_STYLE_IDS.server, '');
     if (!activeConfig.customCss.enabled || !activeConfig.customCss.code.trim()) {
-      upsertStyleTag(USER_STYLE_ID, '');
+      upsertStyleTag(THEME_STYLE_IDS.user, '');
     } else if (userCssResult.valid) {
-      upsertStyleTag(USER_STYLE_ID, userCssResult.css);
+      upsertStyleTag(THEME_STYLE_IDS.user, userCssResult.css);
     }
   }, [
     isHydrated,
@@ -431,7 +365,7 @@ export function ThemeSystemProvider({
         setPreviewConfig(prev => {
           const current = prev ?? draftConfig;
           const next = updater(current);
-          setUndoStack(history => [...history.slice(-(MAX_UNDO_HISTORY - 1)), current]);
+          setUndoStack(history => [...history.slice(-(MAX_THEME_UNDO_HISTORY - 1)), current]);
           return next;
         });
         return;
@@ -439,7 +373,7 @@ export function ThemeSystemProvider({
 
       setDraftConfig(current => {
         const next = updater(current);
-        setUndoStack(history => [...history.slice(-(MAX_UNDO_HISTORY - 1)), current]);
+        setUndoStack(history => [...history.slice(-(MAX_THEME_UNDO_HISTORY - 1)), current]);
         return next;
       });
     },
@@ -481,7 +415,7 @@ export function ThemeSystemProvider({
       }
 
       try {
-        const res = await fetch('/api/admin/login', {
+        const res = await fetch(ADMIN_API_ROUTES.login, {
           method: 'POST',
           credentials: 'same-origin',
           cache: 'no-store',
@@ -489,13 +423,7 @@ export function ThemeSystemProvider({
           body: JSON.stringify({ token }),
         });
 
-        const data = (await res.json().catch(() => ({}))) as {
-          ok?: boolean;
-          authenticated?: boolean;
-          expiresAt?: number;
-          error?: string;
-          retryAfterSeconds?: number;
-        };
+        const data = (await res.json().catch(() => ({}))) as Partial<AdminLoginResponse>;
 
         if (res.status === 429) {
           return {
@@ -531,7 +459,7 @@ export function ThemeSystemProvider({
 
   const lockAdmin = useCallback(async () => {
     try {
-      await fetch('/api/admin/logout', {
+      await fetch(ADMIN_API_ROUTES.logout, {
         method: 'POST',
         credentials: 'same-origin',
         cache: 'no-store',
@@ -650,7 +578,7 @@ export function ThemeSystemProvider({
   const resetToDefault = useCallback(() => {
     if (!isAdminAuthenticated) return;
     setPreviewConfig(null);
-    setUndoStack(history => [...history.slice(-(MAX_UNDO_HISTORY - 1)), draftConfig]);
+    setUndoStack(history => [...history.slice(-(MAX_THEME_UNDO_HISTORY - 1)), draftConfig]);
     setDraftConfig(adminBaselineConfig);
     clearAdminSessionDraft();
   }, [isAdminAuthenticated, adminBaselineConfig, draftConfig]);
@@ -687,20 +615,20 @@ export function ThemeSystemProvider({
     if (!isAdminAuthenticated || !previewConfig) return;
     setDraftConfig(previewConfig);
     setPreviewConfig(null);
-    stripUrlParams([SHARE_QUERY_PARAM]);
+    stripUrlParams([THEME_QUERY_PARAMS.share]);
   }, [isAdminAuthenticated, previewConfig, stripUrlParams]);
 
   const exitSharePreview = useCallback(() => {
     if (!isAdminAuthenticated) return;
     setPreviewConfig(null);
     setShareError(null);
-    stripUrlParams([SHARE_QUERY_PARAM]);
+    stripUrlParams([THEME_QUERY_PARAMS.share]);
   }, [isAdminAuthenticated, stripUrlParams]);
 
   const exitSafeMode = useCallback(() => {
     if (!isAdminAuthenticated) return;
     setIsSafeMode(false);
-    stripUrlParams([SAFE_MODE_QUERY_PARAM, 'theme']);
+    stripUrlParams([THEME_QUERY_PARAMS.safe, THEME_QUERY_PARAMS.theme]);
   }, [isAdminAuthenticated, stripUrlParams]);
 
   const clearCustomCssAndExitSafeMode = useCallback(() => {
@@ -710,7 +638,7 @@ export function ThemeSystemProvider({
       customCss: { enabled: false, code: '' },
     }));
     setIsSafeMode(false);
-    stripUrlParams([SAFE_MODE_QUERY_PARAM, 'theme']);
+    stripUrlParams([THEME_QUERY_PARAMS.safe, THEME_QUERY_PARAMS.theme]);
   }, [isAdminAuthenticated, stripUrlParams]);
 
   const contextValue = useMemo<ThemeSystemContextValue>(

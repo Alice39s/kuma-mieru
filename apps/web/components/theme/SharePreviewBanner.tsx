@@ -1,7 +1,7 @@
 'use client';
 
 import { useThemeSystem } from '@/components/context/ThemeSystemContext';
-import { getThemePreset } from '@/config/theme-presets';
+import { getThemePreset } from '@/utils/theme/defaults';
 import { Button } from '@heroui/react';
 import { Check, Eye, X } from 'lucide-react';
 import { useTranslations } from 'next-intl';

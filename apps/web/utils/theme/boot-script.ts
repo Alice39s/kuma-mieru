@@ -1,23 +1,8 @@
-import {
-  type CompiledTheme,
-  type ThemeDeploymentConfig,
-  createDefaultThemeConfig,
-} from '@/types/theme';
+import { THEME_STYLE_IDS } from '@/constants/theme';
+import type { CompiledTheme, ThemeBootSnapshot, ThemeDeploymentConfig } from '@/types/theme';
 import { compileTheme } from './compiler';
 import { compileCustomCss } from './custom-css';
-
-export interface ThemeBootSnapshot {
-  light: {
-    variables: Record<string, string>;
-    attributes: CompiledTheme['attributes'];
-    themeColor: string;
-  };
-  dark: {
-    variables: Record<string, string>;
-    attributes: CompiledTheme['attributes'];
-    themeColor: string;
-  };
-}
+import { createDefaultThemeConfig } from './defaults';
 
 export function createThemeBootSnapshot(
   light: CompiledTheme,
@@ -53,9 +38,10 @@ export function buildThemeBootScript(deployment: ThemeDeploymentConfig): string 
   });
 
   const payload = JSON.stringify({
+    serverStyleId: THEME_STYLE_IDS.server,
     serverCss: serverCssResult.valid ? serverCssResult.css : '',
     snapshot: createThemeBootSnapshot(defaultLight, defaultDark),
   }).replace(/</g, '\\u003c');
 
-  return `(function(){try{var p=${payload};var root=document.documentElement;var isDark=root.classList.contains('dark');if(!isDark&&!root.classList.contains('light')){var storedMode=window.localStorage.getItem('theme');isDark=storedMode==='dark'||((!storedMode||storedMode==='system')&&window.matchMedia('(prefers-color-scheme: dark)').matches);}var active=isDark?p.snapshot.dark:p.snapshot.light;if(active&&active.attributes){Object.keys(active.attributes).forEach(function(k){root.setAttribute(k,active.attributes[k]);});}if(active&&active.variables){Object.keys(active.variables).forEach(function(k){root.style.setProperty(k,active.variables[k]);});}root.style.colorScheme=isDark?'dark':'light';if(p.serverCss){var s=document.getElementById('km-server-custom-css')||document.createElement('style');s.id='km-server-custom-css';s.textContent=p.serverCss;if(!s.parentNode){document.head.appendChild(s);}}}catch(_e){}})();`;
+  return `(function(){try{var p=${payload};var root=document.documentElement;var isDark=root.classList.contains('dark');if(!isDark&&!root.classList.contains('light')){var storedMode=window.localStorage.getItem('theme');isDark=storedMode==='dark'||((!storedMode||storedMode==='system')&&window.matchMedia('(prefers-color-scheme: dark)').matches);}var active=isDark?p.snapshot.dark:p.snapshot.light;if(active&&active.attributes){Object.keys(active.attributes).forEach(function(k){root.setAttribute(k,active.attributes[k]);});}if(active&&active.variables){Object.keys(active.variables).forEach(function(k){root.style.setProperty(k,active.variables[k]);});}root.style.colorScheme=isDark?'dark':'light';if(p.serverCss){var s=document.getElementById(p.serverStyleId)||document.createElement('style');s.id=p.serverStyleId;s.textContent=p.serverCss;if(!s.parentNode){document.head.appendChild(s);}}}catch(_e){}})();`;
 }

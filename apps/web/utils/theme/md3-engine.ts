@@ -8,30 +8,15 @@ import {
   argbFromHex,
 } from '@material/material-color-utilities';
 
-import type { Md3Options, Md3SchemeVariant, ResolvedColorMode, ThemePalette } from '@/types/theme';
+import { MD3_BASE_STATUS_COLORS } from '@/constants/theme';
+import type {
+  Md3Options,
+  Md3ResolvedResult,
+  Md3SchemeVariant,
+  ResolvedColorMode,
+  ThemePalette,
+} from '@/types/theme';
 import { argbToHex, ensureContrastHex, harmonizeHex, normalizeHex } from './color';
-
-export interface Md3ResolvedResult {
-  palette: ThemePalette;
-  sysVars: Record<string, string>;
-}
-
-const BASE_STATUS_COLORS = {
-  light: {
-    up: '#15803d',
-    down: '#ba1a1a',
-    pending: '#b45309',
-    maintenance: '#1d4ed8',
-    unknown: '#64748b',
-  },
-  dark: {
-    up: '#4ade80',
-    down: '#ffb4ab',
-    pending: '#fbbf24',
-    maintenance: '#93c5fd',
-    unknown: '#94a3b8',
-  },
-} as const;
 
 function createDynamicScheme(
   seedHex: string,
@@ -97,7 +82,7 @@ export function resolveMd3Theme(options: Md3Options, mode: ResolvedColorMode): M
   const errorContainer = colorOf(MaterialDynamicColors.errorContainer);
   const onErrorContainer = colorOf(MaterialDynamicColors.onErrorContainer);
 
-  const baseStatus = BASE_STATUS_COLORS[mode];
+  const baseStatus = MD3_BASE_STATUS_COLORS[mode];
   const minStatusContrast = options.contrast >= 1 ? 5.5 : 4.5;
 
   const resolveStatus = (rawHex: string) => {

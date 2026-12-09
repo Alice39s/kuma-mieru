@@ -1,13 +1,5 @@
-import { getThemePreset } from '@/config/theme-presets';
-import type {
-  BorderStyle,
-  CompiledTheme,
-  RadiusPreset,
-  ResolvedColorMode,
-  SurfaceStyle,
-  ThemeConfig,
-  ThemePalette,
-} from '@/types/theme';
+import { THEME_BORDER_WIDTHS, THEME_RADIUS_VALUES, THEME_SURFACE_SHADOWS } from '@/constants/theme';
+import type { CompiledTheme, ResolvedColorMode, ThemeConfig, ThemePalette } from '@/types/theme';
 import {
   buildColorScaleVars,
   buildNeutralScaleVars,
@@ -15,92 +7,8 @@ import {
   normalizeHex,
   pickReadableForeground,
 } from './color';
+import { getThemePreset } from './defaults';
 import { resolveMd3Theme } from './md3-engine';
-
-const RADIUS_VALUES: Record<
-  RadiusPreset,
-  { small: string; medium: string; large: string; card: string; control: string }
-> = {
-  sharp: {
-    small: '4px',
-    medium: '6px',
-    large: '8px',
-    card: '6px',
-    control: '6px',
-  },
-  subtle: {
-    small: '6px',
-    medium: '8px',
-    large: '12px',
-    card: '10px',
-    control: '8px',
-  },
-  rounded: {
-    small: '8px',
-    medium: '12px',
-    large: '16px',
-    card: '14px',
-    control: '12px',
-  },
-  pill: {
-    small: '8px',
-    medium: '12px',
-    large: '16px',
-    card: '16px',
-    control: '9999px',
-  },
-};
-
-const SURFACE_SHADOWS: Record<
-  SurfaceStyle,
-  {
-    light: { small: string; medium: string; large: string };
-    dark: { small: string; medium: string; large: string };
-  }
-> = {
-  flat: {
-    light: {
-      small: 'none',
-      medium: '0 2px 6px 2px rgba(0, 0, 0, 0.08), 0 1px 2px 0 rgba(0, 0, 0, 0.14)',
-      large: '0 4px 12px 3px rgba(0, 0, 0, 0.12), 0 1px 3px 0 rgba(0, 0, 0, 0.18)',
-    },
-    dark: {
-      small: 'none',
-      medium: '0 2px 8px 2px rgba(0, 0, 0, 0.34), 0 1px 3px 0 rgba(0, 0, 0, 0.44)',
-      large: '0 6px 18px 4px rgba(0, 0, 0, 0.44), 0 2px 6px 0 rgba(0, 0, 0, 0.5)',
-    },
-  },
-  soft: {
-    light: {
-      small: '0 1px 2px 0 rgba(15, 23, 42, 0.06), 0 1px 3px 0 rgba(15, 23, 42, 0.04)',
-      medium: '0 4px 14px -2px rgba(15, 23, 42, 0.08), 0 2px 6px -2px rgba(15, 23, 42, 0.05)',
-      large: '0 12px 28px -6px rgba(15, 23, 42, 0.12), 0 4px 10px -4px rgba(15, 23, 42, 0.06)',
-    },
-    dark: {
-      small: '0 1px 3px 0 rgba(0, 0, 0, 0.32)',
-      medium: '0 6px 18px -2px rgba(0, 0, 0, 0.45)',
-      large: '0 14px 32px -4px rgba(0, 0, 0, 0.56)',
-    },
-  },
-  elevated: {
-    light: {
-      small: '0 2px 8px -1px rgba(15, 23, 42, 0.09), 0 1px 3px 0 rgba(15, 23, 42, 0.06)',
-      medium: '0 8px 24px -4px rgba(15, 23, 42, 0.13), 0 2px 8px -2px rgba(15, 23, 42, 0.08)',
-      large: '0 18px 40px -8px rgba(15, 23, 42, 0.18), 0 6px 14px -4px rgba(15, 23, 42, 0.1)',
-    },
-    dark: {
-      small: '0 3px 12px -1px rgba(0, 0, 0, 0.46), 0 1px 3px 0 rgba(0, 0, 0, 0.4)',
-      medium: '0 10px 28px -4px rgba(0, 0, 0, 0.58), 0 4px 10px -2px rgba(0, 0, 0, 0.45)',
-      large: '0 20px 44px -6px rgba(0, 0, 0, 0.68)',
-    },
-  },
-};
-
-const BORDER_WIDTHS: Record<BorderStyle, string> = {
-  none: '0px',
-  subtle: '1px',
-  crisp: '1px',
-};
 
 function applyPaletteOverrides(base: ThemePalette, config: ThemeConfig): ThemePalette {
   const { overrides } = config;
@@ -154,9 +62,9 @@ export function compileTheme(config: ThemeConfig, mode: ResolvedColorMode): Comp
   const density = config.geometry.density ?? preset.style.density;
   const monoNumeric = config.geometry.monoNumeric ?? preset.style.monoNumeric;
 
-  const radius = RADIUS_VALUES[radiusPreset];
-  const shadows = SURFACE_SHADOWS[surfaceStyle][mode];
-  const cardBorderWidth = BORDER_WIDTHS[borderStyle];
+  const radius = THEME_RADIUS_VALUES[radiusPreset];
+  const shadows = THEME_SURFACE_SHADOWS[surfaceStyle][mode];
+  const cardBorderWidth = THEME_BORDER_WIDTHS[borderStyle];
 
   const variables: Record<string, string> = {
     ...extraSysVars,

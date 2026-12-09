@@ -1,5 +1,5 @@
+import { DEFAULT_THEME_DEPLOYMENT_CONFIG } from '@/constants/theme';
 import type { Config, PublicConfig } from '@/types/config';
-import { DEFAULT_THEME_DEPLOYMENT_CONFIG } from '@/types/theme';
 import { env } from './env';
 
 import { normalizeBaseUrl } from '@/utils/url';

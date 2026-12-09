@@ -2,7 +2,7 @@
 
 import { useThemeSystem } from '@/components/context/ThemeSystemContext';
 import { THEME_PRESETS } from '@/config/theme-presets';
-import type { ThemePresetId } from '@/types/theme';
+import { QUICK_THEME_PRESET_IDS } from '@/constants/theme';
 import {
   Button,
   Dropdown as HeroUIDropdown,
@@ -35,18 +35,6 @@ const mode = {
   },
 };
 
-const QUICK_PRESET_IDS: readonly ThemePresetId[] = [
-  'default',
-  'md3',
-  'catppuccin',
-  'dracula',
-  'everforest',
-  'gruvbox-material',
-  'nord',
-  'tokyo-night',
-  'vesper',
-];
-
 const subscribeNoop = () => () => {};
 const getClientMounted = () => true;
 const getServerMounted = () => false;
@@ -63,7 +51,7 @@ export const ThemeSwitch = ({
 
   const currentTheme = (theme as keyof typeof mode) || 'system';
   const themeIcon = mode[currentTheme]?.navIcon || mode.system.navIcon;
-  const quickPresets = THEME_PRESETS.filter(preset => QUICK_PRESET_IDS.includes(preset.id));
+  const quickPresets = THEME_PRESETS.filter(preset => QUICK_THEME_PRESET_IDS.includes(preset.id));
 
   if (!mounted) {
     return (

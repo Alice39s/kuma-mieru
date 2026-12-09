@@ -1,113 +1,16 @@
 import postcss, { type AtRule, CssSyntaxError, type Declaration, type Rule } from 'postcss';
 
+import {
+  BLOCKED_CSS_AT_RULES,
+  BLOCKED_CSS_PROPERTIES,
+  CUSTOM_CSS_MAX_BYTES,
+  CUSTOM_CSS_MAX_DEPTH,
+  CUSTOM_CSS_MAX_RULES,
+  DANGEROUS_CSS_VALUE_PATTERNS,
+  ROOT_CSS_SELECTOR_PATTERN,
+  THEME_PLAYGROUND_EXCLUSION,
+} from '@/constants/theme';
 import type { CustomCssCompileResult, CustomCssDiagnostic } from '@/types/theme';
-
-export const CUSTOM_CSS_MAX_BYTES = 32_768;
-export const CUSTOM_CSS_MAX_RULES = 500;
-export const CUSTOM_CSS_MAX_DEPTH = 10;
-
-const BLOCKED_AT_RULES = new Set(['import', 'charset', 'namespace']);
-
-const DANGEROUS_VALUE_PATTERNS: ReadonlyArray<{ pattern: RegExp; reason: string }> = [
-  { pattern: /javascript\s*:/i, reason: 'javascript: URLs are not allowed in Custom CSS' },
-  { pattern: /vbscript\s*:/i, reason: 'vbscript: URLs are not allowed in Custom CSS' },
-  {
-    pattern: /data\s*:\s*text\/html/i,
-    reason: 'data:text/html URLs are not allowed in Custom CSS',
-  },
-  { pattern: /expression\s*\(/i, reason: 'Legacy CSS expression() is not allowed' },
-  { pattern: /-moz-binding\s*:/i, reason: 'Legacy -moz-binding is not allowed' },
-];
-
-const BLOCKED_PROPERTIES = new Set(['behavior', '-moz-binding']);
-
-const PLAYGROUND_EXCLUSION = ':not([data-theme-playground]):not([data-theme-playground] *)';
-
-const ROOT_SELECTOR_PATTERN = /^(?::root|html|body)(?:$|[.#[:\s>+~])/;
-
-export interface CustomCssSnippet {
-  id: string;
-  labelKey: string;
-  code: string;
-}
-
-export const CUSTOM_CSS_SNIPPETS: readonly CustomCssSnippet[] = [
-  {
-    id: 'glass-cards',
-    labelKey: 'playground.snippets.glassCards',
-    code: `/* Translucent monitor cards */
-.km-monitor-card {
-  background-color: hsl(var(--km-surface-card) / 0.78);
-  backdrop-filter: blur(12px);
-}`,
-  },
-  {
-    id: 'pill-bars',
-    labelKey: 'playground.snippets.pillBars',
-    code: `/* Taller rounded heartbeat bars */
-.km-status-block {
-  height: 18px;
-  border-radius: 9999px;
-}`,
-  },
-  {
-    id: 'compact-header',
-    labelKey: 'playground.snippets.compactHeader',
-    code: `/* Tighter spacing on status groups */
-.km-group-section {
-  gap: 0.75rem;
-}`,
-  },
-  {
-    id: 'hide-footer',
-    labelKey: 'playground.snippets.hideFooter',
-    code: `/* Minimal footer hide */
-footer {
-  display: none;
-}`,
-  },
-];
-
-export const CUSTOM_CSS_COMPLETION_TOKENS: readonly string[] = [
-  '--heroui-background',
-  '--heroui-foreground',
-  '--heroui-content1',
-  '--heroui-content2',
-  '--heroui-content3',
-  '--heroui-content4',
-  '--heroui-divider',
-  '--heroui-primary',
-  '--heroui-secondary',
-  '--heroui-success',
-  '--heroui-warning',
-  '--heroui-danger',
-  '--heroui-radius-small',
-  '--heroui-radius-medium',
-  '--heroui-radius-large',
-  '--km-surface-page',
-  '--km-surface-card',
-  '--km-surface-elevated',
-  '--km-surface-popover',
-  '--km-text-primary',
-  '--km-text-muted',
-  '--km-border-subtle',
-  '--km-accent',
-  '--km-status-up',
-  '--km-status-down',
-  '--km-status-pending',
-  '--km-status-maintenance',
-  '--km-status-unknown',
-  '--km-radius-card',
-  '--km-radius-control',
-  '--km-card-border-width',
-  '--km-card-shadow',
-  '--md-sys-color-primary',
-  '--md-sys-color-surface',
-  '--md-sys-color-surface-container-low',
-  '--md-sys-color-surface-container',
-  '--md-sys-color-surface-container-high',
-  '--md-sys-color-outline-variant',
-];
 
 function splitSelectorList(selectorList: string): string[] {
   const parts: string[] = [];
@@ -160,17 +63,17 @@ function protectSingleSelector(selector: string): string {
   const trimmed = selector.trim();
   if (!trimmed) return trimmed;
   if (trimmed.includes('data-theme-playground')) return trimmed;
-  if (ROOT_SELECTOR_PATTERN.test(trimmed)) return trimmed;
+  if (ROOT_CSS_SELECTOR_PATTERN.test(trimmed)) return trimmed;
   if (trimmed.startsWith('::')) return trimmed;
 
   const pseudoElementIndex = trimmed.indexOf('::');
   if (pseudoElementIndex > 0) {
     const base = trimmed.slice(0, pseudoElementIndex);
     const pseudo = trimmed.slice(pseudoElementIndex);
-    return `${base}${PLAYGROUND_EXCLUSION}${pseudo}`;
+    return `${base}${THEME_PLAYGROUND_EXCLUSION}${pseudo}`;
   }
 
-  return `${trimmed}${PLAYGROUND_EXCLUSION}`;
+  return `${trimmed}${THEME_PLAYGROUND_EXCLUSION}`;
 }
 
 interface ParentChainNode {
@@ -284,7 +187,7 @@ export function compileCustomCss(
 
   root.walkAtRules((atRule: AtRule) => {
     const name = atRule.name.toLowerCase();
-    if (BLOCKED_AT_RULES.has(name)) {
+    if (BLOCKED_CSS_AT_RULES.has(name)) {
       diagnostics.push({
         ...nodeRange(atRule),
         severity: 'error',
@@ -336,7 +239,7 @@ export function compileCustomCss(
 
   root.walkDecls((decl: Declaration) => {
     const prop = decl.prop.toLowerCase();
-    if (BLOCKED_PROPERTIES.has(prop)) {
+    if (BLOCKED_CSS_PROPERTIES.has(prop)) {
       diagnostics.push({
         ...nodeRange(decl),
         severity: 'error',
@@ -346,7 +249,7 @@ export function compileCustomCss(
       return;
     }
 
-    for (const check of DANGEROUS_VALUE_PATTERNS) {
+    for (const check of DANGEROUS_CSS_VALUE_PATTERNS) {
       if (check.pattern.test(decl.value)) {
         diagnostics.push({
           ...nodeRange(decl),

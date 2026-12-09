@@ -1,15 +1,10 @@
 import { compressToEncodedURIComponent, decompressFromEncodedURIComponent } from 'lz-string';
 import { parse, safeParse, summarize } from 'valibot';
 
-import {
-  type ThemeConfig,
-  type ThemeDeploymentConfig,
-  createDefaultThemeConfig,
-  themeConfigSchema,
-} from '@/types/theme';
-
-export const SHARE_QUERY_PARAM = 't';
-export const SAFE_MODE_QUERY_PARAM = 'safe';
+import { themeConfigSchema } from '@/config/theme-schemas';
+import { THEME_ENV_KEYS, THEME_QUERY_PARAMS } from '@/constants/theme';
+import type { ThemeConfig, ThemeDeploymentConfig } from '@/types/theme';
+import { createDefaultThemeConfig } from './defaults';
 
 export function encodeThemeSharePayload(config: ThemeConfig): string {
   const validated = parse(themeConfigSchema, config);
@@ -80,8 +75,8 @@ export function parseThemeJson(
 
 export function buildShareUrl(currentHref: string, config: ThemeConfig): string {
   const url = new URL(currentHref);
-  url.searchParams.delete(SAFE_MODE_QUERY_PARAM);
-  url.searchParams.set(SHARE_QUERY_PARAM, encodeThemeSharePayload(config));
+  url.searchParams.delete(THEME_QUERY_PARAMS.safe);
+  url.searchParams.set(THEME_QUERY_PARAMS.share, encodeThemeSharePayload(config));
   return url.toString();
 }
 
@@ -101,27 +96,27 @@ export function decodeEnvCustomCss(raw: string): string {
 
 export function exportEnvSnippet(config: ThemeConfig): string {
   const validated = parse(themeConfigSchema, config);
-  const lines = [`KUMA_MIERU_DEFAULT_THEME=${validated.preset}`];
+  const lines = [`${THEME_ENV_KEYS.defaultTheme}=${validated.preset}`];
 
   if (validated.preset === 'md3') {
-    lines.push(`KUMA_MIERU_MD3_SEED=${validated.md3.seedColor}`);
-    lines.push(`KUMA_MIERU_MD3_VARIANT=${validated.md3.variant}`);
+    lines.push(`${THEME_ENV_KEYS.md3Seed}=${validated.md3.seedColor}`);
+    lines.push(`${THEME_ENV_KEYS.md3Variant}=${validated.md3.variant}`);
     if (validated.md3.contrast !== 0) {
-      lines.push(`KUMA_MIERU_MD3_CONTRAST=${validated.md3.contrast}`);
+      lines.push(`${THEME_ENV_KEYS.md3Contrast}=${validated.md3.contrast}`);
     }
     if (!validated.md3.harmonizeStatus) {
-      lines.push('KUMA_MIERU_MD3_HARMONIZE_STATUS=false');
+      lines.push(`${THEME_ENV_KEYS.md3HarmonizeStatus}=false`);
     }
   }
 
   const overrides = compactRecord(validated.overrides);
   if (Object.keys(overrides).length > 0) {
-    lines.push(`KUMA_MIERU_THEME_OVERRIDES='${JSON.stringify(overrides)}'`);
+    lines.push(`${THEME_ENV_KEYS.overrides}='${JSON.stringify(overrides)}'`);
   }
 
   const geometry = compactRecord(validated.geometry);
   if (Object.keys(geometry).length > 0) {
-    lines.push(`KUMA_MIERU_THEME_GEOMETRY='${JSON.stringify(geometry)}'`);
+    lines.push(`${THEME_ENV_KEYS.geometry}='${JSON.stringify(geometry)}'`);
   }
 
   if (validated.customCss.enabled && validated.customCss.code.trim()) {
@@ -132,7 +127,7 @@ export function exportEnvSnippet(config: ThemeConfig): string {
       .replace(/"/g, '\\"')
       .replace(/\r/g, '\\r')
       .replace(/\n/g, '\\n');
-    lines.push(`KUMA_MIERU_CUSTOM_CSS="${escaped}"`);
+    lines.push(`${THEME_ENV_KEYS.customCss}="${escaped}"`);
   }
 
   return lines.join('\n');

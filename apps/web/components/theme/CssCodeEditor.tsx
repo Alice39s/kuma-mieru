@@ -14,8 +14,9 @@ import { EditorView, keymap, lineNumbers, placeholder } from '@codemirror/view';
 import { tags } from '@lezer/highlight';
 import { useEffect, useMemo, useRef } from 'react';
 
+import { CUSTOM_CSS_COMPLETION_TOKENS, KM_CSS_CLASS_COMPLETIONS } from '@/constants/theme';
 import type { ResolvedColorMode } from '@/types/theme';
-import { CUSTOM_CSS_COMPLETION_TOKENS, compileCustomCss } from '@/utils/theme/custom-css';
+import { compileCustomCss } from '@/utils/theme/custom-css';
 
 interface CssCodeEditorProps {
   value: string;
@@ -23,17 +24,6 @@ interface CssCodeEditorProps {
   mode: ResolvedColorMode;
   placeholderText?: string;
 }
-
-const KM_CLASS_COMPLETIONS = [
-  { label: '.km-monitor-card', detail: 'Monitor card container' },
-  { label: '.km-card-body', detail: 'Monitor card inner body' },
-  { label: '.km-surface-panel', detail: 'Alert and toolbar panel' },
-  { label: '.km-status-banner', detail: 'Top system status banner' },
-  { label: '.km-status-block', detail: 'Individual heartbeat bar' },
-  { label: '.km-group-section', detail: 'Monitor group section' },
-  { label: '.km-numeric', detail: 'Tabular metric numbers' },
-  { label: '.km-control-pill', detail: 'Primary toolbar buttons' },
-];
 
 function kmTokenCompletions(context: CompletionContext): CompletionResult | null {
   const varWord = context.matchBefore(/--[\w-]*/);
@@ -52,7 +42,7 @@ function kmTokenCompletions(context: CompletionContext): CompletionResult | null
   if (classWord) {
     return {
       from: classWord.from,
-      options: KM_CLASS_COMPLETIONS.map(item => ({
+      options: KM_CSS_CLASS_COMPLETIONS.map(item => ({
         label: item.label,
         type: 'class',
         detail: item.detail,

@@ -10,14 +10,13 @@ import {
   redFromArgb,
 } from '@material/material-color-utilities';
 
+import { DARK_SCALE_TONES, HEX_COLOR_PATTERN, LIGHT_SCALE_TONES } from '@/constants/theme';
 import type { ResolvedColorMode } from '@/types/theme';
-
-export const HEX_COLOR_REGEX = /^#[0-9a-fA-F]{6}$/;
 
 export function normalizeHex(input: string): string {
   const trimmed = input.trim();
   const prefixed = trimmed.startsWith('#') ? trimmed : `#${trimmed}`;
-  if (!HEX_COLOR_REGEX.test(prefixed)) {
+  if (!HEX_COLOR_PATTERN.test(prefixed)) {
     throw new Error(`Invalid hex color: ${input}`);
   }
   return prefixed.toLowerCase();
@@ -26,7 +25,7 @@ export function normalizeHex(input: string): string {
 export function isValidHex(input: string): boolean {
   const trimmed = input.trim();
   const prefixed = trimmed.startsWith('#') ? trimmed : `#${trimmed}`;
-  return HEX_COLOR_REGEX.test(prefixed);
+  return HEX_COLOR_PATTERN.test(prefixed);
 }
 
 /**
@@ -133,32 +132,6 @@ export function harmonizeHex(designHex: string, sourceHex: string): string {
   );
   return argbToHex(harmonized);
 }
-
-const LIGHT_SCALE_TONES: Record<string, number> = {
-  '50': 96,
-  '100': 91,
-  '200': 82,
-  '300': 72,
-  '400': 60,
-  '500': 48,
-  '600': 38,
-  '700': 30,
-  '800': 22,
-  '900': 14,
-};
-
-const DARK_SCALE_TONES: Record<string, number> = {
-  '50': 12,
-  '100': 18,
-  '200': 26,
-  '300': 36,
-  '400': 48,
-  '500': 62,
-  '600': 72,
-  '700': 82,
-  '800': 90,
-  '900': 96,
-};
 
 /**
  * Generates HeroUI 50..900 + DEFAULT/foreground HSL variables from a base hex color.

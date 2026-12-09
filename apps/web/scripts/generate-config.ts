@@ -5,14 +5,17 @@ import { DEFAULT_SITE_META as DEFAULT_SITE_META_VALUES } from '../config/default
 import { generatedConfigSchema, siteMetaSchema } from '../config/schemas';
 import type { SiteMeta } from '../config/schemas';
 import {
-  DEFAULT_THEME_DEPLOYMENT_CONFIG,
-  MD3_CONTRAST_LEVELS,
-  MD3_SCHEME_VARIANTS,
-  THEME_PRESET_IDS,
   themeDeploymentConfigSchema,
   themeGeometryOverridesSchema,
   themeTokenOverridesSchema,
-} from '../types/theme';
+} from '../config/theme-schemas';
+import {
+  DEFAULT_THEME_DEPLOYMENT_CONFIG,
+  MD3_CONTRAST_LEVELS,
+  MD3_SCHEME_VARIANTS,
+  THEME_ENV_KEYS,
+  THEME_PRESET_IDS,
+} from '../constants/theme';
 import { resolvePreloadDataFromHtml } from '../utils/preload-data';
 import { decodeEnvCustomCss } from '../utils/theme/share';
 import { getString, getBooleanWithSource } from './lib/env';
@@ -198,23 +201,23 @@ async function generateConfig() {
     const isEditThisPage = getBooleanWithSource('KUMA_MIERU_EDIT_THIS_PAGE', false);
     const isShowStarButton = getBooleanWithSource('KUMA_MIERU_SHOW_STAR_BUTTON', true);
 
-    const rawDefaultTheme = process.env.KUMA_MIERU_DEFAULT_THEME?.trim().toLowerCase();
-    const rawMd3Seed = process.env.KUMA_MIERU_MD3_SEED?.trim();
-    const rawMd3Variant = process.env.KUMA_MIERU_MD3_VARIANT?.trim().toLowerCase();
-    const rawMd3Contrast = process.env.KUMA_MIERU_MD3_CONTRAST?.trim();
-    const rawMd3Harmonize = process.env.KUMA_MIERU_MD3_HARMONIZE_STATUS?.trim().toLowerCase();
-    const rawThemeOverrides = process.env.KUMA_MIERU_THEME_OVERRIDES?.trim();
-    const rawThemeGeometry = process.env.KUMA_MIERU_THEME_GEOMETRY?.trim();
-    const rawCustomCss = decodeEnvCustomCss(process.env.KUMA_MIERU_CUSTOM_CSS ?? '');
+    const rawDefaultTheme = process.env[THEME_ENV_KEYS.defaultTheme]?.trim().toLowerCase();
+    const rawMd3Seed = process.env[THEME_ENV_KEYS.md3Seed]?.trim();
+    const rawMd3Variant = process.env[THEME_ENV_KEYS.md3Variant]?.trim().toLowerCase();
+    const rawMd3Contrast = process.env[THEME_ENV_KEYS.md3Contrast]?.trim();
+    const rawMd3Harmonize = process.env[THEME_ENV_KEYS.md3HarmonizeStatus]?.trim().toLowerCase();
+    const rawThemeOverrides = process.env[THEME_ENV_KEYS.overrides]?.trim();
+    const rawThemeGeometry = process.env[THEME_ENV_KEYS.geometry]?.trim();
+    const rawCustomCss = decodeEnvCustomCss(process.env[THEME_ENV_KEYS.customCss] ?? '');
     const allowUpstreamCustomCss =
-      process.env.KUMA_MIERU_ALLOW_UPSTREAM_CUSTOM_CSS?.trim().toLowerCase() === 'true';
+      process.env[THEME_ENV_KEYS.allowUpstreamCustomCss]?.trim().toLowerCase() === 'true';
 
     if (
       rawDefaultTheme &&
       !THEME_PRESET_IDS.includes(rawDefaultTheme as (typeof THEME_PRESET_IDS)[number])
     ) {
       throw new Error(
-        `Invalid KUMA_MIERU_DEFAULT_THEME "${rawDefaultTheme}". Supported values: ${THEME_PRESET_IDS.join(', ')}`
+        `Invalid ${THEME_ENV_KEYS.defaultTheme} "${rawDefaultTheme}". Supported values: ${THEME_PRESET_IDS.join(', ')}`
       );
     }
 
@@ -223,7 +226,7 @@ async function generateConfig() {
       !MD3_SCHEME_VARIANTS.includes(rawMd3Variant as (typeof MD3_SCHEME_VARIANTS)[number])
     ) {
       throw new Error(
-        `Invalid KUMA_MIERU_MD3_VARIANT "${rawMd3Variant}". Supported values: ${MD3_SCHEME_VARIANTS.join(', ')}`
+        `Invalid ${THEME_ENV_KEYS.md3Variant} "${rawMd3Variant}". Supported values: ${MD3_SCHEME_VARIANTS.join(', ')}`
       );
     }
 
@@ -232,7 +235,7 @@ async function generateConfig() {
       const numericContrast = Number(rawMd3Contrast);
       if (!MD3_CONTRAST_LEVELS.includes(numericContrast as (typeof MD3_CONTRAST_LEVELS)[number])) {
         throw new Error(
-          `Invalid KUMA_MIERU_MD3_CONTRAST "${rawMd3Contrast}". Supported values: ${MD3_CONTRAST_LEVELS.join(', ')}`
+          `Invalid ${THEME_ENV_KEYS.md3Contrast} "${rawMd3Contrast}". Supported values: ${MD3_CONTRAST_LEVELS.join(', ')}`
         );
       }
       parsedMd3Contrast = numericContrast as (typeof MD3_CONTRAST_LEVELS)[number];
@@ -242,37 +245,29 @@ async function generateConfig() {
     if (rawMd3Harmonize) {
       if (rawMd3Harmonize !== 'true' && rawMd3Harmonize !== 'false') {
         throw new Error(
-          `Invalid KUMA_MIERU_MD3_HARMONIZE_STATUS "${rawMd3Harmonize}". Supported values: true, false`
+          `Invalid ${THEME_ENV_KEYS.md3HarmonizeStatus} "${rawMd3Harmonize}". Supported values: true, false`
         );
       }
       parsedMd3Harmonize = rawMd3Harmonize === 'true';
     }
 
-    let parsedOverrides: ReturnType<typeof parse<typeof themeTokenOverridesSchema>> | undefined;
-    if (rawThemeOverrides) {
-      let overridesJson: unknown;
+    const parseJsonEnv = (raw: string, envKey: string): unknown => {
       try {
-        overridesJson = JSON.parse(rawThemeOverrides);
+        return JSON.parse(raw);
       } catch (error) {
         throw new Error(
-          `Invalid JSON in KUMA_MIERU_THEME_OVERRIDES: ${error instanceof Error ? error.message : String(error)}`
+          `Invalid JSON in ${envKey}: ${error instanceof Error ? error.message : String(error)}`
         );
       }
-      parsedOverrides = parse(themeTokenOverridesSchema, overridesJson);
-    }
+    };
 
-    let parsedGeometry: ReturnType<typeof parse<typeof themeGeometryOverridesSchema>> | undefined;
-    if (rawThemeGeometry) {
-      let geometryJson: unknown;
-      try {
-        geometryJson = JSON.parse(rawThemeGeometry);
-      } catch (error) {
-        throw new Error(
-          `Invalid JSON in KUMA_MIERU_THEME_GEOMETRY: ${error instanceof Error ? error.message : String(error)}`
-        );
-      }
-      parsedGeometry = parse(themeGeometryOverridesSchema, geometryJson);
-    }
+    const parsedOverrides = rawThemeOverrides
+      ? parse(themeTokenOverridesSchema, parseJsonEnv(rawThemeOverrides, THEME_ENV_KEYS.overrides))
+      : undefined;
+
+    const parsedGeometry = rawThemeGeometry
+      ? parse(themeGeometryOverridesSchema, parseJsonEnv(rawThemeGeometry, THEME_ENV_KEYS.geometry))
+      : undefined;
 
     const themeDeployment = parse(themeDeploymentConfigSchema, {
       defaultPreset: rawDefaultTheme || DEFAULT_THEME_DEPLOYMENT_CONFIG.defaultPreset,

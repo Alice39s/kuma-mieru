@@ -1,7 +1,7 @@
 import { array, boolean, minLength, object, optional, parseJson, pipe, string, url } from 'valibot';
 import type { InferOutput } from 'valibot';
 
-import { themeDeploymentConfigSchema } from '@/types/theme';
+import { themeDeploymentConfigSchema } from '@/config/theme-schemas';
 
 export const siteMetaSchema = object({
   title: string(),

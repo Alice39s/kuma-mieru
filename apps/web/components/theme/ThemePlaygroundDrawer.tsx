@@ -1,19 +1,21 @@
 'use client';
 
-import { type PlaygroundTabId, useThemeSystem } from '@/components/context/ThemeSystemContext';
-import { MD3_SEED_SWATCHES, THEME_PRESETS, getThemePreset } from '@/config/theme-presets';
+import { useThemeSystem } from '@/components/context/ThemeSystemContext';
+import { THEME_PRESETS } from '@/config/theme-presets';
 import {
   BORDER_STYLES,
+  CUSTOM_CSS_SNIPPETS,
   DENSITY_MODES,
   MD3_CONTRAST_LEVELS,
   MD3_SCHEME_VARIANTS,
+  MD3_SEED_SWATCHES,
   RADIUS_PRESETS,
   SURFACE_STYLES,
-  type ThemePresetDefinition,
-} from '@/types/theme';
+} from '@/constants/theme';
+import type { PlaygroundTabId, ThemePresetDefinition } from '@/types/theme';
 import { contrastRatio } from '@/utils/theme/color';
 import { formatCompiledThemeCss } from '@/utils/theme/compiler';
-import { CUSTOM_CSS_SNIPPETS } from '@/utils/theme/custom-css';
+import { getThemePreset } from '@/utils/theme/defaults';
 import { resolveMd3Theme } from '@/utils/theme/md3-engine';
 import {
   buildShareUrl,

@@ -678,18 +678,3 @@ export const THEME_PRESET_MAP: Record<ThemePresetId, ThemePresetDefinition> = TH
   },
   {} as Record<ThemePresetId, ThemePresetDefinition>
 );
-
-export const MD3_SEED_SWATCHES = [
-  '#3b82f6',
-  '#6750a4',
-  '#006a6a',
-  '#2e7d32',
-  '#b45309',
-  '#be123c',
-  '#475569',
-  '#0f766e',
-] as const;
-
-export function getThemePreset(id: ThemePresetId): ThemePresetDefinition {
-  return THEME_PRESET_MAP[id];
-}

@@ -2,12 +2,13 @@ import { describe, expect, test } from 'bun:test';
 import { parse } from 'valibot';
 
 import { THEME_PRESETS } from '@/config/theme-presets';
+import { themeConfigSchema } from '@/config/theme-schemas';
 import {
+  CUSTOM_CSS_MAX_BYTES,
   MD3_SCHEME_VARIANTS,
   THEME_PRESET_IDS,
-  createDefaultThemeConfig,
-  themeConfigSchema,
-} from '@/types/theme';
+  THEME_STYLE_IDS,
+} from '@/constants/theme';
 import { buildThemeBootScript } from './boot-script';
 import {
   buildColorScaleVars,
@@ -17,7 +18,8 @@ import {
   hexToHslChannels,
 } from './color';
 import { compileTheme, formatCompiledThemeCss } from './compiler';
-import { CUSTOM_CSS_MAX_BYTES, compileCustomCss } from './custom-css';
+import { compileCustomCss } from './custom-css';
+import { createDefaultThemeConfig } from './defaults';
 import { resolveMd3Theme } from './md3-engine';
 import {
   buildShareUrl,
@@ -254,8 +256,8 @@ describe('share payload and JSON import/export', () => {
       customCss: '.km-monitor-card { opacity: 0.95; }',
       allowUpstreamCustomCss: false,
     });
-    expect(script).toContain('km-server-custom-css');
-    expect(script).not.toContain('km-user-custom-css');
+    expect(script).toContain(THEME_STYLE_IDS.server);
+    expect(script).not.toContain(THEME_STYLE_IDS.user);
     expect(script).not.toContain('km-theme-boot-v1');
     expect(script).not.toContain('km-theme-config-v1');
   });
