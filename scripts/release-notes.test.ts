@@ -20,7 +20,7 @@ describe('scripts/release-notes', () => {
     expect(formatImageTitle('docs/benchmarks/hono-bun-throughput-latency.png')).toBe(
       'Hono on Bun Gateway: Throughput & Latency'
     );
-    expect(formatImageTitle('docs/releases/v1.9.0/01-theme-playground-md3.png')).toBe(
+    expect(formatImageTitle('docs/releases/v1.8.1/01-theme-playground-md3.png')).toBe(
       'Theme Playground: Material Design 3 (Light Mode)'
     );
     expect(formatImageTitle('docs/releases/ssr-api-cpu-profile.png')).toBe('SSR API CPU Profile');
