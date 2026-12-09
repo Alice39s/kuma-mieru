@@ -4,6 +4,7 @@ import { useThemeSystem } from '@/components/context/ThemeSystemContext';
 import { THEME_PRESETS } from '@/config/theme-presets';
 import {
   BORDER_STYLES,
+  CARD_VIEW_MODES,
   CUSTOM_CSS_SNIPPETS,
   DENSITY_MODES,
   FONT_STYLES,
@@ -37,6 +38,8 @@ import {
   Download,
   Eye,
   EyeOff,
+  LayoutGrid,
+  LayoutList,
   Link2,
   Lock,
   LogOut,
@@ -265,6 +268,7 @@ export function ThemePlaygroundDrawer() {
   const effectiveFontStyle = config.geometry.fontStyle ?? activePresetDef.style.fontStyle ?? 'sans';
   const effectiveLetterSpacing =
     config.geometry.letterSpacing ?? activePresetDef.style.letterSpacing ?? 'normal';
+  const effectiveCardView = config.geometry.cardView ?? activePresetDef.style.cardView ?? 'full';
 
   const bgFgContrast = contrastRatio(palette.foreground, palette.background);
   const cardFgContrast = contrastRatio(palette.foreground, palette.surfaceCard);
@@ -997,6 +1001,34 @@ export function ThemePlaygroundDrawer() {
                           }`}
                         >
                           {t(`playground.tokens.densityOptions.${option}`)}
+                        </button>
+                      ))}
+                    </div>
+                  </div>
+
+                  {/* Card View Mode */}
+                  <div className="space-y-1">
+                    <span className="text-[11px] text-default-500">
+                      {t('playground.tokens.cardView')}
+                    </span>
+                    <div className="grid grid-cols-2 gap-1">
+                      {CARD_VIEW_MODES.map(option => (
+                        <button
+                          key={option}
+                          type="button"
+                          onClick={() => updateGeometry({ cardView: option })}
+                          className={`inline-flex items-center justify-center gap-1.5 rounded-small border px-2 py-1.5 text-[11px] font-medium transition-colors ${
+                            effectiveCardView === option
+                              ? 'border-primary bg-primary/15 text-primary'
+                              : 'border-divider bg-content2/50 text-default-600'
+                          }`}
+                        >
+                          {option === 'full' ? (
+                            <LayoutGrid size={13} aria-hidden="true" />
+                          ) : (
+                            <LayoutList size={13} aria-hidden="true" />
+                          )}
+                          {t(`playground.tokens.cardViewOptions.${option}`)}
                         </button>
                       ))}
                     </div>

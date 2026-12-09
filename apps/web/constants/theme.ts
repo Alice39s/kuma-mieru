@@ -104,6 +104,7 @@ export const BORDER_STYLES = ['none', 'subtle', 'crisp', 'bold'] as const;
 export const RADIUS_PRESETS = ['none', 'sharp', 'subtle', 'rounded', 'pill'] as const;
 export const FONT_STYLES = ['sans', 'serif', 'mono'] as const;
 export const LETTER_SPACINGS = ['tight', 'normal', 'wide'] as const;
+export const CARD_VIEW_MODES = ['full', 'lite'] as const;
 export const THEME_ACCESS_MODES = ['locked', 'demo', 'admin'] as const;
 
 export const HEX_COLOR_PATTERN = /^#(?:[0-9a-fA-F]{6})$/;

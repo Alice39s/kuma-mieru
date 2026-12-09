@@ -154,7 +154,7 @@ export const Navbar = () => {
   return (
     <HeroUINavbar maxWidth="xl" position="static">
       <NavbarContent className="basis-1/5 sm:basis-full" justify="start">
-        <NavbarBrand className="gap-3 max-w-fit">
+        <NavbarBrand className="km-nav-brand gap-3 max-w-fit">
           <NextLink className="flex justify-start items-center gap-1" href={homeHref}>
             <Image
               src={getIconUrl() || '/icon.svg'}
@@ -185,7 +185,7 @@ export const Navbar = () => {
         })}
       </NavbarContent>
 
-      <NavbarContent className="hidden sm:flex basis-1/5 sm:basis-full" justify="end">
+      <NavbarContent className="km-nav-tray hidden sm:flex basis-1/5 sm:basis-full" justify="end">
         {hasThemeControl ? (
           <NavbarItem>
             <Button

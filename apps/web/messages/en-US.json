@@ -240,6 +240,11 @@
         "default": "Default",
         "relaxed": "Relaxed"
       },
+      "cardView": "Card Layout",
+      "cardViewOptions": {
+        "full": "Full",
+        "lite": "Lite"
+      },
       "monoNumeric": "Monospace Tabular Numbers"
     },
     "css": {

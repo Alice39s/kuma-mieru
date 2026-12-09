@@ -102,6 +102,7 @@ export function MonitorCard({
       whileHover={isHome ? { y: -3, transition: { duration: 0.2 } } : {}}
     >
       <Card
+        data-km-title={monitor.name}
         className={clsx(
           'km-monitor-card h-full grid grid-rows-[auto_1fr]',
           isHome ? 'w-full' : 'w-full md:w-2/3 mx-auto',

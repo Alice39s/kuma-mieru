@@ -2,6 +2,7 @@ import type { ReactNode } from 'react';
 
 import type {
   BORDER_STYLES,
+  CARD_VIEW_MODES,
   COLOR_MODES,
   DENSITY_MODES,
   FONT_STYLES,
@@ -28,6 +29,7 @@ export type BorderStyle = (typeof BORDER_STYLES)[number];
 export type RadiusPreset = (typeof RADIUS_PRESETS)[number];
 export type FontStyle = (typeof FONT_STYLES)[number];
 export type LetterSpacing = (typeof LETTER_SPACINGS)[number];
+export type CardViewMode = (typeof CARD_VIEW_MODES)[number];
 export type ThemeAccessMode = (typeof THEME_ACCESS_MODES)[number];
 export type PlaygroundTabId = 'presets' | 'md3' | 'tokens' | 'css' | 'share';
 
@@ -58,6 +60,7 @@ export interface ThemeGeometryOverrides {
   monoNumeric?: boolean;
   fontStyle?: FontStyle;
   letterSpacing?: LetterSpacing;
+  cardView?: CardViewMode;
 }
 
 export interface CustomCssConfig {
@@ -115,6 +118,7 @@ export interface ThemeStyleProfile {
   monoNumeric: boolean;
   fontStyle?: FontStyle;
   letterSpacing?: LetterSpacing;
+  cardView?: CardViewMode;
   shadowTint?: {
     light: string;
     dark: string;

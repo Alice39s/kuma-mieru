@@ -8,6 +8,7 @@ import MaintenanceAlert from '@/components/alerts/Maintenance';
 import SystemStatusAlert from '@/components/alerts/SystemStatus';
 import { useNodeSearch } from '@/components/context/NodeSearchContext';
 import { usePageConfig } from '@/components/context/PageConfigContext';
+import { useThemeSystem } from '@/components/context/ThemeSystemContext';
 import {
   revalidateData,
   useConfig,
@@ -16,19 +17,7 @@ import {
 } from '@/components/utils/swr';
 import type { Monitor, MonitorGroup } from '@/types/monitor';
 import { filterMonitorByStatus } from '@/utils/monitorFilters';
-import { Button, Tooltip } from '@heroui/react';
-import { LayoutGrid, LayoutList } from 'lucide-react';
-import { useTranslations } from 'next-intl';
-import { useEffect, useMemo, useRef, useTransition } from 'react';
-import { useLocalStorage } from 'usehooks-ts';
-
-const GLOBAL_VIEW_PREFERENCE_KEY = 'view-preference';
-
-const viewPreferenceStorageOptions = {
-  initializeWithValue: false,
-  serializer: (isLiteView: boolean) => (isLiteView ? 'lite' : 'full'),
-  deserializer: (storedValue: string) => storedValue === 'lite',
-};
+import { useEffect, useMemo, useRef } from 'react';
 
 interface EnhancedMonitorGroup extends MonitorGroup {
   isGroupMatched?: boolean;
@@ -41,15 +30,9 @@ export function StatusPage() {
   const { monitorGroups, monitoringData, isLoading: isLoadingMonitors } = useMonitorData();
   const { searchTerm, isFiltering, clearSearch, filterStatus, searchInGroup } = useNodeSearch();
   const currentPageConfig = usePageConfig();
+  const { config: themeConfig } = useThemeSystem();
 
-  const [isGlobalLiteView, setIsGlobalLiteView] = useLocalStorage(
-    GLOBAL_VIEW_PREFERENCE_KEY,
-    false,
-    viewPreferenceStorageOptions
-  );
-  const [, startTransition] = useTransition();
-
-  const viewT = useTranslations('view');
+  const isGlobalLiteView = themeConfig.geometry.cardView === 'lite';
 
   const isLoading = isLoadingMonitors;
 
@@ -59,12 +42,6 @@ export function StatusPage() {
 
   const handleRefresh = async () => {
     await revalidateData(currentPageConfig.pageId);
-  };
-
-  const toggleGlobalView = () => {
-    startTransition(() => {
-      setIsGlobalLiteView(prev => !prev);
-    });
   };
 
   const filteredMonitorGroups = useMemo<EnhancedMonitorGroup[]>(() => {
@@ -144,23 +121,8 @@ export function StatusPage() {
   return (
     <AutoRefresh onRefresh={handleRefresh} interval={60000}>
       <div className="mx-auto max-w-(--breakpoint-2xl) px-4 py-8 pt-4">
-        <div className="flex justify-between items-center mb-6" suppressHydrationWarning={true}>
+        <div className="mb-6" suppressHydrationWarning={true}>
           <SystemStatusAlert />
-          <Tooltip
-            content={isGlobalLiteView ? viewT('switchToFull') : viewT('switchToLite')}
-            suppressHydrationWarning={true}
-          >
-            <Button
-              isIconOnly
-              variant="light"
-              onPress={toggleGlobalView}
-              className="ml-2"
-              aria-label={isGlobalLiteView ? viewT('switchToFull') : viewT('switchToLite')}
-              suppressHydrationWarning={true}
-            >
-              {isGlobalLiteView ? <LayoutGrid size={20} /> : <LayoutList size={20} />}
-            </Button>
-          </Tooltip>
         </div>
 
         {activeMaintenances.map(maintenance => (

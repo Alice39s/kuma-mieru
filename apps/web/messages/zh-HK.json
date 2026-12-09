@@ -240,6 +240,11 @@
         "default": "標準",
         "relaxed": "舒展"
       },
+      "cardView": "卡片檢視",
+      "cardViewOptions": {
+        "full": "完整檢視",
+        "lite": "精簡檢視"
+      },
       "monoNumeric": "等寬對齊指標數字"
     },
     "css": {
