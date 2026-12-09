@@ -13,6 +13,10 @@ on:
         description: 'Optional starting tag or commit for changelog diff'
         required: false
         type: string
+      preview_version:
+        description: 'Optional target version for dry-run preview (e.g. 1.9.0)'
+        required: false
+        type: string
       dry_run:
         description: 'Generate and print release notes without publishing'
         required: false
@@ -40,8 +44,15 @@ jobs:
 
       - name: Read release version
         id: package_version
+        env:
+          DRY_RUN: ${{ inputs.dry_run }}
+          PREVIEW_VERSION: ${{ inputs.preview_version }}
         run: |
-          version=$(bun -e "const pkg = await Bun.file('apps/web/package.json').json(); console.log(pkg.version);")
+          if [ "$DRY_RUN" = "true" ] && [ -n "$PREVIEW_VERSION" ]; then
+            version="${PREVIEW_VERSION#v}"
+          else
+            version=$(bun -e "const pkg = await Bun.file('apps/web/package.json').json(); console.log(pkg.version);")
+          fi
           echo "version=$version" >> "$GITHUB_OUTPUT"
           echo "tag=v$version" >> "$GITHUB_OUTPUT"
 

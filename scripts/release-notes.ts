@@ -16,6 +16,11 @@ const RELEASE_IMAGE_PREFIXES = ['docs/benchmarks/', 'docs/releases/'];
 const KNOWN_IMAGE_TITLES: Record<string, string> = {
   'hono-bun-throughput-latency.png': 'Hono on Bun Gateway: Throughput & Latency',
   'hono-bun-startup-footprint.png': 'Hono on Bun Gateway: Cold Start & Footprint',
+  '01-theme-playground-md3.png': 'Theme Playground: Material Design 3 (Light Mode)',
+  '02-theme-presets-gallery.png': 'Theme Playground: 50 Dual-Mode Presets (Tokyo Night Dark)',
+  '03-theme-tactile-showcase.png':
+    'Tactile, Cyber & Editorial Themes: Neo Brutalism, Claymorphism, Cyberpunk & Vintage Paper',
+  '04-theme-windows-eras.png': 'Windows Era Themes: Win95, Win2k, WinXP, Win10 & Win11',
 };
 
 const ACRONYMS = new Set([
@@ -31,6 +36,10 @@ const ACRONYMS = new Set([
   'swr',
   'bun',
   'hono',
+  'md3',
+  'css',
+  'wcag',
+  'xp',
 ]);
 
 export function isReleaseImagePath(filePath: string): boolean {
