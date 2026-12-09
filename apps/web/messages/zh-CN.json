@@ -255,6 +255,25 @@
       "clearCss": "清除自定义 CSS",
       "resetAll": "重置全部主题",
       "exit": "退出安全模式"
+    },
+    "admin": {
+      "unlockEntry": "解锁管理员主题工作台",
+      "unlockTitle": "管理员主题解锁",
+      "unlockDescription": "输入服务端配置的管理员 Token 以解锁实时主题预览与配置导出。会话通过 HttpOnly 签名 Cookie 安全维护。",
+      "tokenLabel": "管理员 Token",
+      "tokenPlaceholder": "输入 KUMA_MIERU_ADMIN_TOKEN",
+      "unlockAction": "解锁",
+      "cancel": "取消",
+      "unlockSuccess": "已解锁管理员主题工作台",
+      "invalidToken": "管理员 Token 无效",
+      "rateLimited": "尝试次数过多，请于 {seconds} 秒后重试",
+      "disabled": "当前部署未启用管理员主题解锁",
+      "networkError": "无法连接认证接口，请稍后重试",
+      "badge": "管理员",
+      "lockAction": "锁定并退出",
+      "lockedToast": "已锁定管理员会话，已恢复部署默认主题",
+      "deployTitle": "无状态预览模式",
+      "deployDescription": "当前调整仅在你的已认证会话内实时预览，服务端不写入磁盘。确认后复制下方 .env 配置并重新部署即可对全站访客生效。"
     }
   }
 }

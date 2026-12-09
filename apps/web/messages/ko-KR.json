@@ -255,6 +255,25 @@
       "clearCss": "Custom CSS 지우기",
       "resetAll": "전체 초기화",
       "exit": "안전 모드 종료"
+    },
+    "admin": {
+      "unlockEntry": "관리자 테마 플레이그라운드 잠금 해제",
+      "unlockTitle": "관리자 테마 인증",
+      "unlockDescription": "관리자 토큰을 입력하여 실시간 테마 미리보기와 배포 설정 내보내기를 잠금 해제합니다. 세션은 HttpOnly 서명 쿠키로 안전하게 유지됩니다.",
+      "tokenLabel": "관리자 토큰",
+      "tokenPlaceholder": "KUMA_MIERU_ADMIN_TOKEN 입력",
+      "unlockAction": "잠금 해제",
+      "cancel": "취소",
+      "unlockSuccess": "관리자 테마 플레이그라운드가 잠금 해제되었습니다",
+      "invalidToken": "유효하지 않은 관리자 토큰입니다",
+      "rateLimited": "시도 횟수가 너무 많습니다. {seconds}초 후에 다시 시도하세요",
+      "disabled": "이 배포 환경에서는 관리자 테마 잠금 해제가 비활성화되어 있습니다",
+      "networkError": "인증 엔드포인트에 연결할 수 없습니다",
+      "badge": "관리자",
+      "lockAction": "잠그고 로그아웃",
+      "lockedToast": "관리자 세션이 잠겨 기본 배포 테마로 복원되었습니다",
+      "deployTitle": "무상태 미리보기 모드",
+      "deployDescription": "변경 사항은 인증된 세션 내에서만 미리보기되며 디스크에 저장되지 않습니다. 아래 .env 스니펫을 복사해 재배포하면 모든 방문자에게 적용됩니다."
     }
   }
 }

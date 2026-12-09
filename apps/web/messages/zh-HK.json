@@ -255,6 +255,25 @@
       "clearCss": "清除自訂 CSS",
       "resetAll": "重設全部主題",
       "exit": "退出安全模式"
+    },
+    "admin": {
+      "unlockEntry": "解鎖管理員主題工作台",
+      "unlockTitle": "管理員主題解鎖",
+      "unlockDescription": "輸入伺服器設定的管理員 Token 以解鎖即時主題預覽與設定匯出。工作階段以 HttpOnly 簽署 Cookie 安全維護。",
+      "tokenLabel": "管理員 Token",
+      "tokenPlaceholder": "輸入 KUMA_MIERU_ADMIN_TOKEN",
+      "unlockAction": "解鎖",
+      "cancel": "取消",
+      "unlockSuccess": "已解鎖管理員主題工作台",
+      "invalidToken": "管理員 Token 無效",
+      "rateLimited": "嘗試次數過多，請於 {seconds} 秒後重試",
+      "disabled": "目前部署未啟用管理員主題解鎖",
+      "networkError": "無法連接驗證介面，請稍後重試",
+      "badge": "管理員",
+      "lockAction": "鎖定並登出",
+      "lockedToast": "已鎖定管理員工作階段，並恢復部署預設主題",
+      "deployTitle": "無狀態預覽模式",
+      "deployDescription": "目前修改只會在你的已驗證工作階段內即時預覽，伺服器不會寫入磁碟。確認後複製以下 .env 設定並重新部署即可套用至所有訪客。"
     }
   }
 }

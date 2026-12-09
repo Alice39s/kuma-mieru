@@ -255,6 +255,25 @@
       "clearCss": "Custom CSS を消去",
       "resetAll": "すべてリセット",
       "exit": "セーフモード終了"
+    },
+    "admin": {
+      "unlockEntry": "管理者テーマプレイグラウンドをロック解除",
+      "unlockTitle": "管理者テーマ認証",
+      "unlockDescription": "管理者トークンを入力してライブテーマプレビューと設定エクスポートを解放します。セッションは HttpOnly 署名 Cookie で管理されます。",
+      "tokenLabel": "管理者トークン",
+      "tokenPlaceholder": "KUMA_MIERU_ADMIN_TOKEN を入力",
+      "unlockAction": "ロック解除",
+      "cancel": "キャンセル",
+      "unlockSuccess": "管理者テーマプレイグラウンドを解放しました",
+      "invalidToken": "管理者トークンが無効です",
+      "rateLimited": "試行回数が多すぎます。{seconds} 秒後に再試行してください",
+      "disabled": "この環境では管理者テーマ認証が無効です",
+      "networkError": "認証エンドポイントに接続できませんでした",
+      "badge": "管理者",
+      "lockAction": "ロックしてサインアウト",
+      "lockedToast": "管理者セッションを終了し、標準テーマに戻しました",
+      "deployTitle": "ステートレスプレビューモード",
+      "deployDescription": "変更は認証済みセッション内のみでプレビューされ、ディスクには書き込まれません。下の .env 設定をコピーして再デプロイすると全訪問者に反映されます。"
     }
   }
 }

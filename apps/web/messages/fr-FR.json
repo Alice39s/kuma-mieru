@@ -255,6 +255,25 @@
       "clearCss": "Effacer Custom CSS",
       "resetAll": "Tout réinitialiser",
       "exit": "Quitter"
+    },
+    "admin": {
+      "unlockEntry": "Déverrouiller l'atelier de thème admin",
+      "unlockTitle": "Déverrouillage admin",
+      "unlockDescription": "Saisissez le jeton administrateur configuré pour activer l'aperçu en direct et exporter la configuration. La session repose sur un cookie signé HttpOnly.",
+      "tokenLabel": "Jeton administrateur",
+      "tokenPlaceholder": "Collez votre KUMA_MIERU_ADMIN_TOKEN",
+      "unlockAction": "Déverrouiller",
+      "cancel": "Annuler",
+      "unlockSuccess": "Atelier de thème admin déverrouillé",
+      "invalidToken": "Jeton administrateur invalide",
+      "rateLimited": "Trop de tentatives. Réessayez dans {seconds} s",
+      "disabled": "Le déverrouillage admin est désactivé sur ce déploiement",
+      "networkError": "Impossible de joindre le point de terminaison d'authentification",
+      "badge": "Admin",
+      "lockAction": "Verrouiller et déconnecter",
+      "lockedToast": "Session admin verrouillée ; thème déployé restauré",
+      "deployTitle": "Mode aperçu sans état",
+      "deployDescription": "Les modifications ne s'affichent que dans votre session authentifiée sans écriture disque. Copiez l'extrait .env ci-dessous et redéployez pour tous les visiteurs."
     }
   }
 }

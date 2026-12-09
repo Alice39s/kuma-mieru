@@ -5,6 +5,7 @@ import type { Metadata, Viewport } from 'next';
 import { buildDefaultMetadata } from '@/app/lib/site-metadata';
 import { env } from '@/config/env';
 import { fontMono, fontSans } from '@/config/fonts';
+import { isAdminAuthEnabled } from '@/server/admin-auth';
 import { DEFAULT_THEME_DEPLOYMENT_CONFIG } from '@/types/theme';
 import { buildThemeBootScript } from '@/utils/theme/boot-script';
 import { getLocale, getMessages } from 'next-intl/server';
@@ -22,6 +23,7 @@ export const viewport: Viewport = {
 export default async function RootLayout({ children }: { children: React.ReactNode }) {
   const [locale, messages] = await Promise.all([getLocale(), getMessages()]);
   const deploymentTheme = env.config.theme ?? DEFAULT_THEME_DEPLOYMENT_CONFIG;
+  const isAdminEnabled = isAdminAuthEnabled();
   const bootScript = buildThemeBootScript(deploymentTheme);
 
   return (
@@ -45,6 +47,7 @@ export default async function RootLayout({ children }: { children: React.ReactNo
           messages={messages}
           themeProps={{ attribute: 'class' }}
           deploymentTheme={deploymentTheme}
+          isAdminEnabled={isAdminEnabled}
         >
           <div className="min-h-screen bg-background">{children}</div>
         </Providers>

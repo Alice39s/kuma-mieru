@@ -255,6 +255,25 @@
       "clearCss": "Clear Custom CSS",
       "resetAll": "Reset All",
       "exit": "Exit Safe Mode"
+    },
+    "admin": {
+      "unlockEntry": "Unlock Admin Theme Playground",
+      "unlockTitle": "Admin Theme Unlock",
+      "unlockDescription": "Enter the configured admin token to unlock live theme preview and export deployment config. Sessions are stored in an HttpOnly signed cookie.",
+      "tokenLabel": "Admin Token",
+      "tokenPlaceholder": "Paste your KUMA_MIERU_ADMIN_TOKEN",
+      "unlockAction": "Unlock",
+      "cancel": "Cancel",
+      "unlockSuccess": "Admin Theme Playground unlocked",
+      "invalidToken": "Invalid admin token",
+      "rateLimited": "Too many attempts. Try again in {seconds}s",
+      "disabled": "Admin theme unlock is disabled on this deployment",
+      "networkError": "Unable to reach the authentication endpoint",
+      "badge": "Admin",
+      "lockAction": "Lock & Sign Out",
+      "lockedToast": "Admin session locked; restored deployment theme",
+      "deployTitle": "Stateless Preview Mode",
+      "deployDescription": "Edits preview only in your authenticated session and never write to disk. Copy the .env snippet below and redeploy to publish for all visitors."
     }
   }
 }

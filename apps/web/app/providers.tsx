@@ -22,6 +22,7 @@ export interface ProvidersProps {
   children: React.ReactNode;
   themeProps?: ThemeProviderProps;
   deploymentTheme?: ThemeDeploymentConfig;
+  isAdminEnabled?: boolean;
   locale: string;
   messages: AbstractIntlMessages;
 }
@@ -36,6 +37,7 @@ export function Providers({
   children,
   themeProps,
   deploymentTheme,
+  isAdminEnabled = false,
   locale,
   messages,
 }: ProvidersProps) {
@@ -46,7 +48,7 @@ export function Providers({
     <NextIntlClientProvider locale={locale} messages={messages} timeZone={timeZone}>
       <HeroUIProvider navigate={(path, routerOptions) => router.push(path, routerOptions)}>
         <NextThemesProvider {...themeProps}>
-          <ThemeSystemProvider deployment={deploymentTheme}>
+          <ThemeSystemProvider deployment={deploymentTheme} isAdminEnabled={isAdminEnabled}>
             <NodeSearchProvider>{children}</NodeSearchProvider>
           </ThemeSystemProvider>
         </NextThemesProvider>

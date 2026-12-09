@@ -58,7 +58,7 @@ export const ThemeSwitch = ({
 }) => {
   const t = useTranslations();
   const { theme, setTheme } = useTheme();
-  const { config, setPreset, openPlayground } = useThemeSystem();
+  const { config, isAdminAuthenticated, setPreset, openPlayground } = useThemeSystem();
   const mounted = useSyncExternalStore(subscribeNoop, getClientMounted, getServerMounted);
 
   const currentTheme = (theme as keyof typeof mode) || 'system';
@@ -104,8 +104,52 @@ export const ThemeSwitch = ({
           )}
         </Button>
       </DropdownTrigger>
-      <DropdownMenu aria-label={t('theme.switchLabel')} variant="faded" className="w-56">
-        <DropdownSection title={t('theme.colorMode')} showDivider>
+
+      {isAdminAuthenticated ? (
+        <DropdownMenu aria-label={t('theme.switchLabel')} variant="faded" className="w-56">
+          <DropdownSection title={t('theme.colorMode')} showDivider>
+            {Object.entries(mode).map(([key, value]) => (
+              <DropdownItem
+                key={key}
+                startContent={value.icon}
+                endContent={
+                  currentTheme === key ? <Check size={15} className="text-primary" /> : null
+                }
+                onPress={() => setTheme(key)}
+              >
+                {t(value.text)}
+              </DropdownItem>
+            ))}
+          </DropdownSection>
+
+          <DropdownSection title={t('theme.quickPresets')} showDivider>
+            {quickPresets.map(preset => (
+              <DropdownItem
+                key={`preset-${preset.id}`}
+                startContent={<Palette size={15} className="text-default-500" />}
+                endContent={
+                  config.preset === preset.id ? <Check size={15} className="text-primary" /> : null
+                }
+                onPress={() => setPreset(preset.id)}
+              >
+                {preset.name}
+              </DropdownItem>
+            ))}
+          </DropdownSection>
+
+          <DropdownSection>
+            <DropdownItem
+              key="open-playground"
+              color="primary"
+              startContent={<Sliders size={16} />}
+              onPress={() => openPlayground('presets')}
+            >
+              {t('playground.openAction')}
+            </DropdownItem>
+          </DropdownSection>
+        </DropdownMenu>
+      ) : (
+        <DropdownMenu aria-label={t('theme.switchLabel')} variant="faded" className="w-44">
           {Object.entries(mode).map(([key, value]) => (
             <DropdownItem
               key={key}
@@ -118,34 +162,8 @@ export const ThemeSwitch = ({
               {t(value.text)}
             </DropdownItem>
           ))}
-        </DropdownSection>
-
-        <DropdownSection title={t('theme.quickPresets')} showDivider>
-          {quickPresets.map(preset => (
-            <DropdownItem
-              key={`preset-${preset.id}`}
-              startContent={<Palette size={15} className="text-default-500" />}
-              endContent={
-                config.preset === preset.id ? <Check size={15} className="text-primary" /> : null
-              }
-              onPress={() => setPreset(preset.id)}
-            >
-              {preset.name}
-            </DropdownItem>
-          ))}
-        </DropdownSection>
-
-        <DropdownSection>
-          <DropdownItem
-            key="open-playground"
-            color="primary"
-            startContent={<Sliders size={16} />}
-            onPress={() => openPlayground('presets')}
-          >
-            {t('playground.openAction')}
-          </DropdownItem>
-        </DropdownSection>
-      </DropdownMenu>
+        </DropdownMenu>
+      )}
     </HeroUIDropdown>
   );
 };

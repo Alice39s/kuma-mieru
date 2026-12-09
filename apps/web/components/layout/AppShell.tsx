@@ -20,6 +20,11 @@ const LazyThemePlaygroundDrawer = dynamic(
   { ssr: false }
 );
 
+const LazyAdminUnlockModal = dynamic(
+  () => import('@/components/theme/AdminUnlockModal').then(mod => mod.AdminUnlockModal),
+  { ssr: false }
+);
+
 interface AppShellProps {
   children: React.ReactNode;
   footerConfig?: SiteConfig;
@@ -29,7 +34,13 @@ interface AppShellProps {
 export function AppShell({ children, footerConfig, pageTabs }: AppShellProps) {
   const { pageId } = usePageConfig();
   const { setTheme } = useTheme();
-  const { isPlaygroundOpen, setUpstreamCustomCss } = useThemeSystem();
+  const {
+    isAdminEnabled,
+    isAdminAuthenticated,
+    isUnlockModalOpen,
+    isPlaygroundOpen,
+    setUpstreamCustomCss,
+  } = useThemeSystem();
   const { config: liveConfig } = useConfig();
   const resolvedFooterConfig = liveConfig?.config ?? footerConfig;
   const resolvedPageTabs = liveConfig?.pageTabs ?? pageTabs;
@@ -73,7 +84,8 @@ export function AppShell({ children, footerConfig, pageTabs }: AppShellProps) {
         {children}
       </main>
       <Footer config={resolvedFooterConfig} />
-      {isPlaygroundOpen ? <LazyThemePlaygroundDrawer /> : null}
+      {isAdminEnabled && isUnlockModalOpen ? <LazyAdminUnlockModal /> : null}
+      {isAdminAuthenticated && isPlaygroundOpen ? <LazyThemePlaygroundDrawer /> : null}
     </div>
   );
 }

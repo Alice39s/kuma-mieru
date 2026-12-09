@@ -115,8 +115,8 @@ version: 2026-12-08
 
 - **Style entry point**: `styles/globals.css` declares cascade layers, semantic defaults, MD3 visual grammar, preset refinements, and `[data-theme-playground]` isolation.
 - **Fonts**: `config/fonts.ts` loads `Noto_Sans_SC` (`--font-sans`) and `JetBrains_Mono` (`--font-mono`) attached on `<body>` in `app/layout.tsx`.
-- **Theme switching and boot**: `utils/theme/boot-script.ts` injects a synchronous pre-paint script in `app/layout.tsx` to prevent flash of unstyled theme; `components/context/ThemeSystemContext.tsx` synchronizes `next-themes`, compiled CSS variables, `<meta name="theme-color">`, `color-scheme`, sanitized Custom CSS layers, `?t=` share preview, and `?safe=1` safe mode.
-- **Theme inspector controls**: `components/basic/theme-switch.tsx`, `components/basic/navbar.tsx`, and the lazy-loaded `components/theme/ThemePlaygroundDrawer.tsx` provide preset switching, Material Design 3 seed generation, token tuning, CodeMirror 6 Custom CSS editing, and JSON/CSS/env export.
+- **Theme switching and boot**: `utils/theme/boot-script.ts` injects a synchronous pre-paint script in `app/layout.tsx` that applies only the server deployment theme snapshot and the visitor's `light`/`dark`/`system` color-mode preference; `components/context/ThemeSystemContext.tsx` locks public visitors to the deployment theme and unlocks live editing, `?t=` share preview, and `?safe=1` safe mode only for authenticated admin sessions.
+- **Admin theme inspector controls**: When `KUMA_MIERU_ADMIN_TOKEN` is configured, `components/basic/navbar.tsx` exposes a subtle lock button that opens `components/theme/AdminUnlockModal.tsx` backed by `server/admin-auth.ts` and `server/admin-routes.ts` (HttpOnly signed session cookie, constant-time verification, rate limiting, and same-origin CSRF checks). After verification, `components/basic/theme-switch.tsx` and the lazy-loaded `components/theme/ThemePlaygroundDrawer.tsx` provide stateless live preview for preset switching, Material Design 3 seed generation, token tuning, CodeMirror 6 Custom CSS editing, and `.env`/JSON/CSS export.
 
 ## Glossary
 

@@ -33,6 +33,8 @@ import {
   Eye,
   EyeOff,
   Link2,
+  Lock,
+  LogOut,
   Monitor,
   Moon,
   Palette,
@@ -112,11 +114,13 @@ export function ThemePlaygroundDrawer() {
     config,
     resolvedMode,
     compiled,
+    isAdminAuthenticated,
     isPlaygroundOpen,
     activeTab,
     cssDiagnostics,
     hasUpstreamCss,
     canUndo,
+    lockAdmin,
     closePlayground,
     setActiveTab,
     setPreset,
@@ -210,6 +214,8 @@ export function ThemePlaygroundDrawer() {
   const bgFgContrast = contrastRatio(palette.foreground, palette.background);
   const cardFgContrast = contrastRatio(palette.foreground, palette.surfaceCard);
 
+  if (!isAdminAuthenticated) return null;
+
   return (
     <AnimatePresence>
       {isPlaygroundOpen ? (
@@ -228,10 +234,16 @@ export function ThemePlaygroundDrawer() {
               <Palette className="h-4 w-4 shrink-0 text-primary" />
               <div className="min-w-0">
                 <h2 className="truncate text-sm font-semibold">{t('playground.title')}</h2>
-                <p className="truncate text-[11px] text-default-500">
-                  {activePresetDef.name} ·{' '}
-                  {resolvedMode === 'dark' ? t('mode.dark') : t('mode.light')}
-                </p>
+                <div className="flex items-center gap-1.5 text-[11px] text-default-500">
+                  <span className="truncate">
+                    {activePresetDef.name} ·{' '}
+                    {resolvedMode === 'dark' ? t('mode.dark') : t('mode.light')}
+                  </span>
+                  <span className="inline-flex shrink-0 items-center gap-0.5 rounded bg-primary/15 px-1.5 py-0.5 text-[10px] font-medium text-primary">
+                    <Lock className="h-2.5 w-2.5" />
+                    {t('playground.admin.badge')}
+                  </span>
+                </div>
               </div>
             </div>
 
@@ -269,6 +281,20 @@ export function ThemePlaygroundDrawer() {
                 }}
               >
                 <RotateCcw className="h-4 w-4" />
+              </Button>
+              <Button
+                isIconOnly
+                size="sm"
+                variant="light"
+                aria-label={t('playground.admin.lockAction')}
+                title={t('playground.admin.lockAction')}
+                onPress={() => {
+                  void lockAdmin().then(() => {
+                    toast.info(t('playground.admin.lockedToast'));
+                  });
+                }}
+              >
+                <LogOut className="h-4 w-4" />
               </Button>
               <Button
                 isIconOnly
@@ -888,7 +914,29 @@ export function ThemePlaygroundDrawer() {
 
             {activeTab === 'share' ? (
               <div className="space-y-4">
-                {/* Share Link */}
+                {/* Stateless Deployment Export (Primary) */}
+                <div className="space-y-2 rounded-medium border border-primary/30 bg-primary/5 p-3">
+                  <p className="text-xs font-semibold text-foreground">
+                    {t('playground.admin.deployTitle')}
+                  </p>
+                  <p className="text-[11px] leading-relaxed text-default-500">
+                    {t('playground.admin.deployDescription')}
+                  </p>
+                  <Button
+                    size="sm"
+                    color="primary"
+                    variant="solid"
+                    className="w-full"
+                    startContent={<Copy className="h-3.5 w-3.5" />}
+                    onPress={() =>
+                      copyText(exportEnvSnippet(config), t('playground.share.envCopied'))
+                    }
+                  >
+                    {t('playground.share.copyEnv')}
+                  </Button>
+                </div>
+
+                {/* Share Link (Admin-to-Admin preview) */}
                 <div className="space-y-2 rounded-medium border border-divider bg-content2/50 p-3">
                   <p className="text-xs font-semibold text-foreground">
                     {t('playground.share.linkTitle')}
@@ -898,8 +946,7 @@ export function ThemePlaygroundDrawer() {
                   </p>
                   <Button
                     size="sm"
-                    color="primary"
-                    variant="solid"
+                    variant="flat"
                     className="w-full"
                     startContent={<Link2 className="h-3.5 w-3.5" />}
                     onPress={() => {
@@ -938,6 +985,7 @@ export function ThemePlaygroundDrawer() {
                     <Button
                       size="sm"
                       variant="flat"
+                      className="col-span-2"
                       startContent={<Code2 className="h-3.5 w-3.5" />}
                       onPress={() =>
                         copyText(
@@ -950,16 +998,6 @@ export function ThemePlaygroundDrawer() {
                       }
                     >
                       {t('playground.share.copyCss')}
-                    </Button>
-                    <Button
-                      size="sm"
-                      variant="flat"
-                      startContent={<Copy className="h-3.5 w-3.5" />}
-                      onPress={() =>
-                        copyText(exportEnvSnippet(config), t('playground.share.envCopied'))
-                      }
-                    >
-                      {t('playground.share.copyEnv')}
                     </Button>
                   </div>
                 </div>
