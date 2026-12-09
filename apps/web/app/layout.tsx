@@ -1,4 +1,5 @@
 import '@/styles/globals.css';
+import '@/styles/windows-themes.css';
 import { clsx } from 'clsx';
 import type { Metadata, Viewport } from 'next';
 

@@ -60,7 +60,7 @@ function ControlButton({ isPaused, onClick }: ControlButtonProps) {
   return (
     <button
       type="button"
-      className="km-control-pill inline-flex items-center gap-2 px-3 py-1.5 text-sm rounded-medium bg-primary/15 hover:bg-primary/25 text-primary transition-colors duration-200"
+      className="km-control-pill km-control-primary inline-flex items-center gap-2 px-3 py-1.5 text-sm rounded-medium bg-primary/15 hover:bg-primary/25 text-primary transition-colors duration-200"
       onClick={onClick}
     >
       {isPaused ? (
@@ -161,9 +161,9 @@ export default function AutoRefresh({ onRefresh, interval = 60000, children }: A
       <div className={cn('km-surface-panel relative mb-4', 'p-4 space-y-2.5')}>
         <div className="flex flex-wrap items-center gap-4 max-w-7xl mx-auto">
           <div className="min-w-[160px] flex-1">
-            <div className="h-2 bg-default-200 rounded-full overflow-hidden transition-colors duration-300">
+            <div className="km-progress-track h-2 bg-default-200 rounded-full overflow-hidden transition-colors duration-300">
               <div
-                className={`h-full bg-primary transition-all duration-1000 
+                className={`km-progress-fill h-full bg-primary transition-all duration-1000 
                   ${isPaused ? 'opacity-45' : 'opacity-100'} 
                   ${isRefreshing ? 'animate-pulse' : ''}`}
                 style={{

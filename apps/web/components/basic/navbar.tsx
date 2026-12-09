@@ -124,7 +124,7 @@ export const Navbar = () => {
     <Button
       isExternal
       as={Link}
-      className="text-sm font-normal text-default-600 bg-default-100"
+      className="km-star-btn text-sm font-normal text-default-600 bg-default-100"
       href="https://github.com/Alice39s/kuma-mieru"
       startContent={<GithubIcon />}
       variant="flat"
