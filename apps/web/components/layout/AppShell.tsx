@@ -36,7 +36,7 @@ export function AppShell({ children, footerConfig, pageTabs }: AppShellProps) {
   const { setTheme } = useTheme();
   const {
     isAdminEnabled,
-    isAdminAuthenticated,
+    canCustomizeTheme,
     isUnlockModalOpen,
     isPlaygroundOpen,
     setUpstreamCustomCss,
@@ -85,7 +85,7 @@ export function AppShell({ children, footerConfig, pageTabs }: AppShellProps) {
       </main>
       <Footer config={resolvedFooterConfig} />
       {isAdminEnabled && isUnlockModalOpen ? <LazyAdminUnlockModal /> : null}
-      {isAdminAuthenticated && isPlaygroundOpen ? <LazyThemePlaygroundDrawer /> : null}
+      {canCustomizeTheme && isPlaygroundOpen ? <LazyThemePlaygroundDrawer /> : null}
     </div>
   );
 }

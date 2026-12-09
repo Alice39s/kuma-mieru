@@ -42,6 +42,7 @@ export const SURFACE_STYLES = ['flat', 'soft', 'elevated'] as const;
 export const DENSITY_MODES = ['compact', 'default', 'relaxed'] as const;
 export const BORDER_STYLES = ['none', 'subtle', 'crisp'] as const;
 export const RADIUS_PRESETS = ['sharp', 'subtle', 'rounded', 'pill'] as const;
+export const THEME_ACCESS_MODES = ['locked', 'demo', 'admin'] as const;
 
 export const HEX_COLOR_PATTERN = /^#(?:[0-9a-fA-F]{6})$/;
 
@@ -74,6 +75,7 @@ export const THEME_ENV_KEYS = {
   geometry: 'KUMA_MIERU_THEME_GEOMETRY',
   customCss: 'KUMA_MIERU_CUSTOM_CSS',
   allowUpstreamCustomCss: 'KUMA_MIERU_ALLOW_UPSTREAM_CUSTOM_CSS',
+  demoMode: 'KUMA_MIERU_THEME_DEMO_MODE',
 } as const;
 
 export const DEFAULT_MD3_OPTIONS: Md3Options = {
@@ -243,6 +245,8 @@ export const DANGEROUS_CSS_VALUE_PATTERNS: ReadonlyArray<{ pattern: RegExp; reas
   { pattern: /expression\s*\(/i, reason: 'Legacy CSS expression() is not allowed' },
   { pattern: /-moz-binding\s*:/i, reason: 'Legacy -moz-binding is not allowed' },
 ];
+
+export const EXTERNAL_CSS_URL_PATTERN = /url\(\s*['"]?\s*(?:https?:|\/\/)/i;
 
 export const THEME_PLAYGROUND_EXCLUSION =
   ':not([data-theme-playground]):not([data-theme-playground] *)';

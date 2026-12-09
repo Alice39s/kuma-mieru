@@ -6,7 +6,7 @@ import { buildDefaultMetadata } from '@/app/lib/site-metadata';
 import { env } from '@/config/env';
 import { fontMono, fontSans } from '@/config/fonts';
 import { DEFAULT_THEME_DEPLOYMENT_CONFIG } from '@/constants/theme';
-import { isAdminAuthEnabled } from '@/server/admin-auth';
+import { isAdminAuthEnabled, isThemeDemoModeEnabled } from '@/server/admin-auth';
 import { buildThemeBootScript } from '@/utils/theme/boot-script';
 import { getLocale, getMessages } from 'next-intl/server';
 import { Providers } from './providers';
@@ -24,6 +24,7 @@ export default async function RootLayout({ children }: { children: React.ReactNo
   const [locale, messages] = await Promise.all([getLocale(), getMessages()]);
   const deploymentTheme = env.config.theme ?? DEFAULT_THEME_DEPLOYMENT_CONFIG;
   const isAdminEnabled = isAdminAuthEnabled();
+  const isDemoMode = isThemeDemoModeEnabled();
   const bootScript = buildThemeBootScript(deploymentTheme);
 
   return (
@@ -48,6 +49,7 @@ export default async function RootLayout({ children }: { children: React.ReactNo
           themeProps={{ attribute: 'class' }}
           deploymentTheme={deploymentTheme}
           isAdminEnabled={isAdminEnabled}
+          isDemoMode={isDemoMode}
         >
           <div className="min-h-screen bg-background">{children}</div>
         </Providers>

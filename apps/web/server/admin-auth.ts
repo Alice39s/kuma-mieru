@@ -12,6 +12,7 @@ import {
   BASE64URL_PATTERN,
   VALID_IP_CANDIDATE_PATTERN,
 } from '@/constants/admin';
+import { THEME_ENV_KEYS } from '@/constants/theme';
 import type {
   AdminAuthConfig,
   IssuedAdminSession,
@@ -65,6 +66,20 @@ export function isAdminAuthEnabled(
   sourceEnv: Record<string, string | undefined> = process.env
 ): boolean {
   return getAdminAuthConfig(sourceEnv).enabled;
+}
+
+/**
+ * Enables the client-only read-only Theme Playground sandbox only when
+ * `KUMA_MIERU_THEME_DEMO_MODE=true` is explicitly set and real admin auth is
+ * not configured (admin token always takes precedence, fail-safe).
+ */
+export function isThemeDemoModeEnabled(
+  sourceEnv: Record<string, string | undefined> = process.env
+): boolean {
+  if (isAdminAuthEnabled(sourceEnv)) {
+    return false;
+  }
+  return sourceEnv[THEME_ENV_KEYS.demoMode]?.trim().toLowerCase() === 'true';
 }
 
 /**

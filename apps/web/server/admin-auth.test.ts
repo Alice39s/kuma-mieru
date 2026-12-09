@@ -7,6 +7,7 @@ import {
   createRevocationStore,
   getAdminAuthConfig,
   hasAdminSessionCookie,
+  isThemeDemoModeEnabled,
   issueAdminSessionToken,
   verifyAdminSessionToken,
   verifyAdminToken,
@@ -36,6 +37,18 @@ describe('admin auth primitives', () => {
 
     const enabled = getAdminAuthConfig({ KUMA_MIERU_ADMIN_TOKEN: STRONG_TOKEN });
     expect(enabled.enabled).toBe(true);
+  });
+
+  test('enables demo sandbox only when explicitly configured and never overrides admin auth', () => {
+    expect(isThemeDemoModeEnabled({})).toBe(false);
+    expect(isThemeDemoModeEnabled({ KUMA_MIERU_THEME_DEMO_MODE: 'false' })).toBe(false);
+    expect(isThemeDemoModeEnabled({ KUMA_MIERU_THEME_DEMO_MODE: 'true' })).toBe(true);
+    expect(
+      isThemeDemoModeEnabled({
+        KUMA_MIERU_THEME_DEMO_MODE: 'true',
+        KUMA_MIERU_ADMIN_TOKEN: STRONG_TOKEN,
+      })
+    ).toBe(false);
   });
 
   test('verifies tokens in constant time regardless of length', () => {

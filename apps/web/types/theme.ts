@@ -8,6 +8,7 @@ import type {
   MD3_SCHEME_VARIANTS,
   RADIUS_PRESETS,
   SURFACE_STYLES,
+  THEME_ACCESS_MODES,
   THEME_PRESET_IDS,
 } from '@/constants/theme';
 import type { AdminUnlockResult } from '@/types/admin';
@@ -21,6 +22,7 @@ export type SurfaceStyle = (typeof SURFACE_STYLES)[number];
 export type DensityMode = (typeof DENSITY_MODES)[number];
 export type BorderStyle = (typeof BORDER_STYLES)[number];
 export type RadiusPreset = (typeof RADIUS_PRESETS)[number];
+export type ThemeAccessMode = (typeof THEME_ACCESS_MODES)[number];
 export type PlaygroundTabId = 'presets' | 'md3' | 'tokens' | 'css' | 'share';
 
 export interface Md3Options {
@@ -184,6 +186,9 @@ export interface ThemeSystemContextValue {
   compiled: CompiledTheme;
   isAdminEnabled: boolean;
   isAdminAuthenticated: boolean;
+  isDemoMode: boolean;
+  canCustomizeTheme: boolean;
+  themeAccessMode: ThemeAccessMode;
   adminExpiresAt: number | null;
   isUnlockModalOpen: boolean;
   isPlaygroundOpen: boolean;
@@ -224,5 +229,6 @@ export interface ThemeSystemContextValue {
 export interface ThemeSystemProviderProps {
   deployment?: ThemeDeploymentConfig;
   isAdminEnabled?: boolean;
+  isDemoMode?: boolean;
   children: ReactNode;
 }

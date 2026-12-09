@@ -274,6 +274,12 @@
       "lockedToast": "Admin session locked; restored deployment theme",
       "deployTitle": "Stateless Preview Mode",
       "deployDescription": "Edits preview only in your authenticated session and never write to disk. Copy the .env snippet below and redeploy to publish for all visitors."
+    },
+    "demo": {
+      "entry": "Open Theme Playground (Demo Sandbox)",
+      "badge": "Demo",
+      "deployTitle": "Demo Sandbox Mode",
+      "deployDescription": "Preview themes safely in this browser tab without server writes or admin access. Copy the .env snippet below to apply these settings to your own deployment."
     }
   }
 }

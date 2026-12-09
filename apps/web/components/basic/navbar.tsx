@@ -33,8 +33,20 @@ import { I18NSwitch } from './i18n-switch';
 export const Navbar = () => {
   const t = useTranslations();
   const { inputValue, setInputValue, clearSearch, isFiltering } = useNodeSearch();
-  const { togglePlayground, isPlaygroundOpen, isAdminEnabled, isAdminAuthenticated } =
-    useThemeSystem();
+  const {
+    togglePlayground,
+    isPlaygroundOpen,
+    isAdminEnabled,
+    isAdminAuthenticated,
+    isDemoMode,
+    canCustomizeTheme,
+  } = useThemeSystem();
+  const hasThemeControl = isAdminEnabled || isDemoMode;
+  const themeControlLabel = isAdminAuthenticated
+    ? t('playground.openAction')
+    : isDemoMode
+      ? t('playground.demo.entry')
+      : t('playground.admin.unlockEntry');
   const inputRef = useRef<HTMLInputElement>(null);
 
   // shortcut key (Command+K or Ctrl+K)
@@ -174,7 +186,7 @@ export const Navbar = () => {
       </NavbarContent>
 
       <NavbarContent className="hidden sm:flex basis-1/5 sm:basis-full" justify="end">
-        {isAdminEnabled ? (
+        {hasThemeControl ? (
           <NavbarItem>
             <Button
               isIconOnly
@@ -183,22 +195,16 @@ export const Navbar = () => {
               className={
                 isPlaygroundOpen || isAdminAuthenticated ? 'relative' : 'relative text-default-500'
               }
-              aria-label={
-                isAdminAuthenticated
-                  ? t('playground.openAction')
-                  : t('playground.admin.unlockEntry')
-              }
-              title={
-                isAdminAuthenticated
-                  ? t('playground.openAction')
-                  : t('playground.admin.unlockEntry')
-              }
+              aria-label={themeControlLabel}
+              title={themeControlLabel}
               onPress={togglePlayground}
             >
-              {isAdminAuthenticated ? (
+              {canCustomizeTheme ? (
                 <>
                   <Palette size={20} />
-                  <span className="absolute right-1.5 top-1.5 h-1.5 w-1.5 rounded-full bg-success" />
+                  {isAdminAuthenticated ? (
+                    <span className="absolute right-1.5 top-1.5 h-1.5 w-1.5 rounded-full bg-success" />
+                  ) : null}
                 </>
               ) : (
                 <Lock size={18} />
@@ -249,14 +255,14 @@ export const Navbar = () => {
 
       <NavbarMenu className="z-60">
         {pageConfig.isShowStarButton && starButton}
-        {isAdminEnabled ? (
+        {hasThemeControl ? (
           <Button
             variant="flat"
             color={isAdminAuthenticated ? 'primary' : 'default'}
-            startContent={isAdminAuthenticated ? <Palette size={16} /> : <Lock size={16} />}
+            startContent={canCustomizeTheme ? <Palette size={16} /> : <Lock size={16} />}
             onPress={togglePlayground}
           >
-            {isAdminAuthenticated ? t('playground.openAction') : t('playground.admin.unlockEntry')}
+            {themeControlLabel}
           </Button>
         ) : null}
         <div className="flex flex-col gap-4">{searchInput}</div>

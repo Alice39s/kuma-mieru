@@ -117,6 +117,8 @@ export function ThemePlaygroundDrawer() {
     resolvedMode,
     compiled,
     isAdminAuthenticated,
+    isDemoMode,
+    canCustomizeTheme,
     isPlaygroundOpen,
     activeTab,
     cssDiagnostics,
@@ -216,7 +218,7 @@ export function ThemePlaygroundDrawer() {
   const bgFgContrast = contrastRatio(palette.foreground, palette.background);
   const cardFgContrast = contrastRatio(palette.foreground, palette.surfaceCard);
 
-  if (!isAdminAuthenticated) return null;
+  if (!canCustomizeTheme) return null;
 
   return (
     <AnimatePresence>
@@ -242,8 +244,14 @@ export function ThemePlaygroundDrawer() {
                     {resolvedMode === 'dark' ? t('mode.dark') : t('mode.light')}
                   </span>
                   <span className="inline-flex shrink-0 items-center gap-0.5 rounded bg-primary/15 px-1.5 py-0.5 text-[10px] font-medium text-primary">
-                    <Lock className="h-2.5 w-2.5" />
-                    {t('playground.admin.badge')}
+                    {isAdminAuthenticated ? (
+                      <Lock className="h-2.5 w-2.5" />
+                    ) : (
+                      <Sparkles className="h-2.5 w-2.5" />
+                    )}
+                    {isAdminAuthenticated
+                      ? t('playground.admin.badge')
+                      : t('playground.demo.badge')}
                   </span>
                 </div>
               </div>
@@ -284,20 +292,22 @@ export function ThemePlaygroundDrawer() {
               >
                 <RotateCcw className="h-4 w-4" />
               </Button>
-              <Button
-                isIconOnly
-                size="sm"
-                variant="light"
-                aria-label={t('playground.admin.lockAction')}
-                title={t('playground.admin.lockAction')}
-                onPress={() => {
-                  void lockAdmin().then(() => {
-                    toast.info(t('playground.admin.lockedToast'));
-                  });
-                }}
-              >
-                <LogOut className="h-4 w-4" />
-              </Button>
+              {isAdminAuthenticated ? (
+                <Button
+                  isIconOnly
+                  size="sm"
+                  variant="light"
+                  aria-label={t('playground.admin.lockAction')}
+                  title={t('playground.admin.lockAction')}
+                  onPress={() => {
+                    void lockAdmin().then(() => {
+                      toast.info(t('playground.admin.lockedToast'));
+                    });
+                  }}
+                >
+                  <LogOut className="h-4 w-4" />
+                </Button>
+              ) : null}
               <Button
                 isIconOnly
                 size="sm"
@@ -890,6 +900,7 @@ export function ThemePlaygroundDrawer() {
                   onChange={setCustomCssCode}
                   mode={resolvedMode}
                   placeholderText={t('playground.css.placeholder')}
+                  blockExternalUrls={isDemoMode}
                 />
 
                 {cssDiagnostics.length > 0 ? (
@@ -919,10 +930,14 @@ export function ThemePlaygroundDrawer() {
                 {/* Stateless Deployment Export (Primary) */}
                 <div className="space-y-2 rounded-medium border border-primary/30 bg-primary/5 p-3">
                   <p className="text-xs font-semibold text-foreground">
-                    {t('playground.admin.deployTitle')}
+                    {isAdminAuthenticated
+                      ? t('playground.admin.deployTitle')
+                      : t('playground.demo.deployTitle')}
                   </p>
                   <p className="text-[11px] leading-relaxed text-default-500">
-                    {t('playground.admin.deployDescription')}
+                    {isAdminAuthenticated
+                      ? t('playground.admin.deployDescription')
+                      : t('playground.demo.deployDescription')}
                   </p>
                   <Button
                     size="sm"
@@ -938,27 +953,29 @@ export function ThemePlaygroundDrawer() {
                   </Button>
                 </div>
 
-                {/* Share Link (Admin-to-Admin preview) */}
-                <div className="space-y-2 rounded-medium border border-divider bg-content2/50 p-3">
-                  <p className="text-xs font-semibold text-foreground">
-                    {t('playground.share.linkTitle')}
-                  </p>
-                  <p className="text-[11px] text-default-500">
-                    {t('playground.share.linkDescription')}
-                  </p>
-                  <Button
-                    size="sm"
-                    variant="flat"
-                    className="w-full"
-                    startContent={<Link2 className="h-3.5 w-3.5" />}
-                    onPress={() => {
-                      const url = buildShareUrl(window.location.href, config);
-                      copyText(url, t('playground.share.linkCopied'));
-                    }}
-                  >
-                    {t('playground.share.copyLink')}
-                  </Button>
-                </div>
+                {/* Share Link (Admin-to-Admin preview only; disabled in public demo sandbox) */}
+                {isAdminAuthenticated ? (
+                  <div className="space-y-2 rounded-medium border border-divider bg-content2/50 p-3">
+                    <p className="text-xs font-semibold text-foreground">
+                      {t('playground.share.linkTitle')}
+                    </p>
+                    <p className="text-[11px] text-default-500">
+                      {t('playground.share.linkDescription')}
+                    </p>
+                    <Button
+                      size="sm"
+                      variant="flat"
+                      className="w-full"
+                      startContent={<Link2 className="h-3.5 w-3.5" />}
+                      onPress={() => {
+                        const url = buildShareUrl(window.location.href, config);
+                        copyText(url, t('playground.share.linkCopied'));
+                      }}
+                    >
+                      {t('playground.share.copyLink')}
+                    </Button>
+                  </div>
+                ) : null}
 
                 {/* Export Actions */}
                 <div className="space-y-2 rounded-medium border border-divider bg-content2/50 p-3">

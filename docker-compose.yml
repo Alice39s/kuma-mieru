@@ -36,6 +36,8 @@ services:
       - KUMA_MIERU_ADMIN_TOKEN=${KUMA_MIERU_ADMIN_TOKEN:-}
       - KUMA_MIERU_ADMIN_SESSION_TTL_SECONDS=${KUMA_MIERU_ADMIN_SESSION_TTL_SECONDS:-}
       - KUMA_MIERU_TRUST_PROXY=${KUMA_MIERU_TRUST_PROXY:-false}
+      # Public demo read-only Theme Playground sandbox (optional, default false)
+      - KUMA_MIERU_THEME_DEMO_MODE=${KUMA_MIERU_THEME_DEMO_MODE:-false}
       - ALLOW_INSECURE_TLS=${ALLOW_INSECURE_TLS:-false}
       - ALLOW_EMBEDDING=${ALLOW_EMBEDDING:-false}
     healthcheck:

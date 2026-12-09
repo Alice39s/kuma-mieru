@@ -46,7 +46,7 @@ export const ThemeSwitch = ({
 }) => {
   const t = useTranslations();
   const { theme, setTheme } = useTheme();
-  const { config, isAdminAuthenticated, setPreset, openPlayground } = useThemeSystem();
+  const { config, canCustomizeTheme, setPreset, openPlayground } = useThemeSystem();
   const mounted = useSyncExternalStore(subscribeNoop, getClientMounted, getServerMounted);
 
   const currentTheme = (theme as keyof typeof mode) || 'system';
@@ -93,7 +93,7 @@ export const ThemeSwitch = ({
         </Button>
       </DropdownTrigger>
 
-      {isAdminAuthenticated ? (
+      {canCustomizeTheme ? (
         <DropdownMenu aria-label={t('theme.switchLabel')} variant="faded" className="w-56">
           <DropdownSection title={t('theme.colorMode')} showDivider>
             {Object.entries(mode).map(([key, value]) => (

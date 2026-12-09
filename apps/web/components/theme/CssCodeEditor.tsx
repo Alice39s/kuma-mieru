@@ -23,6 +23,7 @@ interface CssCodeEditorProps {
   onChange: (nextValue: string) => void;
   mode: ResolvedColorMode;
   placeholderText?: string;
+  blockExternalUrls?: boolean;
 }
 
 function kmTokenCompletions(context: CompletionContext): CompletionResult | null {
@@ -108,6 +109,7 @@ export function CssCodeEditor({
   onChange,
   mode,
   placeholderText = '/* Write custom CSS using --km-* or --heroui-* tokens */',
+  blockExternalUrls = false,
 }: CssCodeEditorProps) {
   const containerRef = useRef<HTMLDivElement>(null);
   const viewRef = useRef<EditorView | null>(null);
@@ -127,6 +129,7 @@ export function CssCodeEditor({
           const result = compileCustomCss(text, {
             layer: 'km-user-css',
             protectPlayground: true,
+            blockExternalUrls,
           });
 
           const diagnostics: Diagnostic[] = [];
@@ -153,7 +156,7 @@ export function CssCodeEditor({
         },
         { delay: 250 }
       ),
-    []
+    [blockExternalUrls]
   );
 
   useEffect(() => {

@@ -7,6 +7,7 @@ import {
   CUSTOM_CSS_MAX_DEPTH,
   CUSTOM_CSS_MAX_RULES,
   DANGEROUS_CSS_VALUE_PATTERNS,
+  EXTERNAL_CSS_URL_PATTERN,
   ROOT_CSS_SELECTOR_PATTERN,
   THEME_PLAYGROUND_EXCLUSION,
 } from '@/constants/theme';
@@ -123,6 +124,7 @@ export function compileCustomCss(
   options: {
     layer: 'km-server-css' | 'km-user-css';
     protectPlayground?: boolean;
+    blockExternalUrls?: boolean;
   }
 ): CustomCssCompileResult {
   const trimmed = rawCss.trim();
@@ -184,6 +186,7 @@ export function compileCustomCss(
   const diagnostics: CustomCssDiagnostic[] = [];
   let ruleCount = 0;
   const protectPlayground = options.protectPlayground ?? true;
+  const blockExternalUrls = options.blockExternalUrls ?? false;
 
   root.walkAtRules((atRule: AtRule) => {
     const name = atRule.name.toLowerCase();
@@ -259,6 +262,15 @@ export function compileCustomCss(
         decl.remove();
         return;
       }
+    }
+
+    if (blockExternalUrls && EXTERNAL_CSS_URL_PATTERN.test(decl.value)) {
+      diagnostics.push({
+        ...nodeRange(decl),
+        severity: 'error',
+        message: 'External URLs are disabled in Demo mode',
+      });
+      decl.remove();
     }
   });
 

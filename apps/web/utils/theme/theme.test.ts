@@ -149,6 +149,19 @@ describe('custom CSS sanitizer and playground protection', () => {
     });
     expect(jsUrlResult.valid).toBe(false);
     expect(jsUrlResult.diagnostics[0]?.message).toContain('javascript:');
+
+    const demoRemoteUrl = compileCustomCss(
+      '.km-monitor-card { background-image: url("https://attacker.invalid/pixel.png"); }',
+      { layer: 'km-user-css', blockExternalUrls: true }
+    );
+    expect(demoRemoteUrl.valid).toBe(false);
+    expect(demoRemoteUrl.diagnostics[0]?.message).toContain('Demo mode');
+
+    const demoProtocolRelativeUrl = compileCustomCss(
+      '.km-monitor-card { background-image: url(//attacker.invalid/pixel.png); }',
+      { layer: 'km-user-css', blockExternalUrls: true }
+    );
+    expect(demoProtocolRelativeUrl.valid).toBe(false);
   });
 
   test('reports syntax error with line and column', () => {

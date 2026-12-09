@@ -274,6 +274,12 @@
       "lockedToast": "Sessão admin encerrada; tema padrão restaurado",
       "deployTitle": "Modo de Pré-visualização Sem Estado",
       "deployDescription": "As alterações ficam visíveis apenas na sua sessão autenticada e nunca são gravadas em disco. Copie o trecho .env abaixo e reimplante para todos os visitantes."
+    },
+    "demo": {
+      "entry": "Abrir Playground de Temas (Sandbox Demo)",
+      "badge": "Demo",
+      "deployTitle": "Modo Sandbox Demo",
+      "deployDescription": "Pré-visualize temas com segurança nesta aba sem acesso admin ou gravação no servidor. Copie o trecho .env abaixo para aplicar no seu próprio deployment."
     }
   }
 }

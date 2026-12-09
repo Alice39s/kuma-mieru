@@ -274,6 +274,12 @@
       "lockedToast": "Session admin verrouillée ; thème déployé restauré",
       "deployTitle": "Mode aperçu sans état",
       "deployDescription": "Les modifications ne s'affichent que dans votre session authentifiée sans écriture disque. Copiez l'extrait .env ci-dessous et redéployez pour tous les visiteurs."
+    },
+    "demo": {
+      "entry": "Ouvrir l'atelier de thème (Bac à sable)",
+      "badge": "Démo",
+      "deployTitle": "Mode bac à sable démo",
+      "deployDescription": "Prévisualisez les thèmes dans cet onglet sans accès administrateur ni écriture serveur. Copiez l'extrait .env ci-dessous pour votre propre déploiement."
     }
   }
 }
