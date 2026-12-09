@@ -5,11 +5,20 @@ import Analytics from '@/components/basic/google-analytics';
 import { Navbar } from '@/components/basic/navbar';
 import { PageTabs } from '@/components/basic/page-tabs';
 import { usePageConfig } from '@/components/context/PageConfigContext';
+import { useThemeSystem } from '@/components/context/ThemeSystemContext';
+import { SafeModeBanner } from '@/components/theme/SafeModeBanner';
+import { SharePreviewBanner } from '@/components/theme/SharePreviewBanner';
 import { useConfig } from '@/components/utils/swr';
 import type { SiteConfig } from '@/types/config';
 import type { PageTabMeta } from '@/types/page';
 import { useTheme } from 'next-themes';
+import dynamic from 'next/dynamic';
 import { useEffect } from 'react';
+
+const LazyThemePlaygroundDrawer = dynamic(
+  () => import('@/components/theme/ThemePlaygroundDrawer').then(mod => mod.ThemePlaygroundDrawer),
+  { ssr: false }
+);
 
 interface AppShellProps {
   children: React.ReactNode;
@@ -20,6 +29,7 @@ interface AppShellProps {
 export function AppShell({ children, footerConfig, pageTabs }: AppShellProps) {
   const { pageId } = usePageConfig();
   const { setTheme } = useTheme();
+  const { isPlaygroundOpen, setUpstreamCustomCss } = useThemeSystem();
   const { config: liveConfig } = useConfig();
   const resolvedFooterConfig = liveConfig?.config ?? footerConfig;
   const resolvedPageTabs = liveConfig?.pageTabs ?? pageTabs;
@@ -35,11 +45,17 @@ export function AppShell({ children, footerConfig, pageTabs }: AppShellProps) {
     setTheme(liveConfig.config.theme);
   }, [liveConfig?.config.theme, setTheme]);
 
+  useEffect(() => {
+    setUpstreamCustomCss(liveConfig?.config.customCSS ?? '');
+  }, [liveConfig?.config.customCSS, setUpstreamCustomCss]);
+
   return (
     <div className="relative flex flex-col min-h-screen">
       {liveConfig?.config.googleAnalyticsId ? (
         <Analytics id={liveConfig.config.googleAnalyticsId} />
       ) : null}
+      <SafeModeBanner />
+      <SharePreviewBanner />
       <Navbar />
       <PageTabs tabs={resolvedPageTabs} />
       {hasPartialFailure ? (
@@ -57,6 +73,7 @@ export function AppShell({ children, footerConfig, pageTabs }: AppShellProps) {
         {children}
       </main>
       <Footer config={resolvedFooterConfig} />
+      {isPlaygroundOpen ? <LazyThemePlaygroundDrawer /> : null}
     </div>
   );
 }

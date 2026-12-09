@@ -1,4 +1,5 @@
 import type { Config, PublicConfig } from '@/types/config';
+import { DEFAULT_THEME_DEPLOYMENT_CONFIG } from '@/types/theme';
 import { env } from './env';
 
 import { normalizeBaseUrl } from '@/utils/url';
@@ -12,6 +13,7 @@ export const getConfig = (pageId?: string): Config | null => {
     siteMeta,
     isEditThisPage,
     isShowStarButton,
+    theme,
   } = env.config;
   const { NODE_ENV } = env.runtime;
 
@@ -40,6 +42,7 @@ export const getConfig = (pageId?: string): Config | null => {
     isPlaceholder: env.config.isPlaceholder,
     isEditThisPage: isEditThisPage ?? false,
     isShowStarButton: isShowStarButton ?? true,
+    theme: theme ?? DEFAULT_THEME_DEPLOYMENT_CONFIG,
     htmlEndpoint: `${resolvedBaseUrl}/status/${resolvedPageId}`,
     apiEndpoint: `${resolvedBaseUrl}/api/status-page/heartbeat/${resolvedPageId}`,
   };

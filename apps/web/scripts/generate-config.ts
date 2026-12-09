@@ -4,6 +4,12 @@ import { parse } from 'valibot';
 import { DEFAULT_SITE_META as DEFAULT_SITE_META_VALUES } from '../config/defaults';
 import { generatedConfigSchema, siteMetaSchema } from '../config/schemas';
 import type { SiteMeta } from '../config/schemas';
+import {
+  DEFAULT_THEME_DEPLOYMENT_CONFIG,
+  MD3_SCHEME_VARIANTS,
+  THEME_PRESET_IDS,
+  themeDeploymentConfigSchema,
+} from '../types/theme';
 import { resolvePreloadDataFromHtml } from '../utils/preload-data';
 import { getString, getBooleanWithSource } from './lib/env';
 import { resolveEndpointConfig } from './lib/uptime-kuma';
@@ -188,6 +194,39 @@ async function generateConfig() {
     const isEditThisPage = getBooleanWithSource('KUMA_MIERU_EDIT_THIS_PAGE', false);
     const isShowStarButton = getBooleanWithSource('KUMA_MIERU_SHOW_STAR_BUTTON', true);
 
+    const rawDefaultTheme = process.env.KUMA_MIERU_DEFAULT_THEME?.trim().toLowerCase();
+    const rawMd3Seed = process.env.KUMA_MIERU_MD3_SEED?.trim();
+    const rawMd3Variant = process.env.KUMA_MIERU_MD3_VARIANT?.trim().toLowerCase();
+    const rawCustomCss = process.env.KUMA_MIERU_CUSTOM_CSS?.replace(/\\n/g, '\n') ?? '';
+    const allowUpstreamCustomCss =
+      process.env.KUMA_MIERU_ALLOW_UPSTREAM_CUSTOM_CSS?.trim().toLowerCase() === 'true';
+
+    if (
+      rawDefaultTheme &&
+      !THEME_PRESET_IDS.includes(rawDefaultTheme as (typeof THEME_PRESET_IDS)[number])
+    ) {
+      throw new Error(
+        `Invalid KUMA_MIERU_DEFAULT_THEME "${rawDefaultTheme}". Supported values: ${THEME_PRESET_IDS.join(', ')}`
+      );
+    }
+
+    if (
+      rawMd3Variant &&
+      !MD3_SCHEME_VARIANTS.includes(rawMd3Variant as (typeof MD3_SCHEME_VARIANTS)[number])
+    ) {
+      throw new Error(
+        `Invalid KUMA_MIERU_MD3_VARIANT "${rawMd3Variant}". Supported values: ${MD3_SCHEME_VARIANTS.join(', ')}`
+      );
+    }
+
+    const themeDeployment = parse(themeDeploymentConfigSchema, {
+      defaultPreset: rawDefaultTheme || DEFAULT_THEME_DEPLOYMENT_CONFIG.defaultPreset,
+      md3Seed: rawMd3Seed || DEFAULT_THEME_DEPLOYMENT_CONFIG.md3Seed,
+      md3Variant: rawMd3Variant || DEFAULT_THEME_DEPLOYMENT_CONFIG.md3Variant,
+      customCss: rawCustomCss,
+      allowUpstreamCustomCss,
+    });
+
     console.log(
       `[env] - isEditThisPage: ${isEditThisPage.value}` +
         (isEditThisPage.source ? ` [${isEditThisPage.source}]` : '')
@@ -195,6 +234,9 @@ async function generateConfig() {
     console.log(
       `[env] - isShowStarButton: ${isShowStarButton.value}` +
         (isShowStarButton.source ? ` [${isShowStarButton.source}]` : '')
+    );
+    console.log(
+      `[env] - theme: preset=${themeDeployment.defaultPreset}, md3Seed=${themeDeployment.md3Seed}, md3Variant=${themeDeployment.md3Variant}, customCssLength=${themeDeployment.customCss.length}, allowUpstreamCustomCss=${themeDeployment.allowUpstreamCustomCss}`
     );
 
     const pageConfigEntries = [] as Array<{
@@ -236,6 +278,7 @@ async function generateConfig() {
       isPlaceholder: false,
       isEditThisPage: isEditThisPage.value,
       isShowStarButton: isShowStarButton.value,
+      theme: themeDeployment,
     });
 
     const configPath = path.join(process.cwd(), 'config', 'generated-config.json');

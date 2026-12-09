@@ -3,11 +3,12 @@ import { clsx } from 'clsx';
 import type { Metadata, Viewport } from 'next';
 
 import { buildDefaultMetadata } from '@/app/lib/site-metadata';
+import { env } from '@/config/env';
 import { fontMono, fontSans } from '@/config/fonts';
+import { DEFAULT_THEME_DEPLOYMENT_CONFIG } from '@/types/theme';
+import { buildThemeBootScript } from '@/utils/theme/boot-script';
 import { getLocale, getMessages } from 'next-intl/server';
 import { Providers } from './providers';
-
-import { Toaster } from 'sonner';
 
 export const metadata: Metadata = buildDefaultMetadata();
 
@@ -20,10 +21,18 @@ export const viewport: Viewport = {
 
 export default async function RootLayout({ children }: { children: React.ReactNode }) {
   const [locale, messages] = await Promise.all([getLocale(), getMessages()]);
+  const deploymentTheme = env.config.theme ?? DEFAULT_THEME_DEPLOYMENT_CONFIG;
+  const bootScript = buildThemeBootScript(deploymentTheme);
 
   return (
     <html suppressHydrationWarning={true} lang={locale}>
-      <head />
+      <head>
+        <script
+          id="km-theme-boot"
+          // oxlint-disable-next-line react/no-danger -- 同步主题初始化脚本仅序列化受校验的配置快照
+          dangerouslySetInnerHTML={{ __html: bootScript }}
+        />
+      </head>
       <body
         className={clsx(
           'min-h-screen bg-background font-sans antialiased',
@@ -31,11 +40,13 @@ export default async function RootLayout({ children }: { children: React.ReactNo
           fontMono.variable
         )}
       >
-        <Providers locale={locale} messages={messages} themeProps={{ attribute: 'class' }}>
-          <div className="min-h-screen bg-background">
-            {children}
-            <Toaster position="top-center" richColors />
-          </div>
+        <Providers
+          locale={locale}
+          messages={messages}
+          themeProps={{ attribute: 'class' }}
+          deploymentTheme={deploymentTheme}
+        >
+          <div className="min-h-screen bg-background">{children}</div>
         </Providers>
       </body>
     </html>

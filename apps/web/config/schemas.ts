@@ -1,5 +1,7 @@
-import { array, boolean, minLength, object, parseJson, pipe, string, url } from 'valibot';
+import { array, boolean, minLength, object, optional, parseJson, pipe, string, url } from 'valibot';
 import type { InferOutput } from 'valibot';
+
+import { themeDeploymentConfigSchema } from '@/types/theme';
 
 export const siteMetaSchema = object({
   title: string(),
@@ -24,6 +26,7 @@ export const generatedConfigSchema = object({
   isPlaceholder: boolean(),
   isEditThisPage: boolean(),
   isShowStarButton: boolean(),
+  theme: optional(themeDeploymentConfigSchema),
 });
 
 /** Raw contents of `config/generated-config.json`, parsed and validated in one step. */
