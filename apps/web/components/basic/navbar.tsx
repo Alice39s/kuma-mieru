@@ -22,16 +22,18 @@ import { GithubIcon, SearchIcon } from '@/components/basic/icons';
 import { ThemeSwitch } from '@/components/basic/theme-switch';
 import { buildIconProxyUrl } from '@/utils/icon-proxy';
 import { motion } from 'framer-motion';
-import { Menu, X } from 'lucide-react';
+import { Menu, Palette, X } from 'lucide-react';
 import { useTranslations } from 'next-intl';
 import { useNodeSearch } from '../context/NodeSearchContext';
 import { usePageConfig } from '../context/PageConfigContext';
+import { useThemeSystem } from '../context/ThemeSystemContext';
 import { useConfig } from '../utils/swr';
 import { I18NSwitch } from './i18n-switch';
 
 export const Navbar = () => {
   const t = useTranslations();
   const { inputValue, setInputValue, clearSearch, isFiltering } = useNodeSearch();
+  const { togglePlayground, isPlaygroundOpen } = useThemeSystem();
   const inputRef = useRef<HTMLInputElement>(null);
 
   // shortcut key (Command+K or Ctrl+K)
@@ -171,6 +173,19 @@ export const Navbar = () => {
       </NavbarContent>
 
       <NavbarContent className="hidden sm:flex basis-1/5 sm:basis-full" justify="end">
+        <NavbarItem>
+          <Button
+            isIconOnly
+            variant={isPlaygroundOpen ? 'flat' : 'light'}
+            color={isPlaygroundOpen ? 'primary' : 'default'}
+            className={isPlaygroundOpen ? undefined : 'text-default-500'}
+            aria-label={t('playground.openAction')}
+            title={t('playground.openAction')}
+            onPress={togglePlayground}
+          >
+            <Palette size={20} />
+          </Button>
+        </NavbarItem>
         <NavbarItem>
           <ThemeSwitch />
         </NavbarItem>

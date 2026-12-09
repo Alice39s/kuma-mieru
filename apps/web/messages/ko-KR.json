@@ -110,5 +110,151 @@
     "backHome": "홈으로 돌아가기",
     "globalMessage": "업스트림 상태 소스에 현재 접근할 수 없습니다. 잠시 후 다시 시도해 주세요.",
     "notFoundMessage": "요청한 상태 페이지가 존재하지 않거나 더 이상 사용할 수 없습니다."
+  },
+  "theme": {
+    "switchLabel": "테마 및 모양 전환",
+    "colorMode": "색상 모드",
+    "quickPresets": "빠른 프리셋",
+    "presets": {
+      "default": "기본 대시보드 테마",
+      "md3": "HCT 색상 공간 기반 Material Design 3 동적 테마",
+      "catppuccin": "부드러운 파스텔 톤 계층 팔레트",
+      "dracula": "깊은 보라색 배경과 선명한 강조색",
+      "everforest": "눈이 편안한 저채도 포레스트 팔레트",
+      "gruvbox-material": "따뜻한 차콜 배경과 선명한 테두리",
+      "monokai": "고대비 클래식 에디터 팔레트",
+      "nord": "차분한 북유럽 슬레이트 블루 계층",
+      "one-dark-pro": "균형 잡힌 모던 개발자 팔레트",
+      "tokyo-night": "깊은 인디고 배경과 또렷한 블루 포인트",
+      "solarized": "대칭 보정된 저눈부심 팔레트",
+      "vesper": "미니멀 고대비 잉크 블랙과 따뜻한 피치 포인트"
+    }
+  },
+  "playground": {
+    "title": "테마 플레이그라운드",
+    "openAction": "테마 플레이그라운드 열기",
+    "tabs": {
+      "presets": "프리셋",
+      "md3": "MD3",
+      "tokens": "토큰",
+      "share": "공유"
+    },
+    "actions": {
+      "peek": "배경 페이지 미리보기",
+      "undo": "실행 취소",
+      "reset": "기본값 복원",
+      "resetDone": "사이트 기본 테마로 복원했습니다",
+      "close": "닫기"
+    },
+    "presets": {
+      "darkFirstHint": "{name}은 다크 모드 중심 디자인입니다(현재 라이트 변형 표시 중)",
+      "switchToDark": "다크로 전환"
+    },
+    "md3": {
+      "seedTitle": "동적 시드 색상",
+      "seedDescription": "Material Design 3 HCT 알고리즘으로 표면과 역할을 생성합니다",
+      "seedLabel": "시드 색상",
+      "randomize": "랜덤",
+      "variant": "스킴 스타일",
+      "variants": {
+        "tonal-spot": "Tonal Spot",
+        "fidelity": "Fidelity",
+        "expressive": "Expressive",
+        "neutral": "Neutral"
+      },
+      "contrast": "대비",
+      "contrasts": {
+        "standard": "표준",
+        "medium": "중간",
+        "high": "고대비"
+      },
+      "harmonize": "상태 색상 조화",
+      "harmonizeHint": "모니터링 상태 색상을 시드 색상과 자연스럽게 맞춥니다",
+      "surfaceLadder": "서피스 컨테이너 계층"
+    },
+    "tokens": {
+      "contrastHealth": "WCAG 대비",
+      "surfaceSection": "서피스 및 강조색",
+      "statusSection": "모니터 상태 색상",
+      "geometrySection": "모서리·질감·타이포그래피",
+      "resetColors": "색상 초기화",
+      "resetGeometry": "레이아웃 초기화",
+      "background": "페이지 배경",
+      "surfaceCard": "카드 표면",
+      "foreground": "기본 텍스트",
+      "primary": "주요 강조색",
+      "divider": "테두리·구분선",
+      "fixAa": "AA 보정",
+      "radius": "모서리 반경",
+      "radiusOptions": {
+        "sharp": "각진",
+        "subtle": "약간 둥근",
+        "rounded": "둥근",
+        "pill": "필"
+      },
+      "surfaceStyle": "표면 입체감",
+      "surfaceOptions": {
+        "flat": "플랫",
+        "soft": "소프트",
+        "elevated": "강조"
+      },
+      "borderStyle": "카드 테두리",
+      "borderOptions": {
+        "none": "없음",
+        "subtle": "은은하게",
+        "crisp": "선명하게"
+      },
+      "density": "밀도",
+      "densityOptions": {
+        "compact": "조밀",
+        "default": "기본",
+        "relaxed": "여유"
+      },
+      "monoNumeric": "고정폭 숫자 정렬"
+    },
+    "css": {
+      "enable": "사용자 지정 CSS 사용",
+      "escapeHint": "Alt+Shift+R로 즉시 비활성화하거나 ?safe=1 안전 모드를 사용하세요",
+      "upstreamActive": "검증된 업스트림 Uptime Kuma customCSS가 적용 중입니다",
+      "placeholder": "/* --km-*, --heroui-*, --md-sys-* 변수와 .km-* 클래스 사용 가능 */",
+      "diagnosticsTitle": "CSS 검증 실패 (이전 유효 스타일 유지)",
+      "autocompleteHint": "-- 또는 .km- 입력 시 자동 완성이 표시됩니다"
+    },
+    "snippets": {
+      "glassCards": "글래스 카드",
+      "pillBars": "필 상태 바",
+      "compactHeader": "조밀한 그룹",
+      "hideFooter": "푸터 숨기기"
+    },
+    "share": {
+      "linkTitle": "테마 미리보기 링크 공유",
+      "linkDescription": "받는 사람의 로컬 설정을 덮어쓰지 않고 안전하게 미리봅니다",
+      "copyLink": "공유 링크 복사",
+      "linkCopied": "공유 링크를 복사했습니다",
+      "exportTitle": "내보내기 및 배포",
+      "copyJson": "JSON 복사",
+      "downloadJson": "JSON 저장",
+      "copyCss": "CSS 복사",
+      "copyEnv": ".env 복사",
+      "jsonCopied": "테마 JSON을 복사했습니다",
+      "cssCopied": "컴파일된 CSS를 복사했습니다",
+      "envCopied": "환경 변수 스니펫을 복사했습니다",
+      "importTitle": "테마 JSON 가져오기",
+      "importPlaceholder": "테마 JSON 붙여넣기...",
+      "importAction": "검증 후 가져오기",
+      "imported": "테마 구성을 가져왔습니다",
+      "previewing": "공유 테마 \"{preset}\" 미리보기 중 (로컬 설정 유지)",
+      "applyLocal": "로컬에 적용",
+      "applied": "로컬 테마로 저장했습니다",
+      "exitPreview": "미리보기 종료",
+      "invalidLink": "공유 테마 링크가 유효하지 않습니다"
+    },
+    "safeMode": {
+      "title": "안전 모드 활성화됨",
+      "description": "사용자 지정 테마와 Custom CSS가 일시적으로 비활성화되었습니다",
+      "clearCss": "Custom CSS 지우기",
+      "resetAll": "전체 초기화",
+      "exit": "안전 모드 종료"
+    }
   }
 }

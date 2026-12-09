@@ -110,5 +110,151 @@
     "backHome": "На главную",
     "globalMessage": "Источники статуса в настоящее время недоступны. Повторите попытку через несколько моментов.",
     "notFoundMessage": "Запрошенная страница статуса не существует или больше не доступна."
+  },
+  "theme": {
+    "switchLabel": "Переключить тему и оформление",
+    "colorMode": "Цветовой режим",
+    "quickPresets": "Быстрые темы",
+    "presets": {
+      "default": "Классическая тема по умолчанию",
+      "md3": "Динамическая тема Material Design 3 на основе HCT",
+      "catppuccin": "Мягкая пастельная палитра для комфортного чтения",
+      "dracula": "Глубокие сумеречные поверхности и яркие акценты",
+      "everforest": "Спокойная природная палитра с низким контрастом",
+      "gruvbox-material": "Тёплый графит с чёткими границами",
+      "monokai": "Классическая контрастная палитра редактора",
+      "nord": "Спокойная скандинавская палитра",
+      "one-dark-pro": "Сбалансированная современная палитра",
+      "tokyo-night": "Ночной индиго с чёткими голубыми акцентами",
+      "solarized": "Симметричная калиброванная палитра",
+      "vesper": "Минималистичный тёмный холст с тёплым персиковым акцентом"
+    }
+  },
+  "playground": {
+    "title": "Конструктор тем",
+    "openAction": "Открыть конструктор тем",
+    "tabs": {
+      "presets": "Пресеты",
+      "md3": "MD3",
+      "tokens": "Токены",
+      "share": "Экспорт"
+    },
+    "actions": {
+      "peek": "Показать страницу под панелью",
+      "undo": "Отменить шаг",
+      "reset": "Сбросить по умолчанию",
+      "resetDone": "Тема сброшена к настройкам сайта",
+      "close": "Закрыть"
+    },
+    "presets": {
+      "darkFirstHint": "{name} создана для тёмного режима (показана светлая адаптация)",
+      "switchToDark": "Тёмный"
+    },
+    "md3": {
+      "seedTitle": "Базовый цвет",
+      "seedDescription": "Генерация ролей и поверхностей Material Design 3 через HCT",
+      "seedLabel": "Seed-цвет",
+      "randomize": "Случайный",
+      "variant": "Схема",
+      "variants": {
+        "tonal-spot": "Tonal Spot",
+        "fidelity": "Fidelity",
+        "expressive": "Expressive",
+        "neutral": "Neutral"
+      },
+      "contrast": "Контраст",
+      "contrasts": {
+        "standard": "Стандарт",
+        "medium": "Средний",
+        "high": "Высокий"
+      },
+      "harmonize": "Гармонизировать статусы",
+      "harmonizeHint": "Слегка подстраивать цвета статусов под базовый оттенок",
+      "surfaceLadder": "Уровни поверхностей"
+    },
+    "tokens": {
+      "contrastHealth": "Контраст WCAG",
+      "surfaceSection": "Поверхности и акцент",
+      "statusSection": "Цвета статусов",
+      "geometrySection": "Геометрия и типографика",
+      "resetColors": "Сброс цветов",
+      "resetGeometry": "Сброс формы",
+      "background": "Фон страницы",
+      "surfaceCard": "Фон карточек",
+      "foreground": "Основной текст",
+      "primary": "Основной акцент",
+      "divider": "Границы и линии",
+      "fixAa": "Испр. AA",
+      "radius": "Скругление",
+      "radiusOptions": {
+        "sharp": "Острое",
+        "subtle": "Лёгкое",
+        "rounded": "Мягкое",
+        "pill": "Пилюли"
+      },
+      "surfaceStyle": "Тени",
+      "surfaceOptions": {
+        "flat": "Плоские",
+        "soft": "Мягкие",
+        "elevated": "Объёмные"
+      },
+      "borderStyle": "Рамка карточек",
+      "borderOptions": {
+        "none": "Нет",
+        "subtle": "Тонкая",
+        "crisp": "Чёткая"
+      },
+      "density": "Плотность",
+      "densityOptions": {
+        "compact": "Компакт",
+        "default": "Обычная",
+        "relaxed": "Свободно"
+      },
+      "monoNumeric": "Моноширинные цифры"
+    },
+    "css": {
+      "enable": "Включить Custom CSS",
+      "escapeHint": "Alt+Shift+R отключает CSS; ?safe=1 открывает безопасный режим",
+      "upstreamActive": "Активен очищенный customCSS из Uptime Kuma",
+      "placeholder": "/* Используйте токены --km-*, --heroui-*, --md-sys-* и .km-* */",
+      "diagnosticsTitle": "Ошибка проверки CSS (сохранён последний рабочий стиль)",
+      "autocompleteHint": "Введите -- или .km- для автодополнения"
+    },
+    "snippets": {
+      "glassCards": "Стеклянные карточки",
+      "pillBars": "Закруглённые полосы",
+      "compactHeader": "Компактные группы",
+      "hideFooter": "Скрыть футер"
+    },
+    "share": {
+      "linkTitle": "Ссылка для предпросмотра",
+      "linkDescription": "Получатель увидит предпросмотр без перезаписи своих настроек",
+      "copyLink": "Копировать ссылку",
+      "linkCopied": "Ссылка скопирована",
+      "exportTitle": "Экспорт и развёртывание",
+      "copyJson": "Копировать JSON",
+      "downloadJson": "Скачать JSON",
+      "copyCss": "Копировать CSS",
+      "copyEnv": "Копировать .env",
+      "jsonCopied": "JSON темы скопирован",
+      "cssCopied": "CSS темы скопирован",
+      "envCopied": "Конфигурация .env скопирована",
+      "importTitle": "Импорт JSON",
+      "importPlaceholder": "Вставьте JSON темы...",
+      "importAction": "Проверить и импортировать",
+      "imported": "Настройки темы импортированы",
+      "previewing": "Предпросмотр темы «{preset}» без изменения локальных настроек",
+      "applyLocal": "Применить",
+      "applied": "Тема сохранена локально",
+      "exitPreview": "Выйти",
+      "invalidLink": "Ссылка на тему повреждена или недействительна"
+    },
+    "safeMode": {
+      "title": "Безопасный режим",
+      "description": "Пользовательские темы и Custom CSS временно отключены",
+      "clearCss": "Очистить CSS",
+      "resetAll": "Сбросить всё",
+      "exit": "Выйти"
+    }
   }
 }

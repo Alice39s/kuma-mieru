@@ -110,5 +110,151 @@
     "backHome": "ホームに戻る",
     "globalMessage": "上流ステータスソースに現在アクセスできません。しばらくしてから再試行してください。",
     "notFoundMessage": "要求されたステータスページが存在しないか、利用できなくなりました。"
+  },
+  "theme": {
+    "switchLabel": "テーマと外観を切り替え",
+    "colorMode": "カラーモード",
+    "quickPresets": "クイックプリセット",
+    "presets": {
+      "default": "クラシック標準テーマ",
+      "md3": "HCT カラースペースに基づく Material Design 3 動的テーマ",
+      "catppuccin": "目に優しいパステル調の階層パレット",
+      "dracula": "深いダークパープルと鮮やかなアクセント",
+      "everforest": "低コントラストで落ち着いたフォレスト配色",
+      "gruvbox-material": "温かみのあるチャコールと明確な枠線",
+      "monokai": "高コントラストな定番エディタ配色",
+      "nord": "落ち着いた北欧スレートブルーの配色",
+      "one-dark-pro": "バランスの取れたモダン開発者配色",
+      "tokyo-night": "深い夜藍とクリアなブルーアクセント",
+      "solarized": "対称設計された低グレア配色",
+      "vesper": "ミニマルな高コントラスト墨黒とウォームピーチ"
+    }
+  },
+  "playground": {
+    "title": "テーマプレイグラウンド",
+    "openAction": "テーマプレイグラウンドを開く",
+    "tabs": {
+      "presets": "プリセット",
+      "md3": "MD3",
+      "tokens": "トークン",
+      "share": "共有"
+    },
+    "actions": {
+      "peek": "背景ページを透視",
+      "undo": "元に戻す",
+      "reset": "デフォルトに戻す",
+      "resetDone": "サイトのデフォルトテーマに戻しました",
+      "close": "閉じる"
+    },
+    "presets": {
+      "darkFirstHint": "{name} はダーク優先設計です（現在はライト調整版を表示中）",
+      "switchToDark": "ダークへ"
+    },
+    "md3": {
+      "seedTitle": "ダイナミックシードカラー",
+      "seedDescription": "Material Design 3 の HCT アルゴリズムでサーフェスと配色を生成",
+      "seedLabel": "シードカラー",
+      "randomize": "ランダム",
+      "variant": "スキーム",
+      "variants": {
+        "tonal-spot": "Tonal Spot",
+        "fidelity": "Fidelity",
+        "expressive": "Expressive",
+        "neutral": "Neutral"
+      },
+      "contrast": "コントラスト",
+      "contrasts": {
+        "standard": "標準",
+        "medium": "中",
+        "high": "高"
+      },
+      "harmonize": "ステータス色を調和",
+      "harmonizeHint": "監視ステータス色をシード色相へ自然に馴染ませます",
+      "surfaceLadder": "サーフェス階層"
+    },
+    "tokens": {
+      "contrastHealth": "WCAG コントラスト",
+      "surfaceSection": "サーフェスとアクセント",
+      "statusSection": "監視ステータス色",
+      "geometrySection": "角丸・質感・タイポグラフィ",
+      "resetColors": "色をリセット",
+      "resetGeometry": "形状をリセット",
+      "background": "ページ背景",
+      "surfaceCard": "カード背景",
+      "foreground": "メイン文字",
+      "primary": "プライマリ色",
+      "divider": "枠線・区切り線",
+      "fixAa": "AA 補正",
+      "radius": "角丸",
+      "radiusOptions": {
+        "sharp": "シャープ",
+        "subtle": "控えめ",
+        "rounded": "丸み",
+        "pill": "ピル"
+      },
+      "surfaceStyle": "サーフェス高さ",
+      "surfaceOptions": {
+        "flat": "フラット",
+        "soft": "ソフト",
+        "elevated": "エレベート"
+      },
+      "borderStyle": "カード枠線",
+      "borderOptions": {
+        "none": "なし",
+        "subtle": "細線",
+        "crisp": "くっきり"
+      },
+      "density": "表示密度",
+      "densityOptions": {
+        "compact": "コンパクト",
+        "default": "標準",
+        "relaxed": "ゆったり"
+      },
+      "monoNumeric": "等幅・等幅数字を使用"
+    },
+    "css": {
+      "enable": "カスタム CSS を有効化",
+      "escapeHint": "Alt+Shift+R で即時無効化、または ?safe=1 でセーフモード起動",
+      "upstreamActive": "サニタイズ済みの上流 Uptime Kuma customCSS が有効です",
+      "placeholder": "/* --km-*, --heroui-*, --md-sys-* や .km-* を使用可能 */",
+      "diagnosticsTitle": "CSS 検証エラー（直前の有効なスタイルを維持）",
+      "autocompleteHint": "-- または .km- と入力すると補完候補が表示されます"
+    },
+    "snippets": {
+      "glassCards": "ガラスカード",
+      "pillBars": "ピル型バー",
+      "compactHeader": "コンパクト間隔",
+      "hideFooter": "フッター非表示"
+    },
+    "share": {
+      "linkTitle": "プレビューリンクを共有",
+      "linkDescription": "受け取った側はローカル設定を上書きせず安全にプレビューできます",
+      "copyLink": "共有リンクをコピー",
+      "linkCopied": "共有リンクをコピーしました",
+      "exportTitle": "エクスポートとデプロイ",
+      "copyJson": "JSON コピー",
+      "downloadJson": "JSON 保存",
+      "copyCss": "CSS コピー",
+      "copyEnv": ".env コピー",
+      "jsonCopied": "テーマ JSON をコピーしました",
+      "cssCopied": "コンパイル済み CSS をコピーしました",
+      "envCopied": "環境変数スニペットをコピーしました",
+      "importTitle": "テーマ JSON をインポート",
+      "importPlaceholder": "テーマ JSON を貼り付け...",
+      "importAction": "検証してインポート",
+      "imported": "テーマ設定をインポートしました",
+      "previewing": "共有テーマ「{preset}」をプレビュー中（ローカル設定は未変更）",
+      "applyLocal": "ローカルに適用",
+      "applied": "ローカルテーマとして保存しました",
+      "exitPreview": "プレビュー終了",
+      "invalidLink": "共有テーマリンクが無効または破損しています"
+    },
+    "safeMode": {
+      "title": "セーフモード有効",
+      "description": "カスタムテーマと Custom CSS を一時的に無効化しています",
+      "clearCss": "Custom CSS を消去",
+      "resetAll": "すべてリセット",
+      "exit": "セーフモード終了"
+    }
   }
 }

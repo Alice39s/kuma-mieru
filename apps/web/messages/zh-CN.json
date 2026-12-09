@@ -110,5 +110,151 @@
     "backHome": "返回首页",
     "globalMessage": "上游状态源当前无法访问，请稍后重试。",
     "notFoundMessage": "请求的状态页面不存在或已不再可用。"
+  },
+  "theme": {
+    "switchLabel": "切换主题与外观",
+    "colorMode": "外观模式",
+    "quickPresets": "快捷主题",
+    "presets": {
+      "default": "默认经典主题",
+      "md3": "基于 HCT 色彩空间的 Material Design 3 动态主题",
+      "catppuccin": "柔和低刺眼的粉彩层级配色",
+      "dracula": "经典深紫与高饱和霓虹强调",
+      "everforest": "低饱和护眼的自然森林纸感",
+      "gruvbox-material": "复古暖炭棕与清晰工程边框",
+      "monokai": "经典编辑器高反差配色",
+      "nord": "冷静克制的北欧冰蓝灰层级",
+      "one-dark-pro": "平衡现代的开发工具配色",
+      "tokyo-night": "深邃夜蓝与通透冷色点缀",
+      "solarized": "对称校准的经典低眩光配色",
+      "vesper": "极简高对比墨黑与暖橙点缀"
+    }
+  },
+  "playground": {
+    "title": "主题工作台",
+    "openAction": "打开主题工作台",
+    "tabs": {
+      "presets": "预设",
+      "md3": "MD3",
+      "tokens": "微调",
+      "share": "分享"
+    },
+    "actions": {
+      "peek": "半透明透视页面",
+      "undo": "撤销上一步",
+      "reset": "恢复默认",
+      "resetDone": "已恢复站点默认主题",
+      "close": "关闭主题工作台"
+    },
+    "presets": {
+      "darkFirstHint": "{name} 以深色为主设计，当前正展示浅色适配变体",
+      "switchToDark": "切至深色"
+    },
+    "md3": {
+      "seedTitle": "动态色彩种子",
+      "seedDescription": "按 Material Design 3 HCT 算法实时生成表面与角色色阶",
+      "seedLabel": "种子色",
+      "randomize": "随机灵感",
+      "variant": "配色风格",
+      "variants": {
+        "tonal-spot": "Tonal Spot",
+        "fidelity": "Fidelity",
+        "expressive": "Expressive",
+        "neutral": "Neutral"
+      },
+      "contrast": "对比度",
+      "contrasts": {
+        "standard": "标准",
+        "medium": "中等",
+        "high": "高对比"
+      },
+      "harmonize": "协调监控状态色",
+      "harmonizeHint": "将在线/离线/维护状态色温和融入种子色相",
+      "surfaceLadder": "表面容器层级"
+    },
+    "tokens": {
+      "contrastHealth": "WCAG 对比度",
+      "surfaceSection": "表面与主色",
+      "statusSection": "监控状态色",
+      "geometrySection": "圆角、材质与排版",
+      "resetColors": "重置颜色",
+      "resetGeometry": "重置几何",
+      "background": "页面背景",
+      "surfaceCard": "卡片表面",
+      "foreground": "主文字",
+      "primary": "主强调色",
+      "divider": "边框与分割线",
+      "fixAa": "修正 AA",
+      "radius": "圆角风格",
+      "radiusOptions": {
+        "sharp": "利落",
+        "subtle": "微圆",
+        "rounded": "圆润",
+        "pill": "胶囊"
+      },
+      "surfaceStyle": "表面层次",
+      "surfaceOptions": {
+        "flat": "扁平",
+        "soft": "柔和",
+        "elevated": "浮层"
+      },
+      "borderStyle": "卡片边框",
+      "borderOptions": {
+        "none": "无边框",
+        "subtle": "细边",
+        "crisp": "清晰"
+      },
+      "density": "布局密度",
+      "densityOptions": {
+        "compact": "紧凑",
+        "default": "标准",
+        "relaxed": "舒展"
+      },
+      "monoNumeric": "等宽对齐指标数字"
+    },
+    "css": {
+      "enable": "启用自定义 CSS",
+      "escapeHint": "快捷键 Alt+Shift+R 可立即关闭，或访问 ?safe=1 熔断",
+      "upstreamActive": "已启用经过安全过滤的上游 Uptime Kuma Custom CSS",
+      "placeholder": "/* 支持 --km-*、--heroui-*、--md-sys-* 变量与 .km-* 类名 */",
+      "diagnosticsTitle": "CSS 校验未通过（已保留上次合法样式）",
+      "autocompleteHint": "输入 -- 或 .km- 触发主题变量与钩子类名自动补全"
+    },
+    "snippets": {
+      "glassCards": "毛玻璃卡片",
+      "pillBars": "胶囊心跳条",
+      "compactHeader": "紧凑分组间距",
+      "hideFooter": "隐藏页脚"
+    },
+    "share": {
+      "linkTitle": "分享主题预览链接",
+      "linkDescription": "通过 URL 分享当前主题；访问者会先进入预览态，不会覆盖其本地配置",
+      "copyLink": "复制分享链接",
+      "linkCopied": "已复制主题分享链接",
+      "exportTitle": "导出与部署片段",
+      "copyJson": "复制 JSON",
+      "downloadJson": "下载 JSON",
+      "copyCss": "复制 CSS 变量",
+      "copyEnv": "复制 .env 配置",
+      "jsonCopied": "已复制主题 JSON",
+      "cssCopied": "已复制编译后的 CSS",
+      "envCopied": "已复制站长环境变量配置",
+      "importTitle": "导入 JSON 配置",
+      "importPlaceholder": "粘贴主题 JSON 配置...",
+      "importAction": "验证并导入",
+      "imported": "主题配置已导入",
+      "previewing": "正在预览分享主题「{preset}」，尚未覆盖你的本地设置",
+      "applyLocal": "应用到本地",
+      "applied": "已保存为本地主题",
+      "exitPreview": "退出预览",
+      "invalidLink": "分享的主题链接无效或已损坏"
+    },
+    "safeMode": {
+      "title": "安全模式已开启",
+      "description": "已临时跳过所有自定义主题与 Custom CSS",
+      "clearCss": "清除自定义 CSS",
+      "resetAll": "重置全部主题",
+      "exit": "退出安全模式"
+    }
   }
 }
