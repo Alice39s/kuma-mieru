@@ -1,6 +1,7 @@
 /// <reference types="bun" />
 import { readFile } from 'node:fs/promises';
 import { extname, resolve, sep } from 'node:path';
+import { hasAdminSessionCookie } from './admin-auth';
 import { directApiApp } from './app';
 import {
   buildPrecompressedPayload,
@@ -48,12 +49,22 @@ const ssrPageCache = createSwrCache<PrecompressedPayload>(SSR_CACHE_TTL_MS, {
   maxEntries: MAX_SSR_CACHE_ENTRIES,
 });
 
-function extractLocaleBucket(cookieHeader: string | null): string {
-  if (!cookieHeader) return 'default';
-  const match = cookieHeader.match(/(?:^|;\s*)NEXT_LOCALE=([^;]+)/);
-  const raw = match?.[1]?.trim();
-  if (!raw || raw.length > 32) return 'default';
-  return raw;
+function extractLocaleBucket(
+  cookieHeader: string | null,
+  acceptLanguageHeader: string | null
+): string {
+  if (cookieHeader) {
+    const match = cookieHeader.match(/(?:^|;\s*)(?:Next_i18n|NEXT_LOCALE)=([^;]+)/);
+    const raw = match?.[1]?.trim();
+    if (raw && raw.length <= 32) {
+      return `cookie:${raw}`;
+    }
+  }
+  const primaryLang = acceptLanguageHeader?.split(',')[0]?.split(';')[0]?.trim().toLowerCase();
+  if (primaryLang && primaryLang.length <= 32) {
+    return `lang:${primaryLang}`;
+  }
+  return 'default';
 }
 
 function isWithinRoot(rootDir: string, fullPath: string): boolean {
@@ -207,25 +218,44 @@ async function fetchSsrFromNext(req: Request, url: URL): Promise<PrecompressedPa
   return payload;
 }
 
-async function proxyRawToNext(req: Request, url: URL): Promise<Response> {
+async function proxyRawToNext(
+  req: Request,
+  url: URL,
+  options?: { forceNoStore?: boolean }
+): Promise<Response> {
   const upstreamUrl = `${INTERNAL_NEXT_ORIGIN}${url.pathname}${url.search}`;
   const headers = new Headers(req.headers);
   headers.delete('host');
-  return fetchInternalWithRetry(upstreamUrl, {
+  // Avoid double-decompression mismatch when Bun fetch transparently decodes compressed bodies.
+  headers.set('accept-encoding', 'identity');
+  const upstream = await fetchInternalWithRetry(upstreamUrl, {
     method: req.method,
     headers,
     body: req.method === 'GET' || req.method === 'HEAD' ? undefined : req.body,
     redirect: 'manual',
   });
+
+  if (!options?.forceNoStore) {
+    return upstream;
+  }
+
+  const responseHeaders = new Headers(upstream.headers);
+  responseHeaders.set('Cache-Control', 'private, no-store, no-cache, must-revalidate');
+  responseHeaders.append('Vary', 'Cookie');
+  return new Response(upstream.body, {
+    status: upstream.status,
+    statusText: upstream.statusText,
+    headers: responseHeaders,
+  });
 }
 
-async function handleRequest(req: Request): Promise<Response> {
+async function handleRequest(req: Request, remoteIp: string | null = null): Promise<Response> {
   const url = new URL(req.url);
   const { pathname } = url;
   const isReadMethod = req.method === 'GET' || req.method === 'HEAD';
 
   if (pathname.startsWith('/api/')) {
-    return directApiApp.fetch(req);
+    return directApiApp.fetch(req, { remoteIp });
   }
 
   if (isReadMethod && pathname.startsWith('/_next/static/')) {
@@ -243,15 +273,21 @@ async function handleRequest(req: Request): Promise<Response> {
     if (asset) return servePrecompressed(req, asset);
   }
 
+  const hasAdminCookie = hasAdminSessionCookie(req.headers.get('cookie'));
+
   const isCacheablePage =
     isReadMethod &&
     !pathname.startsWith('/_next/') &&
     !req.headers.has('rsc') &&
     !req.headers.has('next-router-state-tree') &&
+    !hasAdminCookie &&
     SSR_CACHE_TTL_MS > 0;
 
   if (isCacheablePage) {
-    const locale = extractLocaleBucket(req.headers.get('cookie'));
+    const locale = extractLocaleBucket(
+      req.headers.get('cookie'),
+      req.headers.get('accept-language')
+    );
     const cacheKey = `${pathname}${url.search}|${locale}`;
     let setCookieHeaders: string[] | undefined;
     const payload = await ssrPageCache
@@ -273,8 +309,16 @@ async function handleRequest(req: Request): Promise<Response> {
         }
         throw err;
       });
+    const extraHeaders: Record<string, string> = {
+      Vary: 'Accept-Encoding, Cookie, Accept-Language',
+    };
+    if (setCookieHeaders && setCookieHeaders.length > 0) {
+      extraHeaders['Cache-Control'] = 'private, no-store, no-cache, must-revalidate';
+    } else if (payload.status !== 200) {
+      extraHeaders['Cache-Control'] = 'no-store';
+    }
     const response = servePrecompressed(req, payload, {
-      extraHeaders: { Vary: 'Accept-Encoding, Cookie' },
+      extraHeaders,
       allowPrecompressedGzip: true,
     });
     if (setCookieHeaders && setCookieHeaders.length > 0) {
@@ -285,14 +329,17 @@ async function handleRequest(req: Request): Promise<Response> {
     return response;
   }
 
-  return proxyRawToNext(req, url);
+  return proxyRawToNext(req, url, { forceNoStore: hasAdminCookie });
 }
 
 if (import.meta.main) {
   const server = Bun.serve({
     port: PUBLIC_PORT,
     hostname: HOSTNAME,
-    fetch: handleRequest,
+    fetch(req, bunServer) {
+      const remoteIp = bunServer.requestIP(req)?.address ?? null;
+      return handleRequest(req, remoteIp);
+    },
   });
   console.log(
     `[bun-gateway] listening on http://${server.hostname}:${server.port} -> next=${INTERNAL_NEXT_ORIGIN} (ssrCacheTtlMs=${SSR_CACHE_TTL_MS})`

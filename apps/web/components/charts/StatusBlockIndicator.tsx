@@ -16,7 +16,7 @@ interface StatusBlockIndicatorProps {
 }
 
 const BLOCK_BASE_CLASS =
-  'flex-1 h-full cursor-pointer transition-all hover:opacity-80 dark:hover:opacity-90 min-w-[2px]';
+  'km-status-block flex-1 h-full cursor-pointer transition-all hover:opacity-80 dark:hover:opacity-90 min-w-[2px]';
 
 export function StatusBlockIndicator({
   heartbeats,
@@ -71,11 +71,11 @@ export function StatusBlockIndicator({
   return (
     <div className={clsx('relative mt-4 flex flex-col gap-1 min-w-0', className)}>
       {/* 图例和延迟统计 */}
-      <div className="absolute -top-5 flex w-full items-center justify-between">
+      <div className="flex flex-wrap w-full items-center justify-between gap-y-1">
         {showHeader && <PingStats heartbeats={recentHeartbeats} isHome={isHome} />}
         <div
           className={clsx(
-            'flex items-center gap-2 text-xs text-foreground/80 dark:text-foreground/60',
+            'flex flex-wrap items-center gap-x-2 gap-y-0.5 text-[11px] sm:text-xs text-foreground/80 dark:text-foreground/60',
             isHome && 'ml-auto'
           )}
         >

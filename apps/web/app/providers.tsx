@@ -9,7 +9,10 @@
 import type { ThemeProviderProps } from 'next-themes';
 
 import { NodeSearchProvider } from '@/components/context/NodeSearchContext';
+import { ThemeSystemProvider } from '@/components/context/ThemeSystemContext';
+import type { ThemeDeploymentConfig } from '@/types/theme';
 import { HeroUIProvider } from '@heroui/react';
+import { MotionConfig } from 'framer-motion';
 import type { AbstractIntlMessages } from 'next-intl';
 import { NextIntlClientProvider } from 'next-intl';
 import { ThemeProvider as NextThemesProvider } from 'next-themes';
@@ -19,6 +22,9 @@ import type * as React from 'react';
 export interface ProvidersProps {
   children: React.ReactNode;
   themeProps?: ThemeProviderProps;
+  deploymentTheme?: ThemeDeploymentConfig;
+  isAdminEnabled?: boolean;
+  isDemoMode?: boolean;
   locale: string;
   messages: AbstractIntlMessages;
 }
@@ -29,17 +35,33 @@ declare module '@react-types/shared' {
   }
 }
 
-export function Providers({ children, themeProps, locale, messages }: ProvidersProps) {
+export function Providers({
+  children,
+  themeProps,
+  deploymentTheme,
+  isAdminEnabled = false,
+  isDemoMode = false,
+  locale,
+  messages,
+}: ProvidersProps) {
   const router = useRouter();
   const timeZone = Intl.DateTimeFormat().resolvedOptions().timeZone || 'UTC';
 
   return (
-    <NextIntlClientProvider locale={locale} messages={messages} timeZone={timeZone}>
-      <HeroUIProvider navigate={(path, routerOptions) => router.push(path, routerOptions)}>
-        <NextThemesProvider {...themeProps}>
-          <NodeSearchProvider>{children}</NodeSearchProvider>
-        </NextThemesProvider>
-      </HeroUIProvider>
-    </NextIntlClientProvider>
+    <MotionConfig reducedMotion="user">
+      <NextIntlClientProvider locale={locale} messages={messages} timeZone={timeZone}>
+        <HeroUIProvider navigate={(path, routerOptions) => router.push(path, routerOptions)}>
+          <NextThemesProvider {...themeProps}>
+            <ThemeSystemProvider
+              deployment={deploymentTheme}
+              isAdminEnabled={isAdminEnabled}
+              isDemoMode={isDemoMode}
+            >
+              <NodeSearchProvider>{children}</NodeSearchProvider>
+            </ThemeSystemProvider>
+          </NextThemesProvider>
+        </HeroUIProvider>
+      </NextIntlClientProvider>
+    </MotionConfig>
   );
 }

@@ -4,7 +4,20 @@ import { parse } from 'valibot';
 import { DEFAULT_SITE_META as DEFAULT_SITE_META_VALUES } from '../config/defaults';
 import { generatedConfigSchema, siteMetaSchema } from '../config/schemas';
 import type { SiteMeta } from '../config/schemas';
+import {
+  themeDeploymentConfigSchema,
+  themeGeometryOverridesSchema,
+  themeTokenOverridesSchema,
+} from '../config/theme-schemas';
+import {
+  DEFAULT_THEME_DEPLOYMENT_CONFIG,
+  MD3_CONTRAST_LEVELS,
+  MD3_SCHEME_VARIANTS,
+  THEME_ENV_KEYS,
+  THEME_PRESET_IDS,
+} from '../constants/theme';
 import { resolvePreloadDataFromHtml } from '../utils/preload-data';
+import { decodeEnvCustomCss } from '../utils/theme/share';
 import { getString, getBooleanWithSource } from './lib/env';
 import { resolveEndpointConfig } from './lib/uptime-kuma';
 
@@ -188,6 +201,86 @@ async function generateConfig() {
     const isEditThisPage = getBooleanWithSource('KUMA_MIERU_EDIT_THIS_PAGE', false);
     const isShowStarButton = getBooleanWithSource('KUMA_MIERU_SHOW_STAR_BUTTON', true);
 
+    const rawDefaultTheme = process.env[THEME_ENV_KEYS.defaultTheme]?.trim().toLowerCase();
+    const rawMd3Seed = process.env[THEME_ENV_KEYS.md3Seed]?.trim();
+    const rawMd3Variant = process.env[THEME_ENV_KEYS.md3Variant]?.trim().toLowerCase();
+    const rawMd3Contrast = process.env[THEME_ENV_KEYS.md3Contrast]?.trim();
+    const rawMd3Harmonize = process.env[THEME_ENV_KEYS.md3HarmonizeStatus]?.trim().toLowerCase();
+    const rawThemeOverrides = process.env[THEME_ENV_KEYS.overrides]?.trim();
+    const rawThemeGeometry = process.env[THEME_ENV_KEYS.geometry]?.trim();
+    const rawCustomCss = decodeEnvCustomCss(process.env[THEME_ENV_KEYS.customCss] ?? '');
+    const allowUpstreamCustomCss =
+      process.env[THEME_ENV_KEYS.allowUpstreamCustomCss]?.trim().toLowerCase() === 'true';
+
+    if (
+      rawDefaultTheme &&
+      !THEME_PRESET_IDS.includes(rawDefaultTheme as (typeof THEME_PRESET_IDS)[number])
+    ) {
+      throw new Error(
+        `Invalid ${THEME_ENV_KEYS.defaultTheme} "${rawDefaultTheme}". Supported values: ${THEME_PRESET_IDS.join(', ')}`
+      );
+    }
+
+    if (
+      rawMd3Variant &&
+      !MD3_SCHEME_VARIANTS.includes(rawMd3Variant as (typeof MD3_SCHEME_VARIANTS)[number])
+    ) {
+      throw new Error(
+        `Invalid ${THEME_ENV_KEYS.md3Variant} "${rawMd3Variant}". Supported values: ${MD3_SCHEME_VARIANTS.join(', ')}`
+      );
+    }
+
+    let parsedMd3Contrast: (typeof MD3_CONTRAST_LEVELS)[number] | undefined;
+    if (rawMd3Contrast) {
+      const numericContrast = Number(rawMd3Contrast);
+      if (!MD3_CONTRAST_LEVELS.includes(numericContrast as (typeof MD3_CONTRAST_LEVELS)[number])) {
+        throw new Error(
+          `Invalid ${THEME_ENV_KEYS.md3Contrast} "${rawMd3Contrast}". Supported values: ${MD3_CONTRAST_LEVELS.join(', ')}`
+        );
+      }
+      parsedMd3Contrast = numericContrast as (typeof MD3_CONTRAST_LEVELS)[number];
+    }
+
+    let parsedMd3Harmonize: boolean | undefined;
+    if (rawMd3Harmonize) {
+      if (rawMd3Harmonize !== 'true' && rawMd3Harmonize !== 'false') {
+        throw new Error(
+          `Invalid ${THEME_ENV_KEYS.md3HarmonizeStatus} "${rawMd3Harmonize}". Supported values: true, false`
+        );
+      }
+      parsedMd3Harmonize = rawMd3Harmonize === 'true';
+    }
+
+    const parseJsonEnv = (raw: string, envKey: string): unknown => {
+      try {
+        return JSON.parse(raw);
+      } catch (error) {
+        throw new Error(
+          `Invalid JSON in ${envKey}: ${error instanceof Error ? error.message : String(error)}`
+        );
+      }
+    };
+
+    const parsedOverrides = rawThemeOverrides
+      ? parse(themeTokenOverridesSchema, parseJsonEnv(rawThemeOverrides, THEME_ENV_KEYS.overrides))
+      : undefined;
+
+    const parsedGeometry = rawThemeGeometry
+      ? parse(themeGeometryOverridesSchema, parseJsonEnv(rawThemeGeometry, THEME_ENV_KEYS.geometry))
+      : undefined;
+
+    const themeDeployment = parse(themeDeploymentConfigSchema, {
+      defaultPreset: rawDefaultTheme || DEFAULT_THEME_DEPLOYMENT_CONFIG.defaultPreset,
+      md3Seed: rawMd3Seed || DEFAULT_THEME_DEPLOYMENT_CONFIG.md3Seed,
+      md3Variant: rawMd3Variant || DEFAULT_THEME_DEPLOYMENT_CONFIG.md3Variant,
+      ...(parsedMd3Contrast !== undefined ? { md3Contrast: parsedMd3Contrast } : {}),
+      ...(parsedMd3Harmonize !== undefined ? { md3HarmonizeStatus: parsedMd3Harmonize } : {}),
+      ...(parsedOverrides ? { overrides: parsedOverrides } : {}),
+      ...(parsedGeometry ? { geometry: parsedGeometry } : {}),
+      customCss: rawCustomCss,
+      allowUpstreamCustomCss,
+    });
+
     console.log(
       `[env] - isEditThisPage: ${isEditThisPage.value}` +
         (isEditThisPage.source ? ` [${isEditThisPage.source}]` : '')
@@ -195,6 +288,9 @@ async function generateConfig() {
     console.log(
       `[env] - isShowStarButton: ${isShowStarButton.value}` +
         (isShowStarButton.source ? ` [${isShowStarButton.source}]` : '')
+    );
+    console.log(
+      `[env] - theme: preset=${themeDeployment.defaultPreset}, md3Seed=${themeDeployment.md3Seed}, md3Variant=${themeDeployment.md3Variant}, customCssLength=${themeDeployment.customCss.length}, allowUpstreamCustomCss=${themeDeployment.allowUpstreamCustomCss}`
     );
 
     const pageConfigEntries = [] as Array<{
@@ -236,6 +332,7 @@ async function generateConfig() {
       isPlaceholder: false,
       isEditThisPage: isEditThisPage.value,
       isShowStarButton: isShowStarButton.value,
+      theme: themeDeployment,
     });
 
     const configPath = path.join(process.cwd(), 'config', 'generated-config.json');

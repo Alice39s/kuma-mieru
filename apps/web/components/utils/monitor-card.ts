@@ -1,5 +1,6 @@
+import { MONITOR_STATUS_VISUAL } from '@/constants/monitor';
 import type { Heartbeat } from '@/types/monitor';
-import { MONITOR_STATUS_VISUAL, getMonitorStatusKey } from '@/utils/monitor-status';
+import { getMonitorStatusKey } from '@/utils/monitor-status';
 import { AlertCircle, CheckCircle2, MinusCircle, Wrench } from 'lucide-react';
 
 const STATUS_ICON_MAP = {

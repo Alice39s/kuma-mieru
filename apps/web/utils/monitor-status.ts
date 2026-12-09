@@ -1,56 +1,10 @@
-import type { Heartbeat, HeartbeatData, MonitorGroup } from '@/types/monitor';
-
-export type MonitorStatusKey = 'up' | 'down' | 'pending' | 'maintenance' | 'unknown';
-
-interface StatusVisualConfig {
-  chartColor: 'success' | 'warning' | 'danger' | 'primary' | 'default';
-  ringFill: string;
-  iconClassName: string;
-  valueClassName: string;
-}
-
-export const MONITOR_STATUS_VISUAL: Record<MonitorStatusKey, StatusVisualConfig> = {
-  up: {
-    chartColor: 'success',
-    ringFill: '#17c964',
-    iconClassName: 'text-success',
-    valueClassName: 'text-success-600 dark:text-success-500',
-  },
-  down: {
-    chartColor: 'danger',
-    ringFill: '#f31260',
-    iconClassName: 'text-danger',
-    valueClassName: 'text-danger-600 dark:text-danger-500',
-  },
-  pending: {
-    chartColor: 'warning',
-    ringFill: '#f5a524',
-    iconClassName: 'text-warning',
-    valueClassName: 'text-warning-600 dark:text-warning-500',
-  },
-  maintenance: {
-    chartColor: 'primary',
-    ringFill: '#338ef7',
-    iconClassName: 'text-primary',
-    valueClassName: 'text-primary-600 dark:text-primary-400',
-  },
-  unknown: {
-    chartColor: 'default',
-    ringFill: '#a1a1aa',
-    iconClassName: 'text-default-500',
-    valueClassName: 'text-default-500 dark:text-default-400',
-  },
-};
-
-export interface MonitorStatusCounts {
-  total: number;
-  up: number;
-  down: number;
-  pending: number;
-  maintenance: number;
-  unknown: number;
-  abnormal: number;
-}
+import type {
+  Heartbeat,
+  HeartbeatData,
+  MonitorGroup,
+  MonitorStatusCounts,
+  MonitorStatusKey,
+} from '@/types/monitor';
 
 export const getLatestHeartbeat = (heartbeats: Heartbeat[] | undefined) =>
   heartbeats && heartbeats.length > 0 ? heartbeats[heartbeats.length - 1] : undefined;

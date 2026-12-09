@@ -22,16 +22,31 @@ import { GithubIcon, SearchIcon } from '@/components/basic/icons';
 import { ThemeSwitch } from '@/components/basic/theme-switch';
 import { buildIconProxyUrl } from '@/utils/icon-proxy';
 import { motion } from 'framer-motion';
-import { Menu, X } from 'lucide-react';
+import { Lock, Menu, Palette, X } from 'lucide-react';
 import { useTranslations } from 'next-intl';
 import { useNodeSearch } from '../context/NodeSearchContext';
 import { usePageConfig } from '../context/PageConfigContext';
+import { useThemeSystem } from '../context/ThemeSystemContext';
 import { useConfig } from '../utils/swr';
 import { I18NSwitch } from './i18n-switch';
 
 export const Navbar = () => {
   const t = useTranslations();
   const { inputValue, setInputValue, clearSearch, isFiltering } = useNodeSearch();
+  const {
+    togglePlayground,
+    isPlaygroundOpen,
+    isAdminEnabled,
+    isAdminAuthenticated,
+    isDemoMode,
+    canCustomizeTheme,
+  } = useThemeSystem();
+  const hasThemeControl = isAdminEnabled || isDemoMode;
+  const themeControlLabel = isAdminAuthenticated
+    ? t('playground.openAction')
+    : isDemoMode
+      ? t('playground.demo.entry')
+      : t('playground.admin.unlockEntry');
   const inputRef = useRef<HTMLInputElement>(null);
 
   // shortcut key (Command+K or Ctrl+K)
@@ -171,6 +186,32 @@ export const Navbar = () => {
       </NavbarContent>
 
       <NavbarContent className="hidden sm:flex basis-1/5 sm:basis-full" justify="end">
+        {hasThemeControl ? (
+          <NavbarItem>
+            <Button
+              isIconOnly
+              variant={isPlaygroundOpen ? 'flat' : 'light'}
+              color={isPlaygroundOpen || isAdminAuthenticated ? 'primary' : 'default'}
+              className={
+                isPlaygroundOpen || isAdminAuthenticated ? 'relative' : 'relative text-default-500'
+              }
+              aria-label={themeControlLabel}
+              title={themeControlLabel}
+              onPress={togglePlayground}
+            >
+              {canCustomizeTheme ? (
+                <>
+                  <Palette size={20} />
+                  {isAdminAuthenticated ? (
+                    <span className="absolute right-1.5 top-1.5 h-1.5 w-1.5 rounded-full bg-success" />
+                  ) : null}
+                </>
+              ) : (
+                <Lock size={18} />
+              )}
+            </Button>
+          </NavbarItem>
+        ) : null}
         <NavbarItem>
           <ThemeSwitch />
         </NavbarItem>
@@ -214,6 +255,16 @@ export const Navbar = () => {
 
       <NavbarMenu className="z-60">
         {pageConfig.isShowStarButton && starButton}
+        {hasThemeControl ? (
+          <Button
+            variant="flat"
+            color={isAdminAuthenticated ? 'primary' : 'default'}
+            startContent={canCustomizeTheme ? <Palette size={16} /> : <Lock size={16} />}
+            onPress={togglePlayground}
+          >
+            {themeControlLabel}
+          </Button>
+        ) : null}
         <div className="flex flex-col gap-4">{searchInput}</div>
         <div className="mx-4 mt-4 flex flex-col gap-2" aria-label={t('navbar.mobileNav')}>
           {navItems.map((item, index) => {

@@ -140,20 +140,19 @@ export function extractPlainText(markdown: string, maxLength = 100): string {
  */
 export const getMarkdownClasses = () => {
   return `prose prose-sm dark:prose-invert max-w-none w-full [&>:first-child]:mt-0 [&>:last-child]:mb-0
-    prose-headings:text-gray-800 dark:prose-headings:text-gray-100
-    prose-p:my-3 prose-p:leading-7 prose-p:text-gray-700 dark:prose-p:text-gray-300
-    prose-a:text-blue-600 dark:prose-a:text-blue-400 prose-a:no-underline hover:prose-a:underline
+    prose-headings:text-foreground
+    prose-p:my-3 prose-p:leading-7 prose-p:text-foreground/90
+    prose-a:text-primary prose-a:no-underline hover:prose-a:underline
     prose-ul:my-3 prose-ul:list-disc prose-ul:pl-6 prose-ol:my-3 prose-ol:list-decimal prose-ol:pl-6
-    prose-li:my-1.5 prose-li:leading-7 prose-li:text-gray-700 dark:prose-li:text-gray-300
-    prose-li:marker:text-gray-400 dark:prose-li:marker:text-gray-500
-    prose-code:rounded prose-code:bg-black/5 dark:prose-code:bg-white/10 prose-code:px-1.5 prose-code:py-0.5
+    prose-li:my-1.5 prose-li:leading-7 prose-li:text-foreground/90
+    prose-li:marker:text-default-400
+    prose-code:rounded prose-code:bg-content2 prose-code:px-1.5 prose-code:py-0.5 prose-code:text-foreground
     prose-code:font-mono prose-code:text-[0.875rem] prose-code:before:content-none prose-code:after:content-none
-    prose-pre:my-4 prose-pre:overflow-x-auto prose-pre:rounded-lg prose-pre:border prose-pre:border-black/10
-    dark:prose-pre:border-white/10 prose-pre:bg-white dark:prose-pre:bg-zinc-950 prose-pre:px-4 prose-pre:py-3
-    prose-pre:font-mono prose-pre:text-[0.875rem] prose-pre:leading-6 prose-pre:text-zinc-800 dark:prose-pre:text-zinc-100
-    prose-pre:shadow-xs
-    [&_.expressive-code]:my-4 [&_.expressive-code]:overflow-hidden [&_.expressive-code]:rounded-lg
-    [&_.expressive-code]:border [&_.expressive-code]:border-black/10 dark:[&_.expressive-code]:border-white/10
-    [&_.expressive-code]:shadow-xs [&_.expressive-code_pre]:m-0 [&_.expressive-code_pre]:border-0
+    prose-pre:my-4 prose-pre:overflow-x-auto prose-pre:rounded-medium prose-pre:border prose-pre:border-divider
+    prose-pre:bg-content2 prose-pre:px-4 prose-pre:py-3
+    prose-pre:font-mono prose-pre:text-[0.875rem] prose-pre:leading-6 prose-pre:text-foreground
+    [&_.expressive-code]:my-4 [&_.expressive-code]:overflow-hidden [&_.expressive-code]:rounded-medium
+    [&_.expressive-code]:border [&_.expressive-code]:border-divider
+    [&_.expressive-code_pre]:m-0 [&_.expressive-code_pre]:border-0
     [&_.expressive-code_pre]:rounded-none`;
 };

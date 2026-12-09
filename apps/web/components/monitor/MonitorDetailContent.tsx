@@ -93,13 +93,13 @@ export function MonitorDetailContent({ monitorId }: MonitorDetailContentProps) {
         variants={pageVariants}
         className="flex flex-col items-center justify-center min-h-screen gap-4"
       >
-        <p className="text-xl text-gray-500">
+        <p className="text-xl text-default-500">
           {error instanceof Error ? error.message : t('error.monitorNotFound')}
         </p>
         <button
           type="button"
           onClick={handleBack}
-          className="px-4 py-2 text-sm text-white bg-blue-500 rounded-md hover:bg-blue-600 transition-colors"
+          className="km-control-pill px-4 py-2 text-sm text-primary-foreground bg-primary rounded-medium hover:opacity-90 transition-opacity"
         >
           {t('page.back')}
         </button>
@@ -121,7 +121,7 @@ export function MonitorDetailContent({ monitorId }: MonitorDetailContentProps) {
               <button
                 type="button"
                 onClick={handleBack}
-                className="px-4 py-2 text-sm text-gray-600 hover:text-gray-900 transition-colors"
+                className="px-3 py-1.5 text-sm text-default-500 hover:text-foreground transition-colors rounded-medium hover:bg-content2"
               >
                 ← {t('page.backMonitor')}
               </button>

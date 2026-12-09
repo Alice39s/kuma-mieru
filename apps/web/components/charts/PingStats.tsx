@@ -45,7 +45,7 @@ const SinglePingStat = ({ label, value, isHome, t }: SinglePingStatProps) => {
         t(label.full)
       )}
       :
-      <span className={clsx('font-medium', getPingColorClass(value).text)}>
+      <span className={clsx('km-numeric font-medium', getPingColorClass(value).text)}>
         {formatLatency(value)}
       </span>
     </div>

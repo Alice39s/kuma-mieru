@@ -110,5 +110,207 @@
     "backHome": "Back to home",
     "globalMessage": "The upstream status sources are currently unreachable. Please retry in a few moments.",
     "notFoundMessage": "The requested status page does not exist or is no longer available."
+  },
+  "theme": {
+    "switchLabel": "Switch theme and appearance",
+    "colorMode": "Color Mode",
+    "quickPresets": "Quick Presets",
+    "presets": {
+      "default": "Classic default dashboard theme",
+      "md3": "Dynamic Material Design 3 theme powered by HCT color space",
+      "catppuccin": "Soothing pastel hierarchy for long viewing sessions",
+      "dracula": "Deep twilight surfaces with vibrant accents",
+      "everforest": "Low-contrast warm forest palette for visual comfort",
+      "gruvbox-material": "Warm retro charcoal surfaces with crisp borders",
+      "monokai": "High-contrast classic editor palette",
+      "nord": "Calm arctic slate hierarchy with restrained accents",
+      "one-dark-pro": "Balanced modern developer palette",
+      "tokyo-night": "Midnight indigo canvas with crisp cyan and blue highlights",
+      "solarized": "Precision-calibrated symmetric light and dark palette",
+      "vesper": "Minimal high-contrast ink canvas with warm peach accents"
+    }
+  },
+  "playground": {
+    "title": "Theme Playground",
+    "openAction": "Open Theme Playground",
+    "tabs": {
+      "presets": "Presets",
+      "md3": "MD3",
+      "tokens": "Tokens",
+      "share": "Share"
+    },
+    "actions": {
+      "peek": "Peek behind drawer",
+      "undo": "Undo last change",
+      "reset": "Reset to default",
+      "resetDone": "Theme reset to site default",
+      "close": "Close Theme Playground"
+    },
+    "presets": {
+      "darkFirstHint": "{name} is designed dark-first; showing adapted light variant",
+      "switchToDark": "Use Dark",
+      "searchPlaceholder": "Search {count} presets...",
+      "clearSearch": "Clear filter",
+      "emptySearch": "No presets match your filter",
+      "categories": {
+        "all": "All",
+        "system": "System",
+        "classic": "Classic",
+        "minimal": "Minimal",
+        "editorial": "Editorial",
+        "nature": "Nature",
+        "expressive": "Expressive",
+        "retro": "Retro",
+        "windows": "Windows"
+      }
+    },
+    "md3": {
+      "seedTitle": "Dynamic Color Seed",
+      "seedDescription": "Generate Material Design 3 surfaces and tonal roles via HCT",
+      "seedLabel": "Seed Color",
+      "randomize": "Randomize",
+      "variant": "Scheme Variant",
+      "variants": {
+        "tonal-spot": "Tonal Spot",
+        "fidelity": "Fidelity",
+        "expressive": "Expressive",
+        "neutral": "Neutral"
+      },
+      "contrast": "Contrast",
+      "contrasts": {
+        "standard": "Standard",
+        "medium": "Medium",
+        "high": "High"
+      },
+      "harmonize": "Harmonize Status Colors",
+      "harmonizeHint": "Gently shift UP/DOWN/PENDING/MAINT hues toward your seed",
+      "surfaceLadder": "Surface Container Ladder"
+    },
+    "tokens": {
+      "contrastHealth": "WCAG Contrast",
+      "surfaceSection": "Surface & Accent",
+      "statusSection": "Monitor Status",
+      "geometrySection": "Geometry & Typography",
+      "resetColors": "Reset colors",
+      "resetGeometry": "Reset layout",
+      "background": "Page Background",
+      "surfaceCard": "Card Surface",
+      "foreground": "Primary Text",
+      "primary": "Primary Accent",
+      "divider": "Border & Divider",
+      "fixAa": "Fix AA",
+      "radius": "Corner Radius",
+      "radiusOptions": {
+        "none": "None",
+        "sharp": "Sharp",
+        "subtle": "Subtle",
+        "rounded": "Rounded",
+        "pill": "Pill"
+      },
+      "surfaceStyle": "Surface Elevation",
+      "surfaceOptions": {
+        "flat": "Flat",
+        "soft": "Soft",
+        "elevated": "Elevated",
+        "clay": "Clay",
+        "brutal": "Brutal"
+      },
+      "borderStyle": "Card Border",
+      "borderOptions": {
+        "none": "None",
+        "subtle": "Subtle",
+        "crisp": "Crisp",
+        "bold": "Bold"
+      },
+      "fontStyle": "Typography",
+      "fontOptions": {
+        "sans": "Sans",
+        "serif": "Serif",
+        "mono": "Mono"
+      },
+      "letterSpacing": "Letter Spacing",
+      "trackingOptions": {
+        "tight": "Tight",
+        "normal": "Normal",
+        "wide": "Wide"
+      },
+      "density": "Density",
+      "densityOptions": {
+        "compact": "Compact",
+        "default": "Default",
+        "relaxed": "Relaxed"
+      },
+      "monoNumeric": "Monospace Tabular Numbers"
+    },
+    "css": {
+      "enable": "Enable Custom CSS",
+      "escapeHint": "Press Alt+Shift+R to disable, or open ?safe=1 for Safe Mode",
+      "demoEscapeHint": "Press Alt+Shift+R to disable; external URLs are blocked in Demo Sandbox",
+      "upstreamActive": "Sanitized upstream Uptime Kuma customCSS is active",
+      "placeholder": "/* Write custom CSS using --km-*, --heroui-*, --md-sys-* or .km-* */",
+      "diagnosticsTitle": "CSS validation failed (keeping last valid stylesheet)",
+      "autocompleteHint": "Type -- or .km- for theme variables and component hooks"
+    },
+    "snippets": {
+      "glassCards": "Glass cards",
+      "pillBars": "Pill heartbeats",
+      "compactHeader": "Compact groups",
+      "hideFooter": "Hide footer"
+    },
+    "share": {
+      "linkTitle": "Share Preview Link",
+      "linkDescription": "Recipients preview your theme safely without overwriting their local settings",
+      "copyLink": "Copy Share Link",
+      "linkCopied": "Theme share link copied",
+      "exportTitle": "Export & Deployment",
+      "copyJson": "Copy JSON",
+      "downloadJson": "Download JSON",
+      "copyCss": "Copy CSS",
+      "copyEnv": "Copy .env",
+      "jsonCopied": "Theme JSON copied",
+      "cssCopied": "Compiled CSS copied",
+      "envCopied": "Environment snippet copied",
+      "importTitle": "Import Theme JSON",
+      "importPlaceholder": "Paste theme JSON payload...",
+      "importAction": "Validate & Import",
+      "imported": "Theme configuration imported",
+      "previewing": "Previewing shared theme \"{preset}\" without modifying local settings",
+      "applyLocal": "Apply Locally",
+      "applied": "Shared theme saved locally",
+      "exitPreview": "Exit Preview",
+      "invalidLink": "The shared theme link is invalid or corrupted"
+    },
+    "safeMode": {
+      "title": "Safe Mode Active",
+      "description": "Custom themes and Custom CSS are temporarily bypassed",
+      "clearCss": "Clear Custom CSS",
+      "resetAll": "Reset All",
+      "exit": "Exit Safe Mode"
+    },
+    "admin": {
+      "unlockEntry": "Unlock Admin Theme Playground",
+      "unlockTitle": "Admin Theme Unlock",
+      "unlockDescription": "Enter the configured admin token to unlock live theme preview and export deployment config. Sessions are stored in an HttpOnly signed cookie.",
+      "tokenLabel": "Admin Token",
+      "tokenPlaceholder": "Paste your KUMA_MIERU_ADMIN_TOKEN",
+      "unlockAction": "Unlock",
+      "cancel": "Cancel",
+      "unlockSuccess": "Admin Theme Playground unlocked",
+      "invalidToken": "Invalid admin token",
+      "rateLimited": "Too many attempts. Try again in {seconds}s",
+      "disabled": "Admin theme unlock is disabled on this deployment",
+      "networkError": "Unable to reach the authentication endpoint",
+      "badge": "Admin",
+      "lockAction": "Lock & Sign Out",
+      "lockedToast": "Admin session locked; restored deployment theme",
+      "deployTitle": "Stateless Preview Mode",
+      "deployDescription": "Edits preview only in your authenticated session and never write to disk. Copy the .env snippet below and redeploy to publish for all visitors."
+    },
+    "demo": {
+      "entry": "Open Theme Playground (Demo Sandbox)",
+      "badge": "Demo",
+      "deployTitle": "Demo Sandbox Mode",
+      "deployDescription": "Preview themes safely in this browser tab without server writes or admin access. Copy the .env snippet below to apply these settings to your own deployment."
+    }
   }
 }

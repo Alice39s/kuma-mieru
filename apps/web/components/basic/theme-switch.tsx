@@ -1,32 +1,43 @@
 'use client';
 
+import { useThemeSystem } from '@/components/context/ThemeSystemContext';
+import { THEME_PRESET_MAP } from '@/config/theme-presets';
+import { QUICK_THEME_PRESET_IDS } from '@/constants/theme';
 import {
   Button,
+  Dropdown as HeroUIDropdown,
   DropdownItem,
   DropdownMenu,
+  DropdownSection,
   DropdownTrigger,
-  Dropdown as HeroUIDropdown,
 } from '@heroui/react';
 import { motion } from 'framer-motion';
-import { Monitor, Moon, Sun } from 'lucide-react';
+import { Check, Monitor, Moon, Palette, Sliders, Sun } from 'lucide-react';
 import { useTranslations } from 'next-intl';
 import { useTheme } from 'next-themes';
-import { useClientSnapshot } from '../utils/client-snapshot';
+import { useSyncExternalStore } from 'react';
 
 const mode = {
   light: {
-    icon: <Sun size={22} />,
+    icon: <Sun size={18} />,
+    navIcon: <Sun size={22} />,
     text: 'mode.light',
   },
   dark: {
-    icon: <Moon size={22} />,
+    icon: <Moon size={18} />,
+    navIcon: <Moon size={22} />,
     text: 'mode.dark',
   },
   system: {
-    icon: <Monitor size={22} />,
+    icon: <Monitor size={18} />,
+    navIcon: <Monitor size={22} />,
     text: 'mode.system',
   },
 };
+
+const subscribeNoop = () => () => {};
+const getClientMounted = () => true;
+const getServerMounted = () => false;
 
 export const ThemeSwitch = ({
   radius,
@@ -35,23 +46,37 @@ export const ThemeSwitch = ({
 }) => {
   const t = useTranslations();
   const { theme, setTheme } = useTheme();
-  const mounted = useClientSnapshot(() => true, false);
+  const { config, canCustomizeTheme, setPreset, openPlayground } = useThemeSystem();
+  const mounted = useSyncExternalStore(subscribeNoop, getClientMounted, getServerMounted);
 
   const currentTheme = (theme as keyof typeof mode) || 'system';
-  const themeIcon = mode[currentTheme]?.icon || mode.system.icon;
+  const themeIcon = mode[currentTheme]?.navIcon || mode.system.navIcon;
+  const quickPresets = QUICK_THEME_PRESET_IDS.map(id => THEME_PRESET_MAP[id]);
 
   if (!mounted) {
     return (
-      <Button isIconOnly variant="light" radius={radius} className="text-default-500">
+      <Button
+        isIconOnly
+        variant="light"
+        radius={radius}
+        className="text-default-500"
+        aria-label={t('theme.switchLabel')}
+      >
         <Monitor size={22} />
       </Button>
     );
   }
 
   return (
-    <HeroUIDropdown aria-label="Switch Theme">
+    <HeroUIDropdown aria-label={t('theme.switchLabel')}>
       <DropdownTrigger>
-        <Button isIconOnly variant="light" radius={radius} className="text-default-500">
+        <Button
+          isIconOnly
+          variant="light"
+          radius={radius}
+          className="text-default-500"
+          aria-label={t('theme.switchLabel')}
+        >
           {currentTheme === 'system' ? (
             <div key={currentTheme}>{themeIcon}</div>
           ) : (
@@ -67,18 +92,66 @@ export const ThemeSwitch = ({
           )}
         </Button>
       </DropdownTrigger>
-      <DropdownMenu aria-label="Switch Theme" variant="faded">
-        {Object.entries(mode).map(([key, value]) => (
-          <DropdownItem
-            key={key}
-            startContent={<div className="w-6 h-6">{value.icon}</div>}
-            onPress={() => setTheme(key)}
-            className="flex flex-row items-center gap-2 text-default-500"
-          >
-            {t(value.text)}
-          </DropdownItem>
-        ))}
-      </DropdownMenu>
+
+      {canCustomizeTheme ? (
+        <DropdownMenu aria-label={t('theme.switchLabel')} variant="faded" className="w-56">
+          <DropdownSection title={t('theme.colorMode')} showDivider>
+            {Object.entries(mode).map(([key, value]) => (
+              <DropdownItem
+                key={key}
+                startContent={value.icon}
+                endContent={
+                  currentTheme === key ? <Check size={15} className="text-primary" /> : null
+                }
+                onPress={() => setTheme(key)}
+              >
+                {t(value.text)}
+              </DropdownItem>
+            ))}
+          </DropdownSection>
+
+          <DropdownSection title={t('theme.quickPresets')} showDivider>
+            {quickPresets.map(preset => (
+              <DropdownItem
+                key={`preset-${preset.id}`}
+                startContent={<Palette size={15} className="text-default-500" />}
+                endContent={
+                  config.preset === preset.id ? <Check size={15} className="text-primary" /> : null
+                }
+                onPress={() => setPreset(preset.id)}
+              >
+                {preset.name}
+              </DropdownItem>
+            ))}
+          </DropdownSection>
+
+          <DropdownSection>
+            <DropdownItem
+              key="open-playground"
+              color="primary"
+              startContent={<Sliders size={16} />}
+              onPress={() => openPlayground('presets')}
+            >
+              {t('playground.openAction')}
+            </DropdownItem>
+          </DropdownSection>
+        </DropdownMenu>
+      ) : (
+        <DropdownMenu aria-label={t('theme.switchLabel')} variant="faded" className="w-44">
+          {Object.entries(mode).map(([key, value]) => (
+            <DropdownItem
+              key={key}
+              startContent={value.icon}
+              endContent={
+                currentTheme === key ? <Check size={15} className="text-primary" /> : null
+              }
+              onPress={() => setTheme(key)}
+            >
+              {t(value.text)}
+            </DropdownItem>
+          ))}
+        </DropdownMenu>
+      )}
     </HeroUIDropdown>
   );
 };

@@ -38,11 +38,11 @@ function RefreshButton({ isRefreshing, onClick, children }: RefreshButtonProps) 
   return (
     <button
       type="button"
-      className={`inline-flex items-center gap-2 px-3 py-1 text-sm rounded-md transition-all duration-200
+      className={`km-control-pill inline-flex items-center gap-2 px-3 py-1.5 text-sm rounded-medium transition-colors duration-200
         ${
           isRefreshing
-            ? 'bg-gray-100 dark:bg-gray-800 text-gray-400 dark:text-gray-500 cursor-not-allowed scale-95'
-            : 'bg-gray-100 dark:bg-gray-800 hover:bg-gray-200 dark:hover:bg-gray-700 text-gray-700 dark:text-gray-300 hover:scale-105 active:scale-95'
+            ? 'bg-content2 text-default-400 cursor-not-allowed'
+            : 'bg-content2 hover:bg-content3 text-foreground'
         }`}
       onClick={onClick}
       disabled={isRefreshing}
@@ -60,10 +60,7 @@ function ControlButton({ isPaused, onClick }: ControlButtonProps) {
   return (
     <button
       type="button"
-      className="inline-flex items-center gap-2 px-3 py-1 text-sm rounded-md 
-        bg-blue-100 dark:bg-blue-900/30 hover:bg-blue-200 dark:hover:bg-blue-900/50 
-        text-blue-700 dark:text-blue-400 transition-all duration-200
-        hover:scale-105 active:scale-95"
+      className="km-control-pill inline-flex items-center gap-2 px-3 py-1.5 text-sm rounded-medium bg-primary/15 hover:bg-primary/25 text-primary transition-colors duration-200"
       onClick={onClick}
     >
       {isPaused ? (
@@ -161,19 +158,13 @@ export default function AutoRefresh({ onRefresh, interval = 60000, children }: A
 
   return (
     <>
-      <div
-        className={cn(
-          'sticky top-0 left-0 right-0',
-          'bg-background rounded-b-large',
-          'p-4 space-y-2 z-40'
-        )}
-      >
-        <div className="flex items-center gap-4 max-w-7xl mx-auto">
-          <div className="flex-1">
-            <div className="h-2 bg-gray-100 dark:bg-gray-800 rounded-full overflow-hidden transition-colors duration-300">
+      <div className={cn('km-surface-panel relative mb-4', 'p-4 space-y-2.5')}>
+        <div className="flex flex-wrap items-center gap-4 max-w-7xl mx-auto">
+          <div className="min-w-[160px] flex-1">
+            <div className="h-2 bg-default-200 rounded-full overflow-hidden transition-colors duration-300">
               <div
-                className={`h-full bg-linear-to-r from-blue-500 to-blue-400 transition-all duration-1000 
-                  ${isPaused ? 'opacity-50' : 'opacity-100'} 
+                className={`h-full bg-primary transition-all duration-1000 
+                  ${isPaused ? 'opacity-45' : 'opacity-100'} 
                   ${isRefreshing ? 'animate-pulse' : ''}`}
                 style={{
                   width: `${!isPaused ? progress : 0}%`,
@@ -191,7 +182,7 @@ export default function AutoRefresh({ onRefresh, interval = 60000, children }: A
           </div>
         </div>
 
-        <div className="flex justify-between text-sm text-gray-500 dark:text-gray-400 max-w-7xl mx-auto transition-colors duration-300">
+        <div className="km-numeric flex flex-wrap justify-between gap-2 text-xs sm:text-sm text-default-500 max-w-7xl mx-auto transition-colors duration-300">
           <div suppressHydrationWarning={true}>
             {t('lastTime', {
               time: format.dateTime(dayjs(lastRefreshTime).toDate(), {

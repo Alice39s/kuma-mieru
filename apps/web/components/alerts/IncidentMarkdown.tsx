@@ -68,15 +68,15 @@ function IncidentMarkdownAlert({ incident }: { incident: Incident }) {
           dangerouslySetInnerHTML={{ __html: htmlContent }}
         />
 
-        <div className="flex flex-col items-end gap-1 border-t border-gray-200/80 pt-3 dark:border-gray-700/70">
+        <div className="flex flex-col items-end gap-1 border-t border-divider pt-3">
           {lastUpdatedDate ? (
-            <span className="text-sm text-gray-500 dark:text-gray-400">
+            <span className="text-sm text-default-500">
               {t('updatedAt', {
                 time: format.relativeTime(dateStringToTimestamp(lastUpdatedDate), now),
               })}
             </span>
           ) : null}
-          <span className="text-sm text-gray-500 dark:text-gray-400">
+          <span className="km-numeric text-sm text-default-500">
             {t('createdAt', {
               time: format.dateTime(
                 dateStringToTimestamp(createdDate) + timezoneOffsetToMs('+00:00'),

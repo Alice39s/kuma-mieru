@@ -110,5 +110,207 @@
     "backHome": "Voltar ao início",
     "globalMessage": "As fontes de status upstream estão inacessíveis no momento. Por favor, tente novamente em alguns instantes.",
     "notFoundMessage": "A página de status solicitada não existe ou não está mais disponível."
+  },
+  "theme": {
+    "switchLabel": "Alternar tema e aparência",
+    "colorMode": "Modo de cor",
+    "quickPresets": "Temas rápidos",
+    "presets": {
+      "default": "Tema padrão clássico",
+      "md3": "Tema dinâmico Material Design 3 com espaço de cor HCT",
+      "catppuccin": "Paleta pastel suave para leitura prolongada",
+      "dracula": "Superfícies escuras com destaques vibrantes",
+      "everforest": "Paleta florestal quente de baixo contraste",
+      "gruvbox-material": "Carvão quente retrô com bordas nítidas",
+      "monokai": "Paleta clássica de editor em alto contraste",
+      "nord": "Hierarquia nórdica fria e equilibrada",
+      "one-dark-pro": "Paleta moderna equilibrada para desenvolvedores",
+      "tokyo-night": "Índigo noturno com acentos azuis nítidos",
+      "solarized": "Paleta simétrica calibrada sem ofuscamento",
+      "vesper": "Preto minimalista de alto contraste com pêssego quente"
+    }
+  },
+  "playground": {
+    "title": "Theme Playground",
+    "openAction": "Abrir Theme Playground",
+    "tabs": {
+      "presets": "Temas",
+      "md3": "MD3",
+      "tokens": "Tokens",
+      "share": "Compartilhar"
+    },
+    "actions": {
+      "peek": "Espiar página ao fundo",
+      "undo": "Desfazer",
+      "reset": "Restaurar padrão",
+      "resetDone": "Tema restaurado para o padrão do site",
+      "close": "Fechar"
+    },
+    "presets": {
+      "darkFirstHint": "{name} foi criado para modo escuro (exibindo adaptação clara)",
+      "switchToDark": "Usar escuro",
+      "searchPlaceholder": "Buscar entre {count} presets...",
+      "clearSearch": "Limpar filtro",
+      "emptySearch": "Nenhum preset encontrado",
+      "categories": {
+        "all": "Todos",
+        "system": "Sistema",
+        "classic": "Clássico",
+        "minimal": "Minimal",
+        "editorial": "Editorial",
+        "nature": "Natureza",
+        "expressive": "Expressivo",
+        "retro": "Retrô",
+        "windows": "Windows"
+      }
+    },
+    "md3": {
+      "seedTitle": "Cor semente dinâmica",
+      "seedDescription": "Gera superfícies e papéis Material Design 3 via HCT",
+      "seedLabel": "Cor semente",
+      "randomize": "Aleatório",
+      "variant": "Variante",
+      "variants": {
+        "tonal-spot": "Tonal Spot",
+        "fidelity": "Fidelity",
+        "expressive": "Expressive",
+        "neutral": "Neutral"
+      },
+      "contrast": "Contraste",
+      "contrasts": {
+        "standard": "Padrão",
+        "medium": "Médio",
+        "high": "Alto"
+      },
+      "harmonize": "Harmonizar cores de status",
+      "harmonizeHint": "Aproxima suavemente os tons de status da cor semente",
+      "surfaceLadder": "Camadas de superfície"
+    },
+    "tokens": {
+      "contrastHealth": "Contraste WCAG",
+      "surfaceSection": "Superfície e destaque",
+      "statusSection": "Status dos monitores",
+      "geometrySection": "Geometria e tipografia",
+      "resetColors": "Resetar cores",
+      "resetGeometry": "Resetar forma",
+      "background": "Fundo da página",
+      "surfaceCard": "Superfície do card",
+      "foreground": "Texto principal",
+      "primary": "Destaque principal",
+      "divider": "Borda e divisor",
+      "fixAa": "Corrigir AA",
+      "radius": "Raio das bordas",
+      "radiusOptions": {
+        "none": "Zero",
+        "sharp": "Reto",
+        "subtle": "Suave",
+        "rounded": "Arred.",
+        "pill": "Pílula"
+      },
+      "surfaceStyle": "Superfície",
+      "surfaceOptions": {
+        "flat": "Plano",
+        "soft": "Suave",
+        "elevated": "Elevado",
+        "clay": "Argila",
+        "brutal": "Brutal"
+      },
+      "borderStyle": "Borda do card",
+      "borderOptions": {
+        "none": "Nenhuma",
+        "subtle": "Sutil",
+        "crisp": "Nítida",
+        "bold": "Forte"
+      },
+      "fontStyle": "Tipografia",
+      "fontOptions": {
+        "sans": "Sans",
+        "serif": "Serif",
+        "mono": "Mono"
+      },
+      "letterSpacing": "Espaçamento",
+      "trackingOptions": {
+        "tight": "Justo",
+        "normal": "Normal",
+        "wide": "Amplo"
+      },
+      "density": "Densidade",
+      "densityOptions": {
+        "compact": "Compacta",
+        "default": "Padrão",
+        "relaxed": "Ampla"
+      },
+      "monoNumeric": "Números monoespaçados"
+    },
+    "css": {
+      "enable": "Ativar CSS personalizado",
+      "escapeHint": "Alt+Shift+R desativa na hora; use ?safe=1 para Modo Seguro",
+      "demoEscapeHint": "Alt+Shift+R desativa na hora; URLs externas são bloqueadas no sandbox de demo",
+      "upstreamActive": "customCSS sanitizado do Uptime Kuma está ativo",
+      "placeholder": "/* Use tokens --km-*, --heroui-*, --md-sys-* e classes .km-* */",
+      "diagnosticsTitle": "Erro de validação CSS (último estilo válido mantido)",
+      "autocompleteHint": "Digite -- ou .km- para autocompletar"
+    },
+    "snippets": {
+      "glassCards": "Cards translúcidos",
+      "pillBars": "Barras arredondadas",
+      "compactHeader": "Grupos compactos",
+      "hideFooter": "Ocultar rodapé"
+    },
+    "share": {
+      "linkTitle": "Compartilhar link de prévia",
+      "linkDescription": "Quem abrir vê uma prévia segura sem sobrescrever suas preferências locais",
+      "copyLink": "Copiar link",
+      "linkCopied": "Link de tema copiado",
+      "exportTitle": "Exportar e deploy",
+      "copyJson": "Copiar JSON",
+      "downloadJson": "Baixar JSON",
+      "copyCss": "Copiar CSS",
+      "copyEnv": "Copiar .env",
+      "jsonCopied": "JSON do tema copiado",
+      "cssCopied": "CSS compilado copiado",
+      "envCopied": "Variáveis .env copiadas",
+      "importTitle": "Importar JSON",
+      "importPlaceholder": "Cole o JSON do tema...",
+      "importAction": "Validar e importar",
+      "imported": "Tema importado",
+      "previewing": "Pré-visualizando tema compartilhado \"{preset}\" sem alterar seu perfil local",
+      "applyLocal": "Aplicar localmente",
+      "applied": "Tema salvo localmente",
+      "exitPreview": "Sair da prévia",
+      "invalidLink": "O link de tema compartilhado é inválido"
+    },
+    "safeMode": {
+      "title": "Modo Seguro ativo",
+      "description": "Temas personalizados e Custom CSS estão temporariamente desativados",
+      "clearCss": "Limpar Custom CSS",
+      "resetAll": "Resetar tudo",
+      "exit": "Sair"
+    },
+    "admin": {
+      "unlockEntry": "Desbloquear Playground de Temas Admin",
+      "unlockTitle": "Desbloqueio Admin",
+      "unlockDescription": "Informe o token de administrador configurado para pré-visualizar temas e exportar a configuração. A sessão usa um cookie assinado HttpOnly.",
+      "tokenLabel": "Token de Administrador",
+      "tokenPlaceholder": "Cole seu KUMA_MIERU_ADMIN_TOKEN",
+      "unlockAction": "Desbloquear",
+      "cancel": "Cancelar",
+      "unlockSuccess": "Playground de temas desbloqueado",
+      "invalidToken": "Token de administrador inválido",
+      "rateLimited": "Muitas tentativas. Tente novamente em {seconds}s",
+      "disabled": "O desbloqueio admin está desativado neste deployment",
+      "networkError": "Não foi possível conectar ao endpoint de autenticação",
+      "badge": "Admin",
+      "lockAction": "Bloquear e sair",
+      "lockedToast": "Sessão admin encerrada; tema padrão restaurado",
+      "deployTitle": "Modo de Pré-visualização Sem Estado",
+      "deployDescription": "As alterações ficam visíveis apenas na sua sessão autenticada e nunca são gravadas em disco. Copie o trecho .env abaixo e reimplante para todos os visitantes."
+    },
+    "demo": {
+      "entry": "Abrir Playground de Temas (Sandbox Demo)",
+      "badge": "Demo",
+      "deployTitle": "Modo Sandbox Demo",
+      "deployDescription": "Pré-visualize temas com segurança nesta aba sem acesso admin ou gravação no servidor. Copie o trecho .env abaixo para aplicar no seu próprio deployment."
+    }
   }
 }

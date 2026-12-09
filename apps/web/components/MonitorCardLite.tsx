@@ -53,9 +53,9 @@ export function MonitorCardLite({
       whileHover={isHome ? { y: -3, transition: { duration: 0.2 } } : {}}
     >
       <Card
-        className={clsx('w-full h-auto', isHome && 'cursor-pointer hover:shadow-md transition-all')}
+        className={clsx('km-monitor-card w-full h-auto', isHome && 'cursor-pointer transition-all')}
       >
-        <CardBody className="py-2 px-4">
+        <CardBody className="km-card-body py-2 px-4">
           <div className="flex items-center justify-between gap-2">
             <div className="flex min-w-0 flex-1 items-center gap-2">
               <StatusIcon className={clsx(statusVisual.iconClassName, 'h-5 w-5 shrink-0')} />

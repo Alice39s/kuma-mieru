@@ -5,11 +5,25 @@ import Analytics from '@/components/basic/google-analytics';
 import { Navbar } from '@/components/basic/navbar';
 import { PageTabs } from '@/components/basic/page-tabs';
 import { usePageConfig } from '@/components/context/PageConfigContext';
+import { useThemeSystem } from '@/components/context/ThemeSystemContext';
+import { SafeModeBanner } from '@/components/theme/SafeModeBanner';
+import { SharePreviewBanner } from '@/components/theme/SharePreviewBanner';
 import { useConfig } from '@/components/utils/swr';
 import type { SiteConfig } from '@/types/config';
 import type { PageTabMeta } from '@/types/page';
 import { useTheme } from 'next-themes';
-import { useEffect } from 'react';
+import dynamic from 'next/dynamic';
+import { useEffect, useState } from 'react';
+
+const LazyThemePlaygroundDrawer = dynamic(
+  () => import('@/components/theme/ThemePlaygroundDrawer').then(mod => mod.ThemePlaygroundDrawer),
+  { ssr: false }
+);
+
+const LazyAdminUnlockModal = dynamic(
+  () => import('@/components/theme/AdminUnlockModal').then(mod => mod.AdminUnlockModal),
+  { ssr: false }
+);
 
 interface AppShellProps {
   children: React.ReactNode;
@@ -20,7 +34,22 @@ interface AppShellProps {
 export function AppShell({ children, footerConfig, pageTabs }: AppShellProps) {
   const { pageId } = usePageConfig();
   const { setTheme } = useTheme();
+  const {
+    isAdminEnabled,
+    canCustomizeTheme,
+    isUnlockModalOpen,
+    isPlaygroundOpen,
+    setUpstreamCustomCss,
+  } = useThemeSystem();
   const { config: liveConfig } = useConfig();
+  const [hasOpenedUnlockModal, setHasOpenedUnlockModal] = useState(false);
+  const [hasOpenedPlayground, setHasOpenedPlayground] = useState(false);
+  if (isUnlockModalOpen && !hasOpenedUnlockModal) {
+    setHasOpenedUnlockModal(true);
+  }
+  if (isPlaygroundOpen && !hasOpenedPlayground) {
+    setHasOpenedPlayground(true);
+  }
   const resolvedFooterConfig = liveConfig?.config ?? footerConfig;
   const resolvedPageTabs = liveConfig?.pageTabs ?? pageTabs;
   const failedTabs = (resolvedPageTabs ?? []).filter(tab => tab.health === 'unavailable');
@@ -35,11 +64,17 @@ export function AppShell({ children, footerConfig, pageTabs }: AppShellProps) {
     setTheme(liveConfig.config.theme);
   }, [liveConfig?.config.theme, setTheme]);
 
+  useEffect(() => {
+    setUpstreamCustomCss(liveConfig?.config.customCSS ?? '');
+  }, [liveConfig?.config.customCSS, setUpstreamCustomCss]);
+
   return (
     <div className="relative flex flex-col min-h-screen">
       {liveConfig?.config.googleAnalyticsId ? (
         <Analytics id={liveConfig.config.googleAnalyticsId} />
       ) : null}
+      <SafeModeBanner />
+      <SharePreviewBanner />
       <Navbar />
       <PageTabs tabs={resolvedPageTabs} />
       {hasPartialFailure ? (
@@ -57,6 +92,12 @@ export function AppShell({ children, footerConfig, pageTabs }: AppShellProps) {
         {children}
       </main>
       <Footer config={resolvedFooterConfig} />
+      {isAdminEnabled && (hasOpenedUnlockModal || isUnlockModalOpen) ? (
+        <LazyAdminUnlockModal />
+      ) : null}
+      {canCustomizeTheme && (hasOpenedPlayground || isPlaygroundOpen) ? (
+        <LazyThemePlaygroundDrawer />
+      ) : null}
     </div>
   );
 }

@@ -2,7 +2,7 @@ import type { Heartbeat } from '@/types/monitor';
 import { Tab, Tabs } from '@heroui/react';
 import { AnimatePresence, motion } from 'framer-motion';
 import { useTranslations } from 'next-intl';
-import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
+import { useCallback, useEffect, useId, useMemo, useRef, useState } from 'react';
 import type { Key as ReactKey } from 'react';
 import {
   Area,
@@ -51,6 +51,9 @@ function SimplifiedChart({
   minPing: number;
   maxPing: number;
 }) {
+  const rawGradientId = useId();
+  const gradientId = `km-chart-gradient-${rawGradientId.replace(/[^a-zA-Z0-9_-]/g, '')}`;
+
   return (
     <div className="w-full h-full" style={{ height }}>
       <ResponsiveContainer width="100%" height={height}>
@@ -60,9 +63,13 @@ function SimplifiedChart({
           className="[&_.recharts-surface]:outline-none"
         >
           <defs>
-            <linearGradient id="colorGradient" x1="0" x2="0" y1="0" y2="1">
-              <stop offset="10%" stopColor={`hsl(var(--heroui-${color}-500))`} stopOpacity={0.5} />
-              <stop offset="100%" stopColor={`hsl(var(--heroui-${color}-100))`} stopOpacity={0.1} />
+            <linearGradient id={gradientId} x1="0" x2="0" y1="0" y2="1">
+              <stop offset="10%" stopColor={`hsl(var(--heroui-${color}-500))`} stopOpacity={0.45} />
+              <stop
+                offset="100%"
+                stopColor={`hsl(var(--heroui-${color}-100))`}
+                stopOpacity={0.08}
+              />
             </linearGradient>
           </defs>
           {showGrid && (
@@ -82,6 +89,7 @@ function SimplifiedChart({
             tickLine={false}
             minTickGap={30}
             interval="preserveStartEnd"
+            tick={{ fill: 'hsl(var(--heroui-default-500))' }}
             style={{
               fontSize: 'var(--heroui-font-size-tiny)',
             }}
@@ -92,6 +100,7 @@ function SimplifiedChart({
             width={60}
             axisLine={false}
             tickLine={false}
+            tick={{ fill: 'hsl(var(--heroui-default-500))' }}
             style={{
               fontSize: 'var(--heroui-font-size-tiny)',
             }}
@@ -109,7 +118,7 @@ function SimplifiedChart({
             dataKey="ping"
             stroke={`hsl(var(--heroui-${color}))`}
             strokeWidth={2}
-            fill="url(#colorGradient)"
+            fill={`url(#${gradientId})`}
             connectNulls
             activeDot={{
               stroke: `hsl(var(--heroui-${color}))`,

@@ -110,5 +110,207 @@
     "backHome": "返回首頁",
     "globalMessage": "上游狀態源目前無法訪問，請稍後再試。",
     "notFoundMessage": "請求的狀態頁面不存在或已不再可用。"
+  },
+  "theme": {
+    "switchLabel": "切換主題與外觀",
+    "colorMode": "外觀模式",
+    "quickPresets": "快捷主題",
+    "presets": {
+      "default": "預設經典主題",
+      "md3": "基於 HCT 色彩空間的 Material Design 3 動態主題",
+      "catppuccin": "柔和護眼的粉彩層級配色",
+      "dracula": "經典深紫與高飽和霓虹點綴",
+      "everforest": "低飽和護眼的自然森林紙感",
+      "gruvbox-material": "復古暖炭棕與清晰工程邊框",
+      "monokai": "經典編輯器高反差配色",
+      "nord": "冷靜克制的北歐冰藍灰層級",
+      "one-dark-pro": "平衡現代的開發工具配色",
+      "tokyo-night": "深邃夜藍與通透冷色點綴",
+      "solarized": "對稱校準的經典低眩光配色",
+      "vesper": "極簡高對比墨黑與暖橙點綴"
+    }
+  },
+  "playground": {
+    "title": "主題工作台",
+    "openAction": "開啟主題工作台",
+    "tabs": {
+      "presets": "預設",
+      "md3": "MD3",
+      "tokens": "微調",
+      "share": "分享"
+    },
+    "actions": {
+      "peek": "半透明透視頁面",
+      "undo": "復原上一步",
+      "reset": "恢復預設",
+      "resetDone": "已恢復站點預設主題",
+      "close": "關閉主題工作台"
+    },
+    "presets": {
+      "darkFirstHint": "{name} 以深色為主設計，目前展示淺色適配變體",
+      "switchToDark": "切至深色",
+      "searchPlaceholder": "搜尋 {count} 套配色預設...",
+      "clearSearch": "清除篩選",
+      "emptySearch": "找不到符合的主題預設",
+      "categories": {
+        "all": "全部",
+        "system": "系統",
+        "classic": "經典",
+        "minimal": "極簡",
+        "editorial": "暖調",
+        "nature": "自然",
+        "expressive": "潮流",
+        "retro": "復古",
+        "windows": "Windows"
+      }
+    },
+    "md3": {
+      "seedTitle": "動態色彩種子",
+      "seedDescription": "依 Material Design 3 HCT 演算法即時生成表面與角色色階",
+      "seedLabel": "種子色",
+      "randomize": "隨機靈感",
+      "variant": "配色風格",
+      "variants": {
+        "tonal-spot": "Tonal Spot",
+        "fidelity": "Fidelity",
+        "expressive": "Expressive",
+        "neutral": "Neutral"
+      },
+      "contrast": "對比度",
+      "contrasts": {
+        "standard": "標準",
+        "medium": "中等",
+        "high": "高對比"
+      },
+      "harmonize": "協調監控狀態色",
+      "harmonizeHint": "將在線/離線/維護狀態色溫和融入種子色相",
+      "surfaceLadder": "表面容器層級"
+    },
+    "tokens": {
+      "contrastHealth": "WCAG 對比度",
+      "surfaceSection": "表面與主色",
+      "statusSection": "監控狀態色",
+      "geometrySection": "圓角、材質與排版",
+      "resetColors": "重設顏色",
+      "resetGeometry": "重設幾何",
+      "background": "頁面背景",
+      "surfaceCard": "卡片表面",
+      "foreground": "主文字",
+      "primary": "主強調色",
+      "divider": "邊框與分隔線",
+      "fixAa": "修正 AA",
+      "radius": "圓角風格",
+      "radiusOptions": {
+        "none": "直角",
+        "sharp": "俐落",
+        "subtle": "微圓",
+        "rounded": "圓潤",
+        "pill": "膠囊"
+      },
+      "surfaceStyle": "表面材質",
+      "surfaceOptions": {
+        "flat": "扁平",
+        "soft": "柔和",
+        "elevated": "浮層",
+        "clay": "黏土",
+        "brutal": "硬影"
+      },
+      "borderStyle": "卡片邊框",
+      "borderOptions": {
+        "none": "無邊",
+        "subtle": "細邊",
+        "crisp": "清晰",
+        "bold": "粗框"
+      },
+      "fontStyle": "字體風格",
+      "fontOptions": {
+        "sans": "無襯線",
+        "serif": "襯線",
+        "mono": "等寬"
+      },
+      "letterSpacing": "字距微調",
+      "trackingOptions": {
+        "tight": "緊湊",
+        "normal": "標準",
+        "wide": "舒展"
+      },
+      "density": "版面密度",
+      "densityOptions": {
+        "compact": "緊湊",
+        "default": "標準",
+        "relaxed": "舒展"
+      },
+      "monoNumeric": "等寬對齊指標數字"
+    },
+    "css": {
+      "enable": "啟用自訂 CSS",
+      "escapeHint": "快捷鍵 Alt+Shift+R 可立即停用，或造訪 ?safe=1 熔斷",
+      "demoEscapeHint": "快捷鍵 Alt+Shift+R 可立即停用；展示沙箱已停用外部 URL 資源",
+      "upstreamActive": "已啟用經安全過濾的上游 Uptime Kuma Custom CSS",
+      "placeholder": "/* 支援 --km-*、--heroui-*、--md-sys-* 變數與 .km-* 類名 */",
+      "diagnosticsTitle": "CSS 校驗未通過（已保留上次合法樣式）",
+      "autocompleteHint": "輸入 -- 或 .km- 觸發主題變數與掛鉤類名自動補全"
+    },
+    "snippets": {
+      "glassCards": "毛玻璃卡片",
+      "pillBars": "膠囊心跳條",
+      "compactHeader": "緊湊分組間距",
+      "hideFooter": "隱藏頁尾"
+    },
+    "share": {
+      "linkTitle": "分享主題預覽連結",
+      "linkDescription": "透過 URL 分享目前主題；訪客會先進入預覽態，不會覆寫本地設定",
+      "copyLink": "複製分享連結",
+      "linkCopied": "已複製主題分享連結",
+      "exportTitle": "匯出與部署片段",
+      "copyJson": "複製 JSON",
+      "downloadJson": "下載 JSON",
+      "copyCss": "複製 CSS 變數",
+      "copyEnv": "複製 .env 設定",
+      "jsonCopied": "已複製主題 JSON",
+      "cssCopied": "已複製編譯後的 CSS",
+      "envCopied": "已複製站長環境變數設定",
+      "importTitle": "匯入 JSON 設定",
+      "importPlaceholder": "貼上主題 JSON 設定...",
+      "importAction": "驗證並匯入",
+      "imported": "主題設定已匯入",
+      "previewing": "正在預覽分享主題「{preset}」，尚未覆寫你的本地設定",
+      "applyLocal": "套用到本地",
+      "applied": "已儲存為本地主題",
+      "exitPreview": "退出預覽",
+      "invalidLink": "分享的主題連結無效或已損壞"
+    },
+    "safeMode": {
+      "title": "安全模式已開啟",
+      "description": "已暫時跳過所有自訂主題與 Custom CSS",
+      "clearCss": "清除自訂 CSS",
+      "resetAll": "重設全部主題",
+      "exit": "退出安全模式"
+    },
+    "admin": {
+      "unlockEntry": "解鎖管理員主題工作台",
+      "unlockTitle": "管理員主題解鎖",
+      "unlockDescription": "輸入伺服器端設定的管理員 Token 以解鎖即時主題預覽與設定匯出。工作階段透過 HttpOnly 簽章 Cookie 安全維護。",
+      "tokenLabel": "管理員 Token",
+      "tokenPlaceholder": "輸入 KUMA_MIERU_ADMIN_TOKEN",
+      "unlockAction": "解鎖",
+      "cancel": "取消",
+      "unlockSuccess": "已解鎖管理員主題工作台",
+      "invalidToken": "管理員 Token 無效",
+      "rateLimited": "嘗試次數過多，請於 {seconds} 秒後重試",
+      "disabled": "目前部署未啟用管理員主題解鎖",
+      "networkError": "無法連線至驗證介面，請稍後重試",
+      "badge": "管理員",
+      "lockAction": "鎖定並登出",
+      "lockedToast": "已鎖定管理員工作階段，並恢復部署預設主題",
+      "deployTitle": "無狀態預覽模式",
+      "deployDescription": "目前的調整僅在你的已驗證工作階段內即時預覽，伺服器不會寫入磁碟。確認後複製下方 .env 設定並重新部署即可套用至所有訪客。"
+    },
+    "demo": {
+      "entry": "開啟主題工作台（示範沙箱）",
+      "badge": "示範",
+      "deployTitle": "示範沙箱模式",
+      "deployDescription": "目前的修改僅在此瀏覽器分頁內安全預覽，不涉及管理員權限或伺服器寫入。複製下方 .env 設定即可套用到你自己的部署實例。"
+    }
   }
 }

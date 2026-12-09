@@ -11,7 +11,9 @@ import { upstreamCacheTtlMs } from '@/services/utils/common';
 import { customFetch } from '@/services/utils/fetch';
 import { buildIconProxyUrl } from '@/utils/icon-proxy';
 import { normalizeBaseUrl } from '@/utils/url';
+import type { AdminRouteBindings } from '@/types/admin';
 import { Hono } from 'hono';
+import { createAdminRoutes } from './admin-routes';
 import {
   buildPrecompressedPayload,
   createSwrCache,
@@ -201,8 +203,10 @@ async function fetchIconPayload(pageId?: string): Promise<PrecompressedPayload> 
 
 export function createApiApp(options?: { allowPrecompressedGzip?: boolean }) {
   const serveOptions = { allowPrecompressedGzip: options?.allowPrecompressedGzip ?? false };
+  const adminRoutes = createAdminRoutes();
 
-  const app = new Hono()
+  const app = new Hono<{ Bindings: AdminRouteBindings }>()
+    .route('/', adminRoutes)
     .get('/api/health', c =>
       c.json(
         {

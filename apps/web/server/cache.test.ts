@@ -165,4 +165,22 @@ describe('server/cache', () => {
     expect(ok).toBe('recovered');
     expect(attempts).toBe(2);
   });
+
+  test('case-insensitively overrides lowercase upstream Cache-Control and Vary headers', () => {
+    const payload = buildPrecompressedPayload('<html>ok</html>', 'text/html; charset=utf-8', 200, {
+      'cache-control': 'public, max-age=300, stale-while-revalidate=60',
+      vary: 'Accept-Encoding',
+    });
+
+    const res = servePrecompressed(new Request('http://localhost/'), payload, {
+      extraHeaders: {
+        'Cache-Control': 'private, no-store, no-cache, must-revalidate',
+        Vary: 'Accept-Encoding, Cookie, Accept-Language',
+      },
+      allowPrecompressedGzip: true,
+    });
+
+    expect(res.headers.get('cache-control')).toBe('private, no-store, no-cache, must-revalidate');
+    expect(res.headers.get('vary')).toBe('Accept-Encoding, Cookie, Accept-Language');
+  });
 });
