@@ -73,9 +73,10 @@ export function SystemStatusAlert() {
       )}
       style={
         {
-          backgroundColor: `hsl(var(${statusToken}) / 0.14)`,
+          '--km-banner-bg': `hsl(var(${statusToken}) / 0.14)`,
           '--km-banner-border': `hsl(var(${statusToken}) / 0.36)`,
-          backgroundImage: `linear-gradient(110deg, hsl(var(${statusToken}) / 0.18) 0%, hsl(var(${statusToken}) / 0.05) 60%, transparent 100%)`,
+          '--km-banner-accent': `hsl(var(${statusToken}))`,
+          '--km-banner-bg-image': `linear-gradient(110deg, hsl(var(${statusToken}) / 0.18) 0%, hsl(var(${statusToken}) / 0.05) 60%, transparent 100%)`,
         } as React.CSSProperties
       }
     >
@@ -85,14 +86,14 @@ export function SystemStatusAlert() {
             <div className="relative mr-3.5">
               <div
                 aria-hidden="true"
-                className="absolute -inset-1.5 rounded-full opacity-25 animate-ping"
+                className="km-status-pulse absolute -inset-1.5 rounded-full opacity-25 animate-ping"
                 style={{
                   backgroundColor: `hsl(var(${statusToken}))`,
                   animationDuration: '3s',
                 }}
               />
               <div
-                className="relative z-10 flex h-10 w-10 items-center justify-center rounded-full border"
+                className="km-status-icon-wrap relative z-10 flex h-10 w-10 items-center justify-center rounded-full border"
                 style={{
                   backgroundColor: `hsl(var(${statusToken}) / 0.18)`,
                   borderColor: `hsl(var(${statusToken}) / 0.4)`,

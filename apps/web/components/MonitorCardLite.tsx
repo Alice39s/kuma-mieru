@@ -75,7 +75,7 @@ export function MonitorCardLite({
                       size="sm"
                       variant="flat"
                       style={getTagChipStyle(monitor.tags[0].color)}
-                      className="h-5"
+                      className="km-tag-chip h-5"
                     >
                       {monitor.tags[0].name}
                     </Chip>
@@ -89,7 +89,7 @@ export function MonitorCardLite({
                                 size="sm"
                                 variant="flat"
                                 style={getTagChipStyle(tag.color)}
-                                className="h-5"
+                                className="km-tag-chip h-5"
                               >
                                 {tag.name}
                                 {tag.value ? `: ${tag.value}` : ''}
@@ -98,7 +98,7 @@ export function MonitorCardLite({
                           </div>
                         }
                       >
-                        <Chip size="sm" variant="flat" className="h-5 cursor-help">
+                        <Chip size="sm" variant="flat" className="km-tag-chip h-5 cursor-help">
                           +{monitor.tags.length - 1}
                         </Chip>
                       </Tooltip>

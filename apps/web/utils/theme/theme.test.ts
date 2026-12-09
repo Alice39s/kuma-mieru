@@ -150,6 +150,18 @@ describe('theme presets and compiler', () => {
       expect(compiledWin.attributes['data-km-preset']).toBe(winId);
       expect(compiledWin.variables['--heroui-primary']).toBeDefined();
     }
+
+    // Classic & UWP Windows eras stay sharp at the token level (XP uses top-only window corners via preset CSS)
+    for (const sharpWinId of ['win95', 'win2k', 'winxp', 'win10'] as const) {
+      const compiled = compileTheme(
+        createDefaultThemeConfig({ defaultPreset: sharpWinId }),
+        'light'
+      );
+      expect(compiled.attributes['data-km-radius']).toBe('none');
+      expect(compiled.variables['--km-radius-card']).toBe('0px');
+    }
+    const win11 = compileTheme(createDefaultThemeConfig({ defaultPreset: 'win11' }), 'light');
+    expect(win11.attributes['data-km-radius']).toBe('subtle');
   });
 
   test('MD3 engine generates standard --md-sys-color-* roles for every scheme variant', () => {

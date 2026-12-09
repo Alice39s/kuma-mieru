@@ -92,7 +92,7 @@ export function StatusBlockIndicator({
       </div>
 
       {/* 状态块 */}
-      <div className="flex gap-px md:gap-0.5 mt-2 h-3 w-[98%] justify-end items-center mx-auto rounded-sm overflow-hidden">
+      <div className="km-status-track flex gap-px md:gap-0.5 mt-2 h-3 w-[98%] justify-end items-center mx-auto rounded-sm overflow-hidden">
         {heartbeatBlocks.map(({ key, tooltipContent, blockClassName }) => (
           <CustomTooltip key={key} content={tooltipContent}>
             <div className={blockClassName} />

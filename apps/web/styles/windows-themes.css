@@ -1,0 +1,957 @@
+/*
+ * Authentic Windows Era Design System Styles
+ *
+ * Each era follows its corresponding Microsoft UI guideline:
+ * - win95 : The Windows Interface Guidelines for Software Design (1995) — Classic Win32 3D bevels
+ * - win2k : Microsoft Windows User Experience (NT 5.0, 1999) — Gradient caption, Tahoma, flat toolbars
+ * - winxp : Windows XP Visual Guidelines (Luna, 2001) — 8px top-only window corners, 0px bottom/inputs, 3px buttons
+ * - win10 : Windows 10 UWP / Fluent Design v1 (2015) — Strict 0px planar geometry, Acrylic, 2px Reveal borders
+ * - win11 : Windows 11 WinUI 3 / Fluent 2 (2021) — Mica backdrop, 8px/4px corner scale, hairline elevation borders
+ */
+
+@layer km-preset {
+  /* ==========================================================================
+     Shared Windows Era Safeguards
+     ========================================================================== */
+  [data-km-preset='win95'] .km-status-pulse,
+  [data-km-preset='win2k'] .km-status-pulse,
+  [data-km-preset='winxp'] .km-status-pulse,
+  [data-km-preset='win10'] .km-status-pulse {
+    display: none;
+  }
+
+  /* ==========================================================================
+     1. WINDOWS 95 — Classic Win32 3D Chrome (1995)
+     ========================================================================== */
+  [data-km-preset='win95'] {
+    --km-font-body:
+      'MS Sans Serif', 'Microsoft Sans Serif', Tahoma, var(--font-sans), Arial, sans-serif;
+    --win95-face: #c0c0c0;
+    --win95-light: #ffffff;
+    --win95-inner-light: #dfdfdf;
+    --win95-shadow: #808080;
+    --win95-dk-shadow: #0a0a0a;
+    --win95-caption: #000080;
+    --win95-well: #ffffff;
+    --win95-well-border: #808080;
+    --win95-caption-btns: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='50' height='14' viewBox='0 0 50 14' shape-rendering='crispEdges'%3E%3Cg%3E%3Crect x='0' y='0' width='16' height='14' fill='%23c0c0c0'/%3E%3Cpath d='M0 0h15v1H1v12H0z' fill='%23fff'/%3E%3Cpath d='M1 1h13v1H2v10H1z' fill='%23dfdfdf'/%3E%3Cpath d='M15 0h1v14H0v-1h15z' fill='%230a0a0a'/%3E%3Cpath d='M14 1h1v12H1v-1h13z' fill='%23808080'/%3E%3Crect x='4' y='10' width='6' height='2' fill='%23000'/%3E%3C/g%3E%3Cg transform='translate(16,0)'%3E%3Crect x='0' y='0' width='16' height='14' fill='%23c0c0c0'/%3E%3Cpath d='M0 0h15v1H1v12H0z' fill='%23fff'/%3E%3Cpath d='M1 1h13v1H2v10H1z' fill='%23dfdfdf'/%3E%3Cpath d='M15 0h1v14H0v-1h15z' fill='%230a0a0a'/%3E%3Cpath d='M14 1h1v12H1v-1h13z' fill='%23808080'/%3E%3Cpath d='M3 2h9v9H3V2zm1 2v6h7V4H4z' fill='%23000'/%3E%3C/g%3E%3Cg transform='translate(34,0)'%3E%3Crect x='0' y='0' width='16' height='14' fill='%23c0c0c0'/%3E%3Cpath d='M0 0h15v1H1v12H0z' fill='%23fff'/%3E%3Cpath d='M1 1h13v1H2v10H1z' fill='%23dfdfdf'/%3E%3Cpath d='M15 0h1v14H0v-1h15z' fill='%230a0a0a'/%3E%3Cpath d='M14 1h1v12H1v-1h13z' fill='%23808080'/%3E%3Cpath d='M4 3h2v1h1v1h2V4h1V3h2v1h-1v1h-1v2h1v1h1v1h-2V8H9V7H7v1H6v1H4V8h1V7h1V5H5V4H4z' fill='%23000'/%3E%3C/g%3E%3C/svg%3E");
+  }
+
+  [data-km-preset='win95'].dark {
+    --win95-face: #1c2626;
+    --win95-light: #5c7a7a;
+    --win95-inner-light: #364a4a;
+    --win95-shadow: #101717;
+    --win95-dk-shadow: #040707;
+    --win95-caption: #002375;
+    --win95-well: #0f1616;
+    --win95-well-border: #384e4e;
+    --win95-caption-btns: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='50' height='14' viewBox='0 0 50 14' shape-rendering='crispEdges'%3E%3Cg%3E%3Crect x='0' y='0' width='16' height='14' fill='%23283636'/%3E%3Cpath d='M0 0h15v1H1v12H0z' fill='%236b8e8e'/%3E%3Cpath d='M15 0h1v14H0v-1h15z' fill='%23040707'/%3E%3Crect x='4' y='10' width='6' height='2' fill='%23edf5f5'/%3E%3C/g%3E%3Cg transform='translate(16,0)'%3E%3Crect x='0' y='0' width='16' height='14' fill='%23283636'/%3E%3Cpath d='M0 0h15v1H1v12H0z' fill='%236b8e8e'/%3E%3Cpath d='M15 0h1v14H0v-1h15z' fill='%23040707'/%3E%3Cpath d='M3 2h9v9H3V2zm1 2v6h7V4H4z' fill='%23edf5f5'/%3E%3C/g%3E%3Cg transform='translate(34,0)'%3E%3Crect x='0' y='0' width='16' height='14' fill='%23283636'/%3E%3Cpath d='M0 0h15v1H1v12H0z' fill='%236b8e8e'/%3E%3Cpath d='M15 0h1v14H0v-1h15z' fill='%23040707'/%3E%3Cpath d='M4 3h2v1h1v1h2V4h1V3h2v1h-1v1h-1v2h1v1h1v1h-2V8H9V7H7v1H6v1H4V8h1V7h1V5H5V4H4z' fill='%23edf5f5'/%3E%3C/g%3E%3C/svg%3E");
+  }
+
+  [data-km-preset='win95'] body {
+    font-family: var(--km-font-body);
+  }
+
+  /* Strict 0px Win95 pixel geometry across all dashboard elements */
+  [data-km-preset='win95'][data-km-radius='none']
+    :is(
+      .km-monitor-card,
+      .km-surface-panel,
+      .km-status-banner,
+      .km-control-pill,
+      .km-tag-chip,
+      .km-star-btn,
+      .km-status-block,
+      .km-status-track,
+      .km-progress-track,
+      .km-progress-fill,
+      .km-status-icon-wrap,
+      [data-slot='input-wrapper'],
+      [role='tablist'],
+      [role='tab']
+    ):not([data-theme-playground]):not([data-theme-playground] *),
+  [data-km-preset='win95'][data-km-radius='none']
+    button:not([data-theme-playground]):not([data-theme-playground] *) {
+    border-radius: 0px;
+  }
+
+  /* Win95 3D raised chrome taskbar/menubar & status bar */
+  [data-km-preset='win95'] nav:not([data-theme-playground] *) {
+    background-color: var(--win95-face);
+    border-bottom: 1px solid var(--win95-dk-shadow);
+    box-shadow:
+      inset 0 2px 0 0 var(--win95-light),
+      inset 0 -1px 0 0 var(--win95-shadow);
+  }
+
+  [data-km-preset='win95'] footer:not([data-theme-playground] *) {
+    background-color: var(--win95-face);
+    color: hsl(var(--km-text-primary));
+    border-top: 1px solid var(--win95-light);
+    box-shadow: inset 0 1px 0 0 var(--win95-inner-light);
+  }
+
+  /* Win95 classic raised 3D window containers (4-layer pixel bevel) */
+  [data-km-preset='win95'][data-km-surface='flat'][data-km-border='bold'] .km-monitor-card,
+  [data-km-preset='win95'][data-km-surface='flat'][data-km-border='bold'] .km-surface-panel,
+  [data-km-preset='win95'][data-km-surface='flat'][data-km-border='bold'] .km-status-banner {
+    background-color: var(--win95-face);
+    background-image: none;
+    border: 0px solid transparent;
+    box-shadow:
+      inset -1px -1px 0 0 var(--win95-dk-shadow),
+      inset 1px 1px 0 0 var(--win95-inner-light),
+      inset -2px -2px 0 0 var(--win95-shadow),
+      inset 2px 2px 0 0 var(--win95-light),
+      2px 2px 0 0 rgba(0, 0, 0, 0.25);
+  }
+
+  /* Win95 solid navy (#000080) window titlebar + pixel caption buttons on each monitor card */
+  [data-km-preset='win95'][data-km-surface='flat'][data-km-border='bold'] .km-monitor-card {
+    position: relative;
+    padding-top: 24px;
+  }
+
+  [data-km-preset='win95'][data-km-surface='flat'][data-km-border='bold'] .km-monitor-card::before {
+    content: '';
+    position: absolute;
+    top: 3px;
+    left: 3px;
+    right: 3px;
+    height: 20px;
+    background: var(--win95-caption);
+    pointer-events: none;
+    z-index: 1;
+  }
+
+  [data-km-preset='win95'][data-km-surface='flat'][data-km-border='bold'] .km-monitor-card::after {
+    content: '';
+    position: absolute;
+    top: 6px;
+    right: 6px;
+    width: 50px;
+    height: 14px;
+    background-image: var(--win95-caption-btns);
+    background-repeat: no-repeat;
+    pointer-events: none;
+    z-index: 2;
+  }
+
+  /* Win95 classic solid navy group header bar */
+  [data-km-preset='win95'] .km-group-section > h2 {
+    display: flex;
+    align-items: center;
+    padding: 5px 10px;
+    font-size: 0.95rem;
+    font-weight: 700;
+    color: #ffffff;
+    background-color: var(--win95-caption);
+    box-shadow:
+      inset -1px -1px 0 0 var(--win95-dk-shadow),
+      inset 1px 1px 0 0 var(--win95-inner-light),
+      inset -2px -2px 0 0 var(--win95-shadow),
+      inset 2px 2px 0 0 var(--win95-light);
+  }
+
+  /* Win95 sunken icon well, input wells, heartbeat track, and System Monitor chart well */
+  [data-km-preset='win95'] .km-status-icon-wrap,
+  [data-km-preset='win95'] .km-status-track,
+  [data-km-preset='win95'] .km-progress-track,
+  [data-km-preset='win95'] [data-slot='input-wrapper']:not([data-theme-playground] *) {
+    background-color: var(--win95-well);
+    border: none;
+    box-shadow:
+      inset -1px -1px 0 0 var(--win95-light),
+      inset 1px 1px 0 0 var(--win95-shadow),
+      inset -2px -2px 0 0 var(--win95-inner-light),
+      inset 2px 2px 0 0 var(--win95-dk-shadow);
+  }
+
+  [data-km-preset='win95'] .km-card-body > div:last-child {
+    background-color: var(--win95-well);
+    padding: 6px 4px 2px;
+    box-shadow:
+      inset -1px -1px 0 0 var(--win95-light),
+      inset 1px 1px 0 0 var(--win95-shadow),
+      inset -2px -2px 0 0 var(--win95-inner-light),
+      inset 2px 2px 0 0 var(--win95-dk-shadow);
+  }
+
+  /* Win95 classic segmented blue block progress bar */
+  [data-km-preset='win95'] .km-progress-track {
+    height: 16px;
+    padding: 3px;
+  }
+
+  [data-km-preset='win95'] .km-progress-fill {
+    background-color: transparent;
+    background-image: repeating-linear-gradient(
+      90deg,
+      var(--win95-caption) 0 10px,
+      transparent 10px 12px
+    );
+  }
+
+  [data-km-preset='win95'].dark .km-progress-fill {
+    background-image: repeating-linear-gradient(
+      90deg,
+      hsl(var(--km-accent)) 0 10px,
+      transparent 10px 12px
+    );
+  }
+
+  /* Win95 3D raised push buttons + classic dotted focus rectangle */
+  [data-km-preset='win95'] .km-control-pill,
+  [data-km-preset='win95'] .km-star-btn,
+  [data-km-preset='win95'] nav button:not([data-theme-playground] *) {
+    background-color: var(--win95-face);
+    color: hsl(var(--km-text-primary));
+    border: none;
+    box-shadow:
+      inset -1px -1px 0 0 var(--win95-dk-shadow),
+      inset 1px 1px 0 0 var(--win95-light),
+      inset -2px -2px 0 0 var(--win95-shadow),
+      inset 2px 2px 0 0 var(--win95-inner-light);
+  }
+
+  [data-km-preset='win95'] .km-control-pill:active,
+  [data-km-preset='win95'] nav button:not([data-theme-playground] *):active {
+    box-shadow:
+      inset -1px -1px 0 0 var(--win95-light),
+      inset 1px 1px 0 0 var(--win95-dk-shadow),
+      inset -2px -2px 0 0 var(--win95-inner-light),
+      inset 2px 2px 0 0 var(--win95-shadow);
+    transform: translate(1px, 1px);
+  }
+
+  [data-km-preset='win95']
+    :where(a, button, input, [tabindex]):not([data-theme-playground] *):focus-visible {
+    outline: 1px dotted hsl(var(--km-text-primary));
+    outline-offset: -4px;
+  }
+
+  /* ==========================================================================
+     2. WINDOWS 2000 — NT 5.0 Professional Workstation (1999)
+     ========================================================================== */
+  [data-km-preset='win2k'] {
+    --km-font-body: Tahoma, 'Microsoft Sans Serif', var(--font-sans), Arial, sans-serif;
+    --win2k-face: #d4d0c8;
+    --win2k-light: #ffffff;
+    --win2k-inner-light: #eae6de;
+    --win2k-shadow: #808080;
+    --win2k-dk-shadow: #404040;
+    --win2k-caption-grad: linear-gradient(90deg, #0a246a 0%, #3a6ea5 54%, #a6caf0 100%);
+    --win2k-well: #ffffff;
+    --win2k-caption-btns: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='50' height='14' viewBox='0 0 50 14' shape-rendering='crispEdges'%3E%3Cg%3E%3Crect x='0' y='0' width='16' height='14' fill='%23d4d0c8'/%3E%3Cpath d='M0 0h15v1H1v12H0z' fill='%23fff'/%3E%3Cpath d='M15 0h1v14H0v-1h15z' fill='%23404040'/%3E%3Cpath d='M14 1h1v12H1v-1h13z' fill='%23808080'/%3E%3Crect x='4' y='10' width='6' height='2' fill='%23000'/%3E%3C/g%3E%3Cg transform='translate(16,0)'%3E%3Crect x='0' y='0' width='16' height='14' fill='%23d4d0c8'/%3E%3Cpath d='M0 0h15v1H1v12H0z' fill='%23fff'/%3E%3Cpath d='M15 0h1v14H0v-1h15z' fill='%23404040'/%3E%3Cpath d='M14 1h1v12H1v-1h13z' fill='%23808080'/%3E%3Cpath d='M3 2h9v9H3V2zm1 2v6h7V4H4z' fill='%23000'/%3E%3C/g%3E%3Cg transform='translate(34,0)'%3E%3Crect x='0' y='0' width='16' height='14' fill='%23d4d0c8'/%3E%3Cpath d='M0 0h15v1H1v12H0z' fill='%23fff'/%3E%3Cpath d='M15 0h1v14H0v-1h15z' fill='%23404040'/%3E%3Cpath d='M14 1h1v12H1v-1h13z' fill='%23808080'/%3E%3Cpath d='M4 3h2v1h1v1h2V4h1V3h2v1h-1v1h-1v2h1v1h1v1h-2V8H9V7H7v1H6v1H4V8h1V7h1V5H5V4H4z' fill='%23000'/%3E%3C/g%3E%3C/svg%3E");
+  }
+
+  [data-km-preset='win2k'].dark {
+    --win2k-face: #24282f;
+    --win2k-light: #4e5665;
+    --win2k-inner-light: #323842;
+    --win2k-shadow: #14171c;
+    --win2k-dk-shadow: #090b0e;
+    --win2k-caption-grad: linear-gradient(90deg, #0a246a 0%, #274f82 58%, #4d7bb3 100%);
+    --win2k-well: #15181e;
+    --win2k-caption-btns: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='50' height='14' viewBox='0 0 50 14' shape-rendering='crispEdges'%3E%3Cg%3E%3Crect x='0' y='0' width='16' height='14' fill='%232e333c'/%3E%3Cpath d='M0 0h15v1H1v12H0z' fill='%23596272'/%3E%3Cpath d='M15 0h1v14H0v-1h15z' fill='%23090b0e'/%3E%3Crect x='4' y='10' width='6' height='2' fill='%23e9ecf2'/%3E%3C/g%3E%3Cg transform='translate(16,0)'%3E%3Crect x='0' y='0' width='16' height='14' fill='%232e333c'/%3E%3Cpath d='M0 0h15v1H1v12H0z' fill='%23596272'/%3E%3Cpath d='M15 0h1v14H0v-1h15z' fill='%23090b0e'/%3E%3Cpath d='M3 2h9v9H3V2zm1 2v6h7V4H4z' fill='%23e9ecf2'/%3E%3C/g%3E%3Cg transform='translate(34,0)'%3E%3Crect x='0' y='0' width='16' height='14' fill='%232e333c'/%3E%3Cpath d='M0 0h15v1H1v12H0z' fill='%23596272'/%3E%3Cpath d='M15 0h1v14H0v-1h15z' fill='%23090b0e'/%3E%3Cpath d='M4 3h2v1h1v1h2V4h1V3h2v1h-1v1h-1v2h1v1h1v1h-2V8H9V7H7v1H6v1H4V8h1V7h1V5H5V4H4z' fill='%23e9ecf2'/%3E%3C/g%3E%3C/svg%3E");
+  }
+
+  [data-km-preset='win2k'] body {
+    font-family: var(--km-font-body);
+  }
+
+  [data-km-preset='win2k'][data-km-radius='none']
+    :is(
+      .km-monitor-card,
+      .km-surface-panel,
+      .km-status-banner,
+      .km-control-pill,
+      .km-tag-chip,
+      .km-star-btn,
+      .km-status-block,
+      .km-status-track,
+      .km-progress-track,
+      .km-progress-fill,
+      .km-status-icon-wrap,
+      [data-slot='input-wrapper'],
+      [role='tablist'],
+      [role='tab']
+    ):not([data-theme-playground]):not([data-theme-playground] *),
+  [data-km-preset='win2k'][data-km-radius='none']
+    button:not([data-theme-playground]):not([data-theme-playground] *) {
+    border-radius: 0px;
+  }
+
+  /* Win2k refined flat toolbar header & workstation status bar */
+  [data-km-preset='win2k'] nav:not([data-theme-playground] *) {
+    background-color: var(--win2k-face);
+    border-bottom: 1px solid var(--win2k-shadow);
+    box-shadow:
+      inset 0 1px 0 0 var(--win2k-light),
+      0 1px 0 0 var(--win2k-light);
+  }
+
+  [data-km-preset='win2k'] footer:not([data-theme-playground] *) {
+    background-color: var(--win2k-face);
+    color: hsl(var(--km-text-primary));
+    border-top: 1px solid var(--win2k-shadow);
+    box-shadow: inset 0 1px 0 0 var(--win2k-light);
+  }
+
+  /* Win2k refined 1px+1px workstation window frame with subtle NT drop shadow */
+  [data-km-preset='win2k'][data-km-surface='flat'][data-km-border='crisp'] .km-monitor-card,
+  [data-km-preset='win2k'][data-km-surface='flat'][data-km-border='crisp'] .km-surface-panel,
+  [data-km-preset='win2k'][data-km-surface='flat'][data-km-border='crisp'] .km-status-banner {
+    background-color: var(--win2k-face);
+    background-image: none;
+    border: 1px solid var(--win2k-dk-shadow);
+    border-top-color: var(--win2k-inner-light);
+    border-left-color: var(--win2k-inner-light);
+    box-shadow:
+      inset 1px 1px 0 0 var(--win2k-light),
+      inset -1px -1px 0 0 var(--win2k-shadow),
+      0 2px 4px rgba(0, 0, 0, 0.16);
+  }
+
+  /* Win2k signature horizontal gradient titlebar (#0A246A -> #A6CAF0) on cards */
+  [data-km-preset='win2k'][data-km-surface='flat'][data-km-border='crisp'] .km-monitor-card {
+    position: relative;
+    padding-top: 24px;
+  }
+
+  [data-km-preset='win2k'][data-km-surface='flat'][data-km-border='crisp']
+    .km-monitor-card::before {
+    content: '';
+    position: absolute;
+    top: 2px;
+    left: 2px;
+    right: 2px;
+    height: 20px;
+    background: var(--win2k-caption-grad);
+    pointer-events: none;
+    z-index: 1;
+  }
+
+  [data-km-preset='win2k'][data-km-surface='flat'][data-km-border='crisp'] .km-monitor-card::after {
+    content: '';
+    position: absolute;
+    top: 5px;
+    right: 5px;
+    width: 50px;
+    height: 14px;
+    background-image: var(--win2k-caption-btns);
+    background-repeat: no-repeat;
+    pointer-events: none;
+    z-index: 2;
+  }
+
+  /* Win2k signature horizontal gradient group header bar */
+  [data-km-preset='win2k'] .km-group-section > h2 {
+    display: flex;
+    align-items: center;
+    padding: 5px 10px;
+    font-size: 0.95rem;
+    font-weight: 700;
+    color: #ffffff;
+    background: var(--win2k-caption-grad);
+    border: 1px solid var(--win2k-dk-shadow);
+    border-top-color: var(--win2k-light);
+    border-left-color: var(--win2k-light);
+  }
+
+  /* Win2k crisp recessed white data panes & inputs */
+  [data-km-preset='win2k'] .km-status-icon-wrap,
+  [data-km-preset='win2k'] .km-status-track,
+  [data-km-preset='win2k'] .km-progress-track,
+  [data-km-preset='win2k'] [data-slot='input-wrapper']:not([data-theme-playground] *) {
+    background-color: var(--win2k-well);
+    border: 1px solid var(--win2k-shadow);
+    border-right-color: var(--win2k-light);
+    border-bottom-color: var(--win2k-light);
+    box-shadow: inset 1px 1px 0 0 var(--win2k-dk-shadow);
+  }
+
+  [data-km-preset='win2k'] .km-card-body > div:last-child {
+    background-color: var(--win2k-well);
+    padding: 6px 4px 2px;
+    border: 1px solid var(--win2k-shadow);
+    border-right-color: var(--win2k-light);
+    border-bottom-color: var(--win2k-light);
+  }
+
+  [data-km-preset='win2k'] .km-progress-track {
+    height: 15px;
+    padding: 2px;
+  }
+
+  [data-km-preset='win2k'] .km-progress-fill {
+    background-color: transparent;
+    background-image: repeating-linear-gradient(
+      90deg,
+      hsl(var(--km-accent)) 0 8px,
+      transparent 8px 10px
+    );
+  }
+
+  /* Win2k flat toolbar buttons (raise on hover per NT 5.0 spec) & crisp control buttons */
+  [data-km-preset='win2k'] nav button:not([data-theme-playground] *) {
+    background-color: transparent;
+    border: 1px solid transparent;
+    color: hsl(var(--km-text-primary));
+  }
+
+  @media (hover: hover) {
+    [data-km-preset='win2k'] nav button:not([data-theme-playground] *):hover {
+      background-color: var(--win2k-inner-light);
+      border-top-color: var(--win2k-light);
+      border-left-color: var(--win2k-light);
+      border-right-color: var(--win2k-shadow);
+      border-bottom-color: var(--win2k-shadow);
+    }
+  }
+
+  [data-km-preset='win2k'] .km-control-pill {
+    background-color: var(--win2k-face);
+    color: hsl(var(--km-text-primary));
+    border: 1px solid var(--win2k-dk-shadow);
+    border-top-color: var(--win2k-light);
+    border-left-color: var(--win2k-light);
+    box-shadow: inset -1px -1px 0 0 var(--win2k-shadow);
+  }
+
+  [data-km-preset='win2k'] .km-control-pill:active {
+    border-top-color: var(--win2k-dk-shadow);
+    border-left-color: var(--win2k-dk-shadow);
+    border-right-color: var(--win2k-light);
+    border-bottom-color: var(--win2k-light);
+    box-shadow: none;
+  }
+
+  /* ==========================================================================
+     3. WINDOWS XP — Luna Visual Style (2001) & Royale Noir Dark
+     Official spec: Top-only 8px window corners, strictly 0px bottom corners &
+     inputs, 3px glossy buttons with amber hover rim, blue titlebar + red close
+     ========================================================================== */
+  [data-km-preset='winxp'] {
+    --km-font-body: Tahoma, var(--font-sans), Arial, sans-serif;
+    --winxp-heading-font: 'Trebuchet MS', Tahoma, var(--font-sans), sans-serif;
+    --winxp-face: #ece9d8;
+    --winxp-pane: #ffffff;
+    --winxp-frame: #0054e3;
+    --winxp-frame-dark: #003c74;
+    --winxp-frame-glow: #428eff;
+    --winxp-input-border: #7f9db9;
+    --winxp-titlebar-grad: linear-gradient(
+      180deg,
+      #3f93ff 0%,
+      #245edb 12%,
+      #1d54d4 45%,
+      #1644bd 84%,
+      #1b50d6 100%
+    );
+    --winxp-taskpane-grad: linear-gradient(90deg, #ffffff 0%, #d6dff7 64%, #c0cff6 100%);
+    --winxp-taskpane-text: #215dc6;
+    --winxp-btn-grad: linear-gradient(180deg, #ffffff 0%, #f5f4ee 48%, #e2dfd3 100%);
+    --winxp-btn-primary-grad: linear-gradient(180deg, #54c845 0%, #3ca62d 48%, #2e8a20 100%);
+    --winxp-hover-rim: #fdd889;
+    --winxp-hover-edge: #e59700;
+    --winxp-caption-btns: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='62' height='18' viewBox='0 0 62 18'%3E%3Cdefs%3E%3ClinearGradient id='b' x1='0' y1='0' x2='0' y2='1'%3E%3Cstop offset='0' stop-color='%236cb2ff'/%3E%3Cstop offset='.5' stop-color='%232362e3'/%3E%3Cstop offset='1' stop-color='%231643b8'/%3E%3C/linearGradient%3E%3ClinearGradient id='r' x1='0' y1='0' x2='0' y2='1'%3E%3Cstop offset='0' stop-color='%23f5997d'/%3E%3Cstop offset='.48' stop-color='%23df4726'/%3E%3Cstop offset='1' stop-color='%23b5250f'/%3E%3C/linearGradient%3E%3C/defs%3E%3Cg%3E%3Crect x='.5' y='.5' width='17' height='17' rx='3' fill='url(%23b)' stroke='%23ffffff' stroke-opacity='.88'/%3E%3Crect x='4' y='12' width='7' height='2.2' fill='%23fff'/%3E%3C/g%3E%3Cg transform='translate(21,0)'%3E%3Crect x='.5' y='.5' width='17' height='17' rx='3' fill='url(%23b)' stroke='%23ffffff' stroke-opacity='.88'/%3E%3Cpath d='M4.5 4.5h9v9h-9v-9zm1.4 2.3v5.3h6.2V6.8H5.9z' fill='%23fff'/%3E%3C/g%3E%3Cg transform='translate(42,0)'%3E%3Crect x='.5' y='.5' width='17' height='17' rx='3' fill='url(%23r)' stroke='%23ffffff' stroke-opacity='.92'/%3E%3Cpath d='M5.5 5.5l7 7M12.5 5.5l-7 7' stroke='%23fff' stroke-width='2' stroke-linecap='square'/%3E%3C/g%3E%3C/svg%3E");
+  }
+
+  [data-km-preset='winxp'].dark {
+    /* Windows XP Royale Noir / Zune authentic dark theme */
+    --winxp-face: #23262e;
+    --winxp-pane: #181b22;
+    --winxp-frame: #3a4a6b;
+    --winxp-frame-dark: #0e1117;
+    --winxp-frame-glow: #5872a3;
+    --winxp-input-border: #4e6285;
+    --winxp-titlebar-grad: linear-gradient(
+      180deg,
+      #4a5263 0%,
+      #272b35 16%,
+      #1a1d24 50%,
+      #11141a 88%,
+      #252a34 100%
+    );
+    --winxp-taskpane-grad: linear-gradient(90deg, #2d3444 0%, #202532 68%, #1a1e29 100%);
+    --winxp-taskpane-text: #8ab4ff;
+    --winxp-btn-grad: linear-gradient(180deg, #3a404d 0%, #2a2f3a 50%, #20242d 100%);
+    --winxp-btn-primary-grad: linear-gradient(180deg, #f58a27 0%, #e86c00 50%, #c45400 100%);
+    --winxp-hover-rim: #f59e0b;
+    --winxp-hover-edge: #e86c00;
+    --winxp-caption-btns: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='62' height='18' viewBox='0 0 62 18'%3E%3Cdefs%3E%3ClinearGradient id='b' x1='0' y1='0' x2='0' y2='1'%3E%3Cstop offset='0' stop-color='%235a6478'/%3E%3Cstop offset='.5' stop-color='%232c323f'/%3E%3Cstop offset='1' stop-color='%231b1f28'/%3E%3C/linearGradient%3E%3ClinearGradient id='r' x1='0' y1='0' x2='0' y2='1'%3E%3Cstop offset='0' stop-color='%23f5997d'/%3E%3Cstop offset='.48' stop-color='%23df4726'/%3E%3Cstop offset='1' stop-color='%23a8230e'/%3E%3C/linearGradient%3E%3C/defs%3E%3Cg%3E%3Crect x='.5' y='.5' width='17' height='17' rx='3' fill='url(%23b)' stroke='%23aeb8cc' stroke-opacity='.72'/%3E%3Crect x='4' y='12' width='7' height='2.2' fill='%23fff'/%3E%3C/g%3E%3Cg transform='translate(21,0)'%3E%3Crect x='.5' y='.5' width='17' height='17' rx='3' fill='url(%23b)' stroke='%23aeb8cc' stroke-opacity='.72'/%3E%3Cpath d='M4.5 4.5h9v9h-9v-9zm1.4 2.3v5.3h6.2V6.8H5.9z' fill='%23fff'/%3E%3C/g%3E%3Cg transform='translate(42,0)'%3E%3Crect x='.5' y='.5' width='17' height='17' rx='3' fill='url(%23r)' stroke='%23ffffff' stroke-opacity='.85'/%3E%3Cpath d='M5.5 5.5l7 7M12.5 5.5l-7 7' stroke='%23fff' stroke-width='2' stroke-linecap='square'/%3E%3C/g%3E%3C/svg%3E");
+  }
+
+  [data-km-preset='winxp'] body {
+    font-family: var(--km-font-body);
+  }
+
+  /* XP Luna top bar: glossy royal blue gradient with crisp white text-shadow */
+  [data-km-preset='winxp'] nav:not([data-theme-playground] *) {
+    background: var(--winxp-titlebar-grad);
+    border-bottom: 2px solid var(--winxp-frame-dark);
+    box-shadow: inset 0 1px 0 0 rgba(255, 255, 255, 0.42);
+    color: #ffffff;
+  }
+
+  [data-km-preset='winxp'] nav:not([data-theme-playground] *) a:not(.km-star-btn),
+  [data-km-preset='winxp'] nav:not([data-theme-playground] *) p {
+    color: #ffffff;
+    text-shadow: 1px 1px 0 rgba(0, 18, 66, 0.72);
+  }
+
+  [data-km-preset='winxp'] nav:not([data-theme-playground] *) button {
+    color: #ffffff;
+  }
+
+  /* XP Luna window geometry: 8px top corners ONLY, strictly 0px sharp bottom corners */
+  [data-km-preset='winxp'][data-km-radius='none'] .km-monitor-card {
+    border-radius: 8px 8px 0px 0px;
+  }
+
+  [data-km-preset='winxp'][data-km-radius='none'] .km-surface-panel,
+  [data-km-preset='winxp'][data-km-radius='none'] .km-status-banner {
+    border-radius: 5px 5px 0px 0px;
+  }
+
+  /* XP inputs, list wells, status tracks: strictly 0px sharp corners; tags 2px */
+  [data-km-preset='winxp'][data-km-radius='none']
+    :is(.km-status-track, .km-status-block, [data-slot='input-wrapper']):not(
+      [data-theme-playground] *
+    ) {
+    border-radius: 0px;
+  }
+
+  [data-km-preset='winxp'][data-km-radius='none']
+    :is(.km-tag-chip, [role='tablist'], [role='tab']):not([data-theme-playground] *) {
+    border-radius: 2px;
+  }
+
+  [data-km-preset='winxp'][data-km-radius='none']
+    :is(.km-control-pill, .km-star-btn, .km-status-icon-wrap, .km-progress-track, button):not(
+      [data-theme-playground]
+    ):not([data-theme-playground] *) {
+    border-radius: 3px;
+  }
+
+  /* XP Luna authentic glossy blue window frame + beige (#ECE9D8) dialog body */
+  [data-km-preset='winxp'][data-km-surface='soft'][data-km-border='crisp'] .km-monitor-card {
+    position: relative;
+    padding-top: 28px;
+    background-color: var(--winxp-face);
+    border: 1px solid var(--winxp-frame-dark);
+    box-shadow:
+      inset 0 0 0 2px var(--winxp-frame),
+      inset 0 0 0 3px var(--winxp-frame-glow),
+      2px 3px 8px rgba(0, 26, 78, 0.2);
+  }
+
+  [data-km-preset='winxp'][data-km-surface='soft'][data-km-border='crisp']
+    .km-monitor-card::before {
+    content: '';
+    position: absolute;
+    top: 0;
+    left: 0;
+    right: 0;
+    height: 27px;
+    background: var(--winxp-titlebar-grad);
+    border-bottom: 1px solid var(--winxp-frame-dark);
+    box-shadow: inset 0 1px 0 0 rgba(255, 255, 255, 0.45);
+    pointer-events: none;
+    z-index: 1;
+  }
+
+  [data-km-preset='winxp'][data-km-surface='soft'][data-km-border='crisp'] .km-monitor-card::after {
+    content: '';
+    position: absolute;
+    top: 4px;
+    right: 6px;
+    width: 62px;
+    height: 18px;
+    background-image: var(--winxp-caption-btns);
+    background-repeat: no-repeat;
+    pointer-events: none;
+    z-index: 2;
+  }
+
+  [data-km-preset='winxp'][data-km-surface='soft'][data-km-border='crisp'] .km-surface-panel,
+  [data-km-preset='winxp'][data-km-surface='soft'][data-km-border='crisp'] .km-status-banner {
+    background-color: var(--winxp-face);
+    background-image: none;
+    border: 1px solid var(--winxp-input-border);
+    border-top: 3px solid var(--winxp-frame);
+    box-shadow:
+      inset 0 1px 0 0 rgba(255, 255, 255, 0.72),
+      0 2px 5px rgba(0, 28, 86, 0.12);
+  }
+
+  [data-km-preset='winxp'][data-km-surface='soft'][data-km-border='crisp'].dark .km-surface-panel,
+  [data-km-preset='winxp'][data-km-surface='soft'][data-km-border='crisp'].dark .km-status-banner {
+    box-shadow:
+      inset 0 1px 0 0 rgba(255, 255, 255, 0.08),
+      0 2px 6px rgba(0, 0, 0, 0.35);
+  }
+
+  /* XP white inner TabPage / ListView pane inside beige window */
+  [data-km-preset='winxp'] .km-card-body > div:last-child {
+    background-color: var(--winxp-pane);
+    border: 1px solid var(--winxp-input-border);
+    padding: 6px 4px 2px;
+  }
+
+  [data-km-preset='winxp'] .km-status-track {
+    background-color: var(--winxp-pane);
+    border: 1px solid var(--winxp-input-border);
+    padding: 1px;
+  }
+
+  /* XP Explorer Task Pane blue-white gradient group header */
+  [data-km-preset='winxp'] .km-group-section > h2 {
+    display: flex;
+    align-items: center;
+    padding: 6px 12px;
+    border-radius: 5px 5px 0px 0px;
+    font-family: var(--winxp-heading-font);
+    font-size: 1rem;
+    font-weight: 700;
+    color: var(--winxp-taskpane-text);
+    background: var(--winxp-taskpane-grad);
+    border: 1px solid rgba(255, 255, 255, 0.9);
+    border-bottom-color: var(--winxp-input-border);
+    box-shadow: 0 1px 2px rgba(0, 32, 96, 0.1);
+  }
+
+  [data-km-preset='winxp'].dark .km-group-section > h2 {
+    border-color: var(--winxp-input-border);
+  }
+
+  /* XP crisp 0px steel-blue bordered inputs */
+  [data-km-preset='winxp'] [data-slot='input-wrapper']:not([data-theme-playground] *) {
+    background-color: var(--winxp-pane);
+    color: hsl(var(--km-text-primary));
+    border: 1px solid var(--winxp-input-border);
+    box-shadow: inset 1px 1px 2px rgba(0, 0, 0, 0.09);
+  }
+
+  [data-km-preset='winxp'] [data-slot='input-wrapper']:not([data-theme-playground] *) input {
+    color: hsl(var(--km-text-primary));
+    text-shadow: none;
+  }
+
+  /* XP 3px glossy buttons + iconic orange hover inner glow */
+  [data-km-preset='winxp'] .km-control-pill,
+  [data-km-preset='winxp'] .km-star-btn {
+    background: var(--winxp-btn-grad);
+    color: hsl(var(--km-text-primary));
+    text-shadow: none;
+    border: 1px solid var(--winxp-frame-dark);
+    box-shadow: inset 0 -1px 2px rgba(0, 0, 0, 0.12);
+  }
+
+  [data-km-preset='winxp'] .km-control-pill.km-control-primary {
+    background: var(--winxp-btn-primary-grad);
+    color: #ffffff;
+    border-color: #1f6415;
+    text-shadow: 0 1px 1px rgba(0, 0, 0, 0.35);
+  }
+
+  [data-km-preset='winxp'].dark .km-control-pill.km-control-primary {
+    border-color: #8f3b00;
+  }
+
+  @media (hover: hover) {
+    [data-km-preset='winxp'] .km-control-pill:hover,
+    [data-km-preset='winxp'] .km-star-btn:hover {
+      border-color: var(--winxp-frame-dark);
+      box-shadow:
+        inset 0 0 0 2px var(--winxp-hover-rim),
+        inset 0 0 0 1px var(--winxp-hover-edge);
+    }
+  }
+
+  /* XP signature glossy green segmented progress bar */
+  [data-km-preset='winxp'] .km-progress-track {
+    height: 15px;
+    padding: 2px;
+    background-color: var(--winxp-pane);
+    border: 1px solid #686868;
+    box-shadow: inset 1px 1px 2px rgba(0, 0, 0, 0.2);
+  }
+
+  [data-km-preset='winxp'] .km-progress-fill {
+    border-radius: 1px;
+    background-color: transparent;
+    background-image:
+      repeating-linear-gradient(90deg, transparent 0 8px, var(--winxp-pane) 8px 10px),
+      linear-gradient(180deg, #aaf598 0%, #44d432 45%, #2bb81b 78%, #63e354 100%);
+  }
+
+  [data-km-preset='winxp'].dark .km-progress-fill {
+    background-image:
+      repeating-linear-gradient(90deg, transparent 0 8px, var(--winxp-pane) 8px 10px),
+      linear-gradient(180deg, #ffbe66 0%, #f07b10 48%, #c95800 80%, #ff9d3b 100%);
+  }
+
+  [data-km-preset='winxp'] footer:not([data-theme-playground] *) {
+    background-color: var(--winxp-face);
+    border-top: 1px solid var(--winxp-input-border);
+  }
+
+  /* ==========================================================================
+     4. WINDOWS 10 — UWP / Fluent Design v1 (2015–2019)
+     Official spec: Strict 0px planar geometry everywhere, zero soft shadows,
+     Acrylic nav backdrop, 2px Reveal borders, 2px TextBox frames, Light headings
+     ========================================================================== */
+  [data-km-preset='win10'] {
+    --km-font-body: 'Segoe UI', var(--font-sans), system-ui, -apple-system, sans-serif;
+  }
+
+  [data-km-preset='win10'] body {
+    font-family: var(--km-font-body);
+  }
+
+  /* Strict 0px sharp UWP corners across cards, controls, inputs, chips, progress bars */
+  [data-km-preset='win10'][data-km-radius='none']
+    :is(
+      .km-monitor-card,
+      .km-surface-panel,
+      .km-status-banner,
+      .km-control-pill,
+      .km-tag-chip,
+      .km-star-btn,
+      .km-status-block,
+      .km-status-track,
+      .km-progress-track,
+      .km-progress-fill,
+      .km-status-icon-wrap,
+      [data-slot='input-wrapper'],
+      [role='tablist'],
+      [role='tab']
+    ):not([data-theme-playground]):not([data-theme-playground] *),
+  [data-km-preset='win10'][data-km-radius='none']
+    button:not([data-theme-playground]):not([data-theme-playground] *) {
+    border-radius: 0px;
+  }
+
+  /* UWP Acrylic frosted top command bar + crisp Accent indicator bottom line */
+  [data-km-preset='win10'] nav:not([data-theme-playground] *) {
+    background-color: hsl(var(--km-surface-page) / 0.82);
+    backdrop-filter: blur(20px) saturate(125%);
+    border-bottom: 2px solid hsl(var(--km-accent));
+  }
+
+  /* UWP strict flat planar cards (no soft drop shadows) */
+  [data-km-preset='win10'][data-km-surface='flat'] .km-monitor-card,
+  [data-km-preset='win10'][data-km-surface='flat'] .km-surface-panel {
+    box-shadow: none;
+  }
+
+  /* UWP planar status banner with bold 4px left accent rail */
+  [data-km-preset='win10'][data-km-surface='flat'] .km-status-banner {
+    background-color: hsl(var(--km-surface-card));
+    background-image: none;
+    border: 1px solid hsl(var(--km-border-subtle));
+    border-left: 4px solid var(--km-banner-accent, hsl(var(--km-accent)));
+    box-shadow: none;
+  }
+
+  /* UWP Fluent v1 Reveal Highlight 2px border on hover */
+  @media (hover: hover) {
+    :where([data-km-preset='win10'][data-km-border='crisp']) .km-monitor-card:hover,
+    :where([data-km-preset='win10'][data-km-border='crisp']) .km-surface-panel:hover {
+      border-color: hsl(var(--km-accent));
+      box-shadow: inset 0 0 0 1px hsl(var(--km-accent));
+    }
+  }
+
+  /* UWP Segoe UI Light section headings with Metro 4px Accent bar */
+  [data-km-preset='win10'] .km-group-section > h2 {
+    font-weight: 300;
+    letter-spacing: -0.015em;
+    padding-left: 12px;
+    border-left: 4px solid hsl(var(--km-accent));
+    line-height: 1.25;
+  }
+
+  /* UWP signature 2px bordered sharp TextBox (turns Accent blue on focus) */
+  [data-km-preset='win10'] [data-slot='input-wrapper']:not([data-theme-playground] *) {
+    background-color: hsl(var(--km-surface-page));
+    border: 2px solid hsl(var(--km-text-primary) / 0.38);
+    box-shadow: none;
+  }
+
+  [data-km-preset='win10'] [data-slot='input-wrapper']:not([data-theme-playground] *):focus-within {
+    border-color: hsl(var(--km-accent));
+  }
+
+  /* UWP sharp 4px planar progress bar */
+  [data-km-preset='win10'] .km-progress-track {
+    height: 4px;
+    background-color: hsl(var(--km-text-primary) / 0.16);
+  }
+
+  /* UWP sharp reveal control buttons */
+  [data-km-preset='win10'] .km-control-pill {
+    border: 2px solid transparent;
+  }
+
+  @media (hover: hover) {
+    [data-km-preset='win10'] .km-control-pill:hover {
+      border-color: hsl(var(--km-text-primary) / 0.42);
+    }
+  }
+
+  /* ==========================================================================
+     5. WINDOWS 11 — WinUI 3 / Fluent 2 Design System (2021+)
+     Official spec: Wallpaper-tinted Mica backdrop, progressive corner scale
+     (8px overlays/cards, 4px controls), 1px ControlElevationBorder gradient rim,
+     2px bottom accent underline on TextBox focus, 3px rounded pill accent bar
+     ========================================================================== */
+  [data-km-preset='win11'] {
+    --km-font-body:
+      'Segoe UI Variable Text', 'Segoe UI Variable', 'Segoe UI', var(--font-sans), system-ui,
+      sans-serif;
+    --win11-mica-bg:
+      radial-gradient(ellipse 65% 45% at 10% 0%, rgba(154, 203, 255, 0.26), transparent 60%),
+      radial-gradient(ellipse 55% 45% at 90% 8%, rgba(203, 186, 255, 0.2), transparent 58%),
+      radial-gradient(ellipse 50% 40% at 50% 100%, rgba(176, 218, 255, 0.14), transparent 65%),
+      #f3f3f3;
+    --win11-card-fill: rgba(255, 255, 255, 0.78);
+    --win11-card-hover: rgba(255, 255, 255, 0.92);
+    --win11-stroke-top: rgba(0, 0, 0, 0.06);
+    --win11-stroke-bottom: rgba(0, 0, 0, 0.14);
+    --win11-control-fill: rgba(255, 255, 255, 0.72);
+    --win11-input-bottom: rgba(0, 0, 0, 0.44);
+  }
+
+  [data-km-preset='win11'].dark {
+    --win11-mica-bg:
+      radial-gradient(ellipse 65% 45% at 12% 0%, rgba(36, 94, 174, 0.24), transparent 62%),
+      radial-gradient(ellipse 55% 45% at 88% 10%, rgba(96, 62, 158, 0.18), transparent 60%),
+      radial-gradient(ellipse 50% 40% at 50% 100%, rgba(28, 74, 138, 0.12), transparent 65%),
+      #202020;
+    --win11-card-fill: rgba(255, 255, 255, 0.055);
+    --win11-card-hover: rgba(255, 255, 255, 0.085);
+    --win11-stroke-top: rgba(255, 255, 255, 0.11);
+    --win11-stroke-bottom: rgba(255, 255, 255, 0.06);
+    --win11-control-fill: rgba(255, 255, 255, 0.06);
+    --win11-input-bottom: rgba(255, 255, 255, 0.54);
+  }
+
+  /* Official WinUI 3 progressive corner radius scale: 8px containers, 4px controls */
+  [data-km-preset='win11'][data-km-radius='subtle'] .km-monitor-card,
+  [data-km-preset='win11'][data-km-radius='subtle'] .km-surface-panel,
+  [data-km-preset='win11'][data-km-radius='subtle'] .km-status-banner {
+    border-radius: 8px;
+  }
+
+  [data-km-preset='win11'][data-km-radius='subtle']
+    :is(.km-control-pill, .km-tag-chip, .km-star-btn, [role='tablist'], [role='tab']):not(
+      [data-theme-playground] *
+    ),
+  [data-km-preset='win11'][data-km-radius='subtle']
+    button:not([data-theme-playground]):not([data-theme-playground] *) {
+    border-radius: 4px;
+  }
+
+  [data-km-preset='win11'] body {
+    font-family: var(--km-font-body);
+    background: var(--win11-mica-bg);
+    background-attachment: fixed;
+  }
+
+  /* WinUI 3 Mica Alt top bar */
+  [data-km-preset='win11'] nav:not([data-theme-playground] *) {
+    background-color: hsl(var(--km-surface-page) / 0.72);
+    backdrop-filter: blur(28px) saturate(140%);
+    border-bottom: 1px solid var(--win11-stroke-top);
+  }
+
+  /* WinUI 3 translucent CardLayer with subtle 1px ControlElevationBorder */
+  [data-km-preset='win11'][data-km-surface='soft'] .km-monitor-card,
+  [data-km-preset='win11'][data-km-surface='soft'] .km-surface-panel {
+    background-color: var(--win11-card-fill);
+    backdrop-filter: blur(18px);
+    border: 1px solid var(--win11-stroke-top);
+    border-bottom-color: var(--win11-stroke-bottom);
+    box-shadow: 0 2px 4px rgba(0, 0, 0, 0.04);
+  }
+
+  [data-km-preset='win11'][data-km-surface='soft'].dark .km-monitor-card,
+  [data-km-preset='win11'][data-km-surface='soft'].dark .km-surface-panel {
+    border-color: var(--win11-stroke-bottom);
+    border-top-color: var(--win11-stroke-top);
+    box-shadow: 0 2px 6px rgba(0, 0, 0, 0.24);
+  }
+
+  @media (hover: hover) {
+    [data-km-preset='win11'][data-km-surface='soft'] .km-monitor-card:hover {
+      background-color: var(--win11-card-hover);
+      box-shadow: 0 4px 10px rgba(0, 0, 0, 0.07);
+    }
+
+    [data-km-preset='win11'][data-km-surface='soft'].dark .km-monitor-card:hover {
+      background-color: var(--win11-card-hover);
+      box-shadow: 0 6px 14px rgba(0, 0, 0, 0.32);
+    }
+  }
+
+  /* WinUI 3 4px controls with elevation border */
+  [data-km-preset='win11'][data-km-radius='subtle'] .km-control-pill {
+    border-radius: 4px;
+    background-color: var(--win11-control-fill);
+    border: 1px solid var(--win11-stroke-top);
+    border-bottom-color: var(--win11-stroke-bottom);
+  }
+
+  [data-km-preset='win11'][data-km-radius='subtle'] .km-control-pill.km-control-primary {
+    background-color: hsl(var(--km-accent));
+    color: hsl(var(--km-accent-foreground));
+    border-color: transparent;
+  }
+
+  /* WinUI 3 TextBox: 4px radius + signature 2px Accent bottom underline on focus */
+  [data-km-preset='win11'] [data-slot='input-wrapper']:not([data-theme-playground] *) {
+    border-radius: 4px;
+    background-color: var(--win11-control-fill);
+    border: 1px solid var(--win11-stroke-top);
+    border-bottom: 1px solid var(--win11-input-bottom);
+    box-shadow: none;
+  }
+
+  [data-km-preset='win11'] [data-slot='input-wrapper']:not([data-theme-playground] *):focus-within {
+    border-bottom: 2px solid hsl(var(--km-accent));
+  }
+
+  /* WinUI 3 section heading: Semibold 600 + signature 3px pill Accent indicator */
+  [data-km-preset='win11'] .km-group-section > h2 {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    font-weight: 600;
+    letter-spacing: -0.01em;
+  }
+
+  [data-km-preset='win11'] .km-group-section > h2::before {
+    content: '';
+    display: inline-block;
+    width: 3px;
+    height: 18px;
+    border-radius: 9999px;
+    background-color: hsl(var(--km-accent));
+    flex-shrink: 0;
+  }
+
+  /* WinUI 3 slender 3px rounded progress rail */
+  [data-km-preset='win11'] .km-progress-track {
+    height: 4px;
+    border-radius: 9999px;
+    background-color: hsl(var(--km-text-primary) / 0.12);
+  }
+
+  [data-km-preset='win11'] .km-progress-fill {
+    border-radius: 9999px;
+  }
+}
