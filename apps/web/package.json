@@ -45,7 +45,7 @@
     "@heroui/theme": "2.4.26",
     "@kuma-mieru/theme": "workspace:*",
     "@lezer/highlight": "^1.2.1",
-    "@material/material-color-utilities": "^0.3.0",
+    "@material/material-color-utilities": "^0.4.0",
     "@mdx-js/mdx": "^3.1.1",
     "@mdx-js/react": "^3.1.1",
     "@next/bundle-analyzer": "^16.5.1",
@@ -95,7 +95,7 @@
   },
   "devDependencies": {
     "@kuma-mieru/tsconfig": "workspace:*",
-    "@react-types/shared": "3.37.0",
+    "@react-types/shared": "3.37.1",
     "@tailwindcss/typography": "^0.5.20",
     "@types/bun": "^1.4.5",
     "@types/node": "26.6.11",
