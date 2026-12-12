@@ -4,7 +4,7 @@ import { parseErrorDetails } from '@/app/lib/error-details';
 import { Footer } from '@/components/Footer';
 import { ErrorStackTrace } from '@/components/error/ErrorStackTrace';
 import enUS from '@/messages/en-US.json';
-import { defaultLocale, locales, type Locale } from '@/utils/i18n/config';
+import { defaultLocale, getLocaleDirection, locales, type Locale } from '@/utils/i18n/config';
 import { loadMessages } from '@/utils/i18n/messages';
 import { resolveLocaleFromCandidates } from '@/utils/i18n/resolve-locale';
 import {
@@ -22,6 +22,7 @@ import {
   FlagJp,
   FlagKr,
   FlagRu,
+  FlagSa,
   FlagTw,
   FlagUs,
 } from '@sankyu/react-circle-flags';
@@ -39,6 +40,7 @@ const flagComponents: Record<string, React.ComponentType<{ width?: number; heigh
   KR: FlagKr,
   RU: FlagRu,
   FR: FlagFr,
+  SA: FlagSa,
 };
 
 const subscribeToLanguageChange = (onLanguageChange: () => void) => {
@@ -194,7 +196,7 @@ export default function GlobalError({ error, reset }: { error: Error; reset: () 
   );
 
   return (
-    <html lang={lang} className={isDark ? 'dark' : undefined}>
+    <html lang={lang} dir={getLocaleDirection(lang)} className={isDark ? 'dark' : undefined}>
       <body className="min-h-screen bg-background text-foreground font-sans antialiased">
         <div className="relative flex min-h-screen flex-col">
           <main className="container mx-auto flex max-w-2xl grow items-center justify-center px-4 py-12 sm:px-6 sm:py-16">
