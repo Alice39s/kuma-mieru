@@ -18,7 +18,7 @@
     "@fumadocs/language": "^0.2.22",
     "@kuma-mieru/theme": "workspace:*",
     "fumadocs-core": "16.19.11",
-    "fumadocs-mdx": "15.6.6",
+    "fumadocs-mdx": "16.1.2",
     "fumadocs-ui": "npm:@fumadocs/base-ui@16.17.8",
     "lucide-react": "^1.89.0",
     "mermaid": "^12.4.1",
