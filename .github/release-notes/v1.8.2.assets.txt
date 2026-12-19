@@ -1,0 +1,4 @@
+docs/releases/v1.8.2/01-kuma-mieru.png
+docs/releases/v1.8.2/02-dashboard.png
+docs/releases/v1.8.2/03-search.png
+docs/releases/v1.8.2/04-tab-icons.png
