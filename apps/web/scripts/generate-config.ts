@@ -200,6 +200,8 @@ async function generateConfig() {
 
     const isEditThisPage = getBooleanWithSource('KUMA_MIERU_EDIT_THIS_PAGE', false);
     const isShowStarButton = getBooleanWithSource('KUMA_MIERU_SHOW_STAR_BUTTON', true);
+    const isShowNetlifyBadge =
+      process.env.KUMA_MIERU_SHOW_NETLIFY_BADGE?.trim().toLowerCase() === 'true';
 
     const rawDefaultTheme = process.env[THEME_ENV_KEYS.defaultTheme]?.trim().toLowerCase();
     const rawMd3Seed = process.env[THEME_ENV_KEYS.md3Seed]?.trim();
@@ -289,6 +291,7 @@ async function generateConfig() {
       `[env] - isShowStarButton: ${isShowStarButton.value}` +
         (isShowStarButton.source ? ` [${isShowStarButton.source}]` : '')
     );
+    console.log(`[env] - isShowNetlifyBadge: ${isShowNetlifyBadge}`);
     console.log(
       `[env] - theme: preset=${themeDeployment.defaultPreset}, md3Seed=${themeDeployment.md3Seed}, md3Variant=${themeDeployment.md3Variant}, customCssLength=${themeDeployment.customCss.length}, allowUpstreamCustomCss=${themeDeployment.allowUpstreamCustomCss}`
     );
@@ -332,6 +335,7 @@ async function generateConfig() {
       isPlaceholder: false,
       isEditThisPage: isEditThisPage.value,
       isShowStarButton: isShowStarButton.value,
+      isShowNetlifyBadge,
       theme: themeDeployment,
     });
 

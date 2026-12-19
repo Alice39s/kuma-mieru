@@ -20,6 +20,7 @@ import {
   servePrecompressed,
   type PrecompressedPayload,
 } from './cache';
+import { applyNetlifyCache, ICON_CACHE_HEADERS, SHARED_API_HEADERS } from './public-cache';
 
 const NO_STORE_HEADERS: Record<string, string> = {
   'Cache-Control': 'no-store, no-cache, must-revalidate, proxy-revalidate',
@@ -27,17 +28,9 @@ const NO_STORE_HEADERS: Record<string, string> = {
   Expires: '0',
 };
 
-const SHARED_API_HEADERS: Record<string, string> = {
-  'Cache-Control': 'public, s-maxage=60, stale-while-revalidate=30',
-};
-
-const ICON_CACHE_HEADERS: Record<string, string> = {
-  'Cache-Control': 'public, max-age=300, s-maxage=300, stale-while-revalidate=600',
-};
-
 const FALLBACK_ICON = '/icon.svg';
 const MAX_ICON_SIZE = 2 * 1024 * 1024;
-const FALLBACK_ICON_PATH = join(process.cwd(), 'public', 'icon.svg');
+const FALLBACK_ICON_PATH = join(process.cwd(), 'public', 'kuma', 'brand.svg');
 
 const fallbackIconPromise: Promise<PrecompressedPayload | null> = readFile(FALLBACK_ICON_PATH)
   .then(buf => {
@@ -166,6 +159,7 @@ async function fetchIconPayload(pageId?: string): Promise<PrecompressedPayload> 
 
     const upstreamResponse = await customFetch(targetUrl, {
       headers: { Accept: 'image/*,*/*;q=0.8' },
+      maxResponseBytes: MAX_ICON_SIZE,
       timeout: 10000,
     });
     if (!upstreamResponse.ok) {
@@ -176,8 +170,7 @@ async function fetchIconPayload(pageId?: string): Promise<PrecompressedPayload> 
     }
 
     const contentType = upstreamResponse.headers['content-type'] || '';
-    const contentLength = Number(upstreamResponse.headers['content-length'] || '0');
-    if (!contentType.startsWith('image/') || contentLength > MAX_ICON_SIZE) {
+    if (!contentType.startsWith('image/')) {
       return (
         fallback ??
         buildPrecompressedPayload('', 'image/svg+xml', 404, { 'Cache-Control': 'no-store' })
@@ -185,13 +178,6 @@ async function fetchIconPayload(pageId?: string): Promise<PrecompressedPayload> 
     }
 
     const data = await upstreamResponse.arrayBuffer();
-    if (data.byteLength > MAX_ICON_SIZE) {
-      return (
-        fallback ??
-        buildPrecompressedPayload('', 'image/svg+xml', 404, { 'Cache-Control': 'no-store' })
-      );
-    }
-
     return buildPrecompressedPayload(new Uint8Array(data), contentType, 200, ICON_CACHE_HEADERS);
   } catch {
     return (
@@ -201,12 +187,19 @@ async function fetchIconPayload(pageId?: string): Promise<PrecompressedPayload> 
   }
 }
 
-export function createApiApp(options?: { allowPrecompressedGzip?: boolean }) {
+export function createApiApp(options?: { allowPrecompressedGzip?: boolean; netlify?: boolean }) {
   const serveOptions = { allowPrecompressedGzip: options?.allowPrecompressedGzip ?? false };
   const adminRoutes = createAdminRoutes();
 
-  const app = new Hono<{ Bindings: AdminRouteBindings }>()
-    .route('/', adminRoutes)
+  const router = new Hono<{ Bindings: AdminRouteBindings }>().route('/', adminRoutes);
+  if (options?.netlify) {
+    router.use('/api/*', async (c, next) => {
+      await next();
+      applyNetlifyCache(c.req.method, c.req.path, c.res);
+    });
+  }
+
+  const app = router
     .get('/api/health', c =>
       c.json(
         {
@@ -279,14 +272,19 @@ export function createApiApp(options?: { allowPrecompressedGzip?: boolean }) {
     })
     .get('/api/icon', async c => {
       const pageId = c.req.query('pageId') ?? undefined;
-      const canonicalPageId = resolveCanonicalPageId(pageId) ?? resolveCanonicalPageId();
-      const cacheKey = canonicalPageId ?? '__fallback__';
+      const canonicalPageId = resolveCanonicalPageId(pageId);
+      const cacheKey = canonicalPageId ?? resolveCanonicalPageId() ?? '__fallback__';
       const payload = await iconResponseCache.get(cacheKey, () =>
         fetchIconPayload(canonicalPageId ?? undefined)
       );
-      return servePrecompressed(c.req.raw, payload, serveOptions);
+      return servePrecompressed(
+        c.req.raw,
+        payload,
+        canonicalPageId ? serveOptions : { ...serveOptions, extraHeaders: NO_STORE_HEADERS }
+      );
     })
     .get('/api/manage-status-page', c => {
+      c.header('Cache-Control', 'no-store');
       const pageId = c.req.query('pageId') ?? undefined;
       const config = getConfig(pageId) ?? getConfig();
       if (!config || !config.isEditThisPage) {
@@ -304,7 +302,10 @@ export function createApiApp(options?: { allowPrecompressedGzip?: boolean }) {
 }
 
 /** Used by Next.js route handlers (lets Vercel/Next.js edge handle transport compression). */
-export const apiApp = createApiApp({ allowPrecompressedGzip: false });
+export const apiApp = createApiApp({
+  allowPrecompressedGzip: false,
+  netlify: process.env.NETLIFY === 'true',
+});
 
 /** Used by the standalone Bun gateway (serves precompressed gzip buffers directly). */
 export const directApiApp = createApiApp({ allowPrecompressedGzip: true });

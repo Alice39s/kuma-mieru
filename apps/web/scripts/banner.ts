@@ -145,6 +145,11 @@ const configGroups: ConfigGroup[] = [
         value: generatedConfig?.isShowStarButton,
         defaultValue: 'true (Default)',
       },
+      {
+        name: 'KUMA_MIERU_SHOW_NETLIFY_BADGE',
+        value: generatedConfig?.isShowNetlifyBadge,
+        defaultValue: 'false (Default)',
+      },
     ],
   },
   {

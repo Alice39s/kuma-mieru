@@ -26,6 +26,7 @@ export const generatedConfigSchema = object({
   isPlaceholder: boolean(),
   isEditThisPage: boolean(),
   isShowStarButton: boolean(),
+  isShowNetlifyBadge: optional(boolean(), false),
   theme: optional(themeDeploymentConfigSchema),
 });
 

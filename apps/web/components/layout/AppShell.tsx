@@ -32,7 +32,7 @@ interface AppShellProps {
 }
 
 export function AppShell({ children, footerConfig, pageTabs }: AppShellProps) {
-  const { pageId } = usePageConfig();
+  const { pageId, isShowNetlifyBadge } = usePageConfig();
   const { setTheme } = useTheme();
   const {
     isAdminEnabled,
@@ -88,10 +88,13 @@ export function AppShell({ children, footerConfig, pageTabs }: AppShellProps) {
           </div>
         </div>
       ) : null}
-      <main key={pageId} className="container mx-auto max-w-7xl pt-4 px-6 grow fade-in-soft">
+      <main
+        key={pageId}
+        className="container mx-auto max-w-7xl pt-4 px-3 sm:px-6 grow fade-in-soft"
+      >
         {children}
       </main>
-      <Footer config={resolvedFooterConfig} />
+      <Footer config={resolvedFooterConfig} showNetlifyBadge={isShowNetlifyBadge} />
       {isAdminEnabled && (hasOpenedUnlockModal || isUnlockModalOpen) ? (
         <LazyAdminUnlockModal />
       ) : null}
