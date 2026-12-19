@@ -17,7 +17,17 @@ export const getMonitorStatusKey = (status?: Heartbeat['status']): MonitorStatus
   return 'unknown';
 };
 
-export const isAbnormalMonitorStatus = (status: MonitorStatusKey) => status !== 'up';
+export type SystemStatus = MonitorStatusKey | 'warning';
+
+export function getSystemStatus(counts: MonitorStatusCounts): SystemStatus {
+  if (counts.total === 0) return 'unknown';
+  if (counts.down === counts.total) return 'down';
+  if (counts.down > 0) return 'warning';
+  if (counts.pending > 0) return 'pending';
+  if (counts.unknown > 0) return 'unknown';
+  if (counts.maintenance > 0) return 'maintenance';
+  return 'up';
+}
 
 export const calculateMonitorStatusCounts = (
   monitorGroups: MonitorGroup[],
@@ -38,16 +48,11 @@ export const calculateMonitorStatusCounts = (
     pending: 0,
     maintenance: 0,
     unknown: 0,
-    abnormal: 0,
   };
 
   monitorIds.forEach(monitorId => {
     const currentStatus = getMonitorStatusKey(getLatestHeartbeat(heartbeatList[monitorId])?.status);
     counts[currentStatus] += 1;
-
-    if (isAbnormalMonitorStatus(currentStatus)) {
-      counts.abnormal += 1;
-    }
   });
 
   return counts;

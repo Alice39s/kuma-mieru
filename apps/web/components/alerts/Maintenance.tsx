@@ -4,8 +4,7 @@ import { ExpandableAlert } from '@/components/alerts/ExpandableAlert';
 import { extractPlainText, getMarkdownClasses, useMarkdown } from '@/components/utils/markdown';
 import type { Maintenance } from '@/types/config';
 import { Card, CardBody, Chip, Progress } from '@heroui/react';
-import clsx from 'clsx';
-import { AlertCircle, Calendar, Clock, Timer, Wrench } from 'lucide-react';
+import { Calendar, CalendarClock, Clock, Timer } from 'lucide-react';
 import { useFormatter, useNow, useTranslations } from 'next-intl';
 import type { DateTimeFormatOptions } from 'next-intl';
 import { useMemo } from 'react';
@@ -32,22 +31,20 @@ function MaintenanceScheduleCard({
 
   if (!timeline) return null;
 
-  const cardTone = isActive ? 'border-warning/35 bg-warning/10' : 'border-primary/35 bg-primary/10';
-
   return (
-    <Card className={clsx('km-surface-panel border shadow-none', cardTone)}>
+    <Card className="km-surface-panel border shadow-none border-primary/35 bg-primary/10">
       <CardBody className="p-4">
         <div className="mb-4 flex items-center justify-between gap-2">
           <div className="flex items-center gap-2">
             {isActive ? (
-              <Timer className="h-4 w-4 text-warning" />
+              <Timer className="h-4 w-4 text-primary" />
             ) : (
               <Clock className="h-4 w-4 text-primary" />
             )}
             <span className="text-sm font-semibold text-foreground">{statusTitle}</span>
           </div>
           {isActive ? (
-            <Chip size="sm" color="warning" variant="flat" className="km-numeric">
+            <Chip size="sm" color="primary" variant="flat" className="km-numeric">
               {timeline.progressPercent}%
             </Chip>
           ) : null}
@@ -69,14 +66,19 @@ function MaintenanceScheduleCard({
           {isActive ? (
             <div className="space-y-2">
               <div className="flex items-center justify-between">
-                <span className="text-sm font-medium text-warning">{t('Progress')}</span>
-                <span className="text-sm text-warning">
+                <span className="text-sm font-medium">{t('Progress')}</span>
+                <span className="text-sm">
                   {t('EndsIn', {
                     time: format.relativeTime(timeline.endTime, now),
                   })}
                 </span>
               </div>
-              <Progress value={timeline.progressPercent} color="warning" className="h-3" />
+              <Progress
+                aria-label={t('Progress')}
+                value={timeline.progressPercent}
+                color="primary"
+                className="h-3"
+              />
             </div>
           ) : (
             <div className="pt-1 text-sm font-medium text-primary">
@@ -114,8 +116,7 @@ function MaintenanceAlert({ maintenance }: { maintenance: Maintenance }) {
   }, [isActive, isScheduled, t]);
 
   const statusTitle = `${statusText}: ${maintenance.title}`;
-  const alertColor = isActive ? 'warning' : 'default';
-  const StatusIcon = isActive ? Wrench : AlertCircle;
+  const alertColor = isActive ? 'primary' : 'default';
 
   const previewText = maintenance.description
     ? extractPlainText(maintenance.description, 150)
@@ -129,7 +130,7 @@ function MaintenanceAlert({ maintenance }: { maintenance: Maintenance }) {
       preview={previewText}
       color={alertColor}
       className="mb-8"
-      icon={<StatusIcon className="h-4 w-4" />}
+      icon={<CalendarClock aria-hidden="true" className="size-5 shrink-0 self-center" />}
     >
       <div className="space-y-4">
         <MaintenanceScheduleCard

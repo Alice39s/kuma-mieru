@@ -1,10 +1,12 @@
 'use client';
 import { parseErrorDetails } from '@/app/lib/error-details';
 import { Footer } from '@/components/Footer';
+import { KumaMark } from '@/components/basic/KumaMark';
 import { I18NSwitch } from '@/components/basic/i18n-switch';
 import { ErrorStackTrace } from '@/components/error/ErrorStackTrace';
+import { kumaIcon } from '@/utils/kuma-icon';
 import { Button, Card, CardBody, CardFooter, CardHeader, Divider } from '@heroui/react';
-import { AlertTriangle, Home, RotateCw, Server } from 'lucide-react';
+import { Home, RotateCw, Server } from 'lucide-react';
 import { useTranslations } from 'next-intl';
 import Link from 'next/link';
 import { useRouter } from 'next/navigation';
@@ -56,6 +58,7 @@ export default function ErrorPage({ error, reset }: ErrorPageProps) {
 
   return (
     <div className="relative flex min-h-screen flex-col">
+      <link rel="icon" href={kumaIcon('down')} />
       <main
         role="alert"
         className="container mx-auto flex max-w-2xl grow items-center justify-center px-4 py-12 sm:px-6 sm:py-16"
@@ -63,9 +66,7 @@ export default function ErrorPage({ error, reset }: ErrorPageProps) {
         <Card className="w-full border-danger/20 bg-danger/15 shadow-medium">
           <CardHeader className="flex items-start justify-between gap-3 px-6 pb-0 pt-6">
             <div className="flex gap-3">
-              <div className="flex h-10 w-10 shrink-0 items-center justify-center rounded-full bg-danger/10 text-danger">
-                <AlertTriangle size={24} aria-hidden="true" />
-              </div>
+              <KumaMark pose="down" size={52} />
               <div className="flex min-w-0 flex-col">
                 <h1 className="text-xl font-bold text-danger">{resolvedTitle}</h1>
                 <p className="text-small text-default-500">{t('diagnostics')}</p>

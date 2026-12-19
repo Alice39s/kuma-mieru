@@ -73,6 +73,7 @@
     "system": "Système"
   },
   "noData": "Aucune donnée disponible",
+  "noLatencyData": "Aucune mesure de latence",
   "safariWarning": "Le navigateur Safari n'est pas encore pris en charge",
   "view": {
     "switchToLite": "Passer en vue simplifiée",
@@ -95,6 +96,8 @@
     "systemNormal": "Tous les systèmes sont opérationnels",
     "systemWarning": "Dégradation partielle du service détectée",
     "systemError": "Défaillance critique du système",
+    "systemPending": "Nouvelle tentative de vérification",
+    "systemMaintenance": "Services en maintenance",
     "systemUnknown": "Statut du système indisponible"
   },
   "errorPage": {

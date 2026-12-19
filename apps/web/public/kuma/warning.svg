@@ -1,0 +1,27 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 128 128">
+  <title>Kuma Mieru · Degraded</title>
+  <defs>
+    <clipPath id="window">
+      <circle cx="64" cy="64" r="56"/>
+    </clipPath>
+  </defs>
+  <circle cx="64" cy="64" r="62" fill="#e66815"/>
+  <g clip-path="url(#window)">
+    <g transform="translate(12 10) scale(.9) rotate(-23 62 80)" fill="#fffdfa">
+      <circle cx="25" cy="57" r="17"/>
+      <circle cx="84" cy="58" r="17"/>
+      <circle cx="25" cy="57" r="9" fill="#ffc490"/>
+      <circle cx="84" cy="58" r="9" fill="#ffc490"/>
+      <path d="M0 130V96C0 69 19 50 53 50S106 71 106 98V138Z"/>
+      <g fill="#432839">
+        <path d="M30 65L41 60M82 60L93 65" stroke="#432839" stroke-width="4.5" stroke-linecap="round"/>
+        <ellipse cx="41" cy="77" rx="6" ry="7.5"/>
+        <ellipse cx="83" cy="77" rx="6" ry="7.5"/>
+        <ellipse cx="62" cy="88" rx="16" ry="13" fill="#ffead8"/>
+        <path d="M53 82Q53 77 62 77T71 82Q71 88 62 88T53 82Z"/>
+        <circle cx="62" cy="95" r="4.5"/>
+      </g>
+    </g>
+  </g>
+  <path d="M21 37H33L41 20L49 46L57 32H67" fill="none" stroke="#fffae7" stroke-width="7.5" stroke-linecap="round" stroke-linejoin="round"/>
+</svg>

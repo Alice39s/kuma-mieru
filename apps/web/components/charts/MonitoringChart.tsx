@@ -213,7 +213,7 @@ export function MonitoringChart({
   if (!filteredData.length) {
     return (
       <div className="w-full h-50 flex items-center justify-center text-default-500">
-        {t('noData')}
+        {t(heartbeats.length ? 'noLatencyData' : 'noData')}
       </div>
     );
   }

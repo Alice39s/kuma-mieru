@@ -73,6 +73,7 @@
     "system": "システム"
   },
   "noData": "データがありません",
+  "noLatencyData": "応答時間の記録がありません",
   "safariWarning": "Safari ブラウザはまだサポートされていません",
   "view": {
     "switchToLite": "簡易表示に切り替え",
@@ -95,6 +96,8 @@
     "systemNormal": "すべてのサービスが正常に稼働しています",
     "systemWarning": "一部サービスに障害が発生しています",
     "systemError": "システムに重大障害が発生しました",
+    "systemPending": "稼働確認を再試行しています",
+    "systemMaintenance": "サービスのメンテナンス中です",
     "systemUnknown": "システム状態を確認できません"
   },
   "errorPage": {

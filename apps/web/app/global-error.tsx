@@ -2,11 +2,13 @@
 
 import { parseErrorDetails } from '@/app/lib/error-details';
 import { Footer } from '@/components/Footer';
+import { KumaMark } from '@/components/basic/KumaMark';
 import { ErrorStackTrace } from '@/components/error/ErrorStackTrace';
 import enUS from '@/messages/en-US.json';
 import { defaultLocale, locales, type Locale } from '@/utils/i18n/config';
 import { loadMessages } from '@/utils/i18n/messages';
 import { resolveLocaleFromCandidates } from '@/utils/i18n/resolve-locale';
+import { kumaIcon } from '@/utils/kuma-icon';
 import {
   Button,
   Dropdown as HeroUIDropdown,
@@ -25,7 +27,7 @@ import {
   FlagTw,
   FlagUs,
 } from '@sankyu/react-circle-flags';
-import { AlertTriangle, Languages, RotateCw } from 'lucide-react';
+import { Languages, RotateCw } from 'lucide-react';
 import { useRouter } from 'next/navigation';
 import { useEffect, useMemo, useState, useSyncExternalStore, useTransition } from 'react';
 
@@ -195,16 +197,17 @@ export default function GlobalError({ error, reset }: { error: Error; reset: () 
 
   return (
     <html lang={lang} className={isDark ? 'dark' : undefined}>
+      <head>
+        <link rel="icon" href={kumaIcon('down')} />
+      </head>
       <body className="min-h-screen bg-background text-foreground font-sans antialiased">
         <div className="relative flex min-h-screen flex-col">
           <main className="container mx-auto flex max-w-2xl grow items-center justify-center px-4 py-12 sm:px-6 sm:py-16">
             <div className="w-full rounded-2xl border border-danger/30 bg-danger/10 p-6 shadow-medium">
               <div className="flex items-start justify-between gap-3">
-                <div className="flex gap-3">
-                  <div className="flex h-10 w-10 shrink-0 items-center justify-center rounded-full bg-danger/10 text-danger">
-                    <AlertTriangle size={24} />
-                  </div>
-                  <div className="flex flex-col">
+                <div className="flex min-w-0 gap-3">
+                  <KumaMark pose="down" size={52} />
+                  <div className="flex min-w-0 flex-col wrap-anywhere">
                     <h1 className="text-xl font-bold text-danger">{resolvedTitle}</h1>
                     <p className="mt-1 text-sm text-default-600">{t.globalMessage}</p>
                   </div>

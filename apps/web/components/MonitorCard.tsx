@@ -1,5 +1,6 @@
 'use client';
 import type { MonitorCardProps } from '@/types/monitor';
+import { MonitorStatusIcon } from '@/utils/statusHelpers';
 import { Button, Card, CardBody, CardHeader, Chip, Divider, Tooltip } from '@heroui/react';
 import clsx from 'clsx';
 import { motion } from 'framer-motion';
@@ -62,7 +63,7 @@ export function MonitorCard({
     }
   }, [localLiteView, externalLiteView]);
 
-  const { statusVisual, StatusIcon } = getMonitorCardStatusMeta(heartbeats);
+  const { statusVisual, currentStatus } = getMonitorCardStatusMeta(heartbeats);
   const uptimeData = getUptimeRingData(uptime24h, statusVisual.ringFill);
   const defaultChartRange = heartbeats.length >= 100 ? '100-points' : '50-points';
 
@@ -109,12 +110,12 @@ export function MonitorCard({
           isHome && 'cursor-pointer transition-all'
         )}
       >
-        <CardHeader className="km-card-header grid grid-cols-[1fr_auto] gap-4 items-start">
+        <CardHeader className="km-card-header grid grid-cols-1 min-[23rem]:grid-cols-[1fr_auto] gap-4 items-start">
           <div className="grid grid-rows-[auto_minmax(28px,auto)] gap-2 min-w-0 overflow-hidden">
             <div className="flex items-center gap-2 w-full min-w-0">
-              <StatusIcon className={clsx(statusVisual.iconClassName, 'h-5 w-5 ml-1 shrink-0')} />
+              <MonitorStatusIcon status={currentStatus} detail={!isHome} />
               <Tooltip content={monitor.name} placement="top" delay={300}>
-                <h3 className="text-lg font-semibold truncate text-ellipsis max-w-36 md:max-w-40 lg:max-w-48">
+                <h3 title={monitor.name} className="text-lg font-semibold truncate">
                   {monitor.name}
                 </h3>
               </Tooltip>

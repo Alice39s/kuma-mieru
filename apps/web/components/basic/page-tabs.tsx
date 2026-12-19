@@ -10,7 +10,7 @@ import { useCallback, useMemo } from 'react';
 import { usePageConfig } from '@/components/context/PageConfigContext';
 import { SWR_KEYS, useIntentPrefetch } from '@/components/utils/swr';
 import type { PageHealthStatus, PageTabMeta } from '@/types/page';
-import { buildIconProxyUrl } from '@/utils/icon-proxy';
+import { getPageIcon, kumaIcon } from '@/utils/kuma-icon';
 
 interface PageTabsProps {
   tabs?: PageTabMeta[];
@@ -68,16 +68,21 @@ function PageTabItem({ tab }: { tab: ResolvedPageTab }) {
             : 'border-default-200 text-default-500 hover:border-primary/40 hover:text-primary hover:bg-default-100/70 hover:scale-[1.01]'
         )}
       >
-        <span className="relative inline-flex h-8 w-8 shrink-0 items-center justify-center overflow-hidden rounded-xl border border-default-200 bg-default-100">
-          <Image src={tab.icon} alt={tab.title} width={28} height={28} />
-          {/* health dot */}
+        <span className="inline-flex shrink-0 items-center gap-2">
           <span
             aria-hidden="true"
-            className={clsx(
-              'absolute bottom-0 right-0 h-2 w-2 rounded-full ring-1 ring-background translate-x-0.5 translate-y-0.5',
-              HEALTH_DOT[tab.health]
-            )}
+            className={clsx('size-2 rounded-full', HEALTH_DOT[tab.health])}
           />
+          {!tab.isActive && tab.icon !== kumaIcon('brand') && (
+            <Image
+              src={tab.icon}
+              unoptimized
+              alt=""
+              width={24}
+              height={24}
+              className="rounded-md"
+            />
+          )}
         </span>
         <span className="flex min-w-0 flex-col text-left">
           <span className="truncate font-medium text-sm" title={tab.title}>
@@ -116,7 +121,7 @@ export function PageTabs({ tabs: providedTabs }: PageTabsProps) {
     const title = metaFromPreload?.title?.trim() || fallbackSiteMeta?.title?.trim() || id;
     const description =
       metaFromPreload?.description?.trim() || fallbackSiteMeta?.description?.trim();
-    const icon = buildIconProxyUrl(id);
+    const icon = getPageIcon(id, fallbackSiteMeta?.icon);
     const health = metaFromPreload?.health ?? 'healthy';
 
     const href = id === pageConfig.defaultPageId ? '/' : `/${id}`;
@@ -139,7 +144,7 @@ export function PageTabs({ tabs: providedTabs }: PageTabsProps) {
       className="sticky top-0 z-40 border-b border-default-100 bg-background/80 backdrop-blur supports-backdrop-filter:bg-background/60"
     >
       <div className="relative container mx-auto max-w-7xl">
-        <ul className="flex gap-2 md:gap-3 overflow-x-auto py-3 px-6 tab-scroll-list">
+        <ul className="flex items-center gap-2 md:gap-3 overflow-x-auto py-3 px-6 tab-scroll-list">
           {resolvedTabs.map(tab => (
             <PageTabItem key={tab.id} tab={tab} />
           ))}

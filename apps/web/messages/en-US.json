@@ -40,7 +40,7 @@
     "trimmedAvgPing": "Trimmed Average",
     "online": "Online",
     "offline": "Offline",
-    "pending": "Pending",
+    "pending": "Retrying",
     "maintenance": "Maint.",
     "count": "Last {count} times",
     "allStatus": "All Statuses",
@@ -51,7 +51,7 @@
     "statusFilter": {
       "up": "Online",
       "down": "Offline",
-      "pending": "Pending",
+      "pending": "Retrying",
       "maintenance": "Maintenance"
     }
   },
@@ -73,6 +73,7 @@
     "system": "System"
   },
   "noData": "No data available",
+  "noLatencyData": "No latency measurements",
   "safariWarning": "Safari browser is not supported yet",
   "view": {
     "switchToLite": "Switch to Lite View",
@@ -95,6 +96,8 @@
     "systemNormal": "All systems operational",
     "systemWarning": "Partial service degradation detected",
     "systemError": "Critical system failure",
+    "systemPending": "Retrying service checks",
+    "systemMaintenance": "Services under maintenance",
     "systemUnknown": "System status unavailable"
   },
   "errorPage": {

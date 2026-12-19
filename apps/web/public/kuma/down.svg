@@ -1,0 +1,25 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 128 128">
+  <title>Kuma Mieru · Offline</title>
+  <defs>
+    <clipPath id="window">
+      <circle cx="64" cy="64" r="56"/>
+    </clipPath>
+  </defs>
+  <circle cx="64" cy="64" r="62" fill="#d72c4c"/>
+  <g clip-path="url(#window)">
+    <g transform="translate(11 12) scale(.9) rotate(-17 62 80)" fill="#fffafb">
+      <circle cx="25" cy="57" r="17"/>
+      <circle cx="84" cy="58" r="17"/>
+      <circle cx="25" cy="57" r="9" fill="#ffa5ad"/>
+      <circle cx="84" cy="58" r="9" fill="#ffa5ad"/>
+      <path d="M0 130V96C0 69 19 50 53 50S106 71 106 98V138Z"/>
+      <g fill="#381934">
+        <path d="M31 71L44 78L31 84M93 71L80 78L93 84" fill="none" stroke="#381934" stroke-width="6.5" stroke-linejoin="round" stroke-linecap="round"/>
+        <ellipse cx="62" cy="88" rx="16" ry="14" fill="#ffdee4"/>
+        <path d="M53 82Q53 77 62 77T71 82Q71 88 62 88T53 82Z"/>
+        <path d="M56 97Q62 90 68 97" fill="none" stroke="#381934" stroke-width="4.5" stroke-linecap="round"/>
+      </g>
+    </g>
+  </g>
+  <path d="M35 24L55 44M55 24L35 44" stroke="#fff3df" stroke-width="9" stroke-linecap="round"/>
+</svg>

@@ -73,6 +73,7 @@
     "system": "跟随系统"
   },
   "noData": "暂无数据",
+  "noLatencyData": "暂无延迟记录",
   "safariWarning": "暂不支持 Safari 浏览器",
   "view": {
     "switchToLite": "切换到精简视图",
@@ -95,6 +96,8 @@
     "systemNormal": "所有服务一切正常",
     "systemWarning": "部分服务出现异常",
     "systemError": "服务运行异常",
+    "systemPending": "正在重试",
+    "systemMaintenance": "服务维护中",
     "systemUnknown": "服务状态未知"
   },
   "errorPage": {
