@@ -13,9 +13,8 @@
     "lib",
     "source.config.ts",
     "site.config.ts",
-    ".source/**/*.ts",
     ".next/types/**/*.ts",
     ".next/dev/types/**/*.ts"
   ],
-  "exclude": ["node_modules", ".next", "out"]
+  "exclude": ["node_modules", "out"]
 }

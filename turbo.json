@@ -2,7 +2,7 @@
   "$schema": "https://turborepo.dev/schema.json",
   "tasks": {
     "typegen": {
-      "outputs": [".source/**"]
+      "outputs": [".next/types/**", "next-env.d.ts"]
     },
     "build": {
       "dependsOn": ["^build"],

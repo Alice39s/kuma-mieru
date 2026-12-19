@@ -43,11 +43,11 @@ async function resolvePage({ params }: PageProps): Promise<Page> {
 
 export default async function Page(props: PageProps) {
   const page = await resolvePage(props);
-  const MDX = page.data.body;
+  const { body: MDX, toc } = await page.data.load();
   const markdownUrl = `${basePath}${pageMarkdownPath(page)}`;
   return (
     <DocsPage
-      toc={page.data.toc}
+      toc={toc}
       full={page.data.full}
       // The table of contents is the page's section navigation, named by its "On this page" heading.
       tableOfContent={{

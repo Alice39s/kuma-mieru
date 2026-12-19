@@ -1,6 +1,5 @@
 import { zhCN } from '@fumadocs/language/zh-cn';
 import { uiTranslations } from 'fumadocs-ui/i18n';
-import type { BaseLayoutProps } from 'fumadocs-ui/layouts/shared';
 import { i18n, type Locale } from './i18n';
 
 export const translations = i18n
@@ -44,13 +43,3 @@ export const siteText = {
     chooseLanguage: 'Choose a language',
   },
 } satisfies Record<Locale, Record<string, string>>;
-
-/**
- * The site header carries the brand, the language and theme controls and the repository link, so the sidebar keeps
- * only search and the page tree.
- */
-export const layoutOptions: BaseLayoutProps = {
-  nav: { enabled: false },
-  i18n: false,
-  themeSwitch: { enabled: false },
-};

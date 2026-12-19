@@ -9,9 +9,9 @@ icon: Code
 | 工具    | 版本               | 声明位置                                                                    |
 | ------- | ------------------ | --------------------------------------------------------------------------- |
 | Node.js | 26，不低于 26.15.1 | `.nvmrc` 固定为 26.15.1，`package.json` 的 `engines` 字段为 `>=26.15.1 <27` |
-| Bun     | 1.4.4              | 根目录 `package.json` 的 `packageManager` 字段                              |
+| Bun     | 1.5.0              | 根目录 `package.json` 的 `packageManager` 字段                              |
 
-`packageManager` 字段供 Turborepo 识别包管理器。Bun 本身用官方安装脚本或 `npm i -g bun@1.4.4` 安装，不经过 Corepack。各系统的安装命令见[从源码运行](../deploy/source.mdx)。
+Turborepo 通过 `packageManager` 字段识别包管理器。运行 `npm install --global bun@1.5.0` 安装仓库指定的 Bun 版本。各系统的安装命令见[从源码运行](../deploy/source.mdx)。
 
 ## 仓库结构
 
@@ -101,8 +101,8 @@ Web 应用的 `dev` 脚本会先运行 `generate`，所以开发前要先创建 
 - 事件处理函数以 `handle` 开头，例如 `handleClick`、`handleSubmit`。
 - 目录名使用小写字母加短横线，例如 `components/auth-wizard`。
 - 组件优先使用具名导出。
-- 优先使用 interface；用 const 映射代替 enum；用 `satisfies` 运算符校验类型。
-- 尽量使用 React Server Components，减少 `'use client'` 指令；为组件设置错误边界；异步操作配合 Suspense 使用。
+- 优先使用 `interface`，用 `const` 映射代替 `enum`，用 `satisfies` 运算符校验类型。
+- 优先使用 React Server Components，减少 `'use client'` 指令。为组件设置错误边界，异步操作配合 Suspense 使用。
 
 ## 国际化
 

@@ -9,7 +9,7 @@ icon: Terminal
 | 工具    | 版本               | 声明位置                                                                    |
 | ------- | ------------------ | --------------------------------------------------------------------------- |
 | Node.js | 26，不低于 26.15.1 | `.nvmrc` 固定为 26.15.1，`package.json` 的 `engines` 字段为 `>=26.15.1 <27` |
-| Bun     | 1.4.4              | 根目录 `package.json` 的 `packageManager` 字段                              |
+| Bun     | 1.5.0              | 根目录 `package.json` 的 `packageManager` 字段                              |
 
 构建和 Node.js standalone 运行需要 Node.js 26，且版本不低于 26.15.1。项目用 Bun 作为包管理器，安装方法任选一种：
 
@@ -31,7 +31,7 @@ powershell -c "irm bun.sh/install.ps1 | iex"
 <Tab value="npm">
 
 ```bash
-npm i -g bun@1.4.4
+npm install --global bun@1.5.0
 ```
 
 </Tab>

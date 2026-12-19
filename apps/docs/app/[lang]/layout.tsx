@@ -9,7 +9,7 @@ import DocsSearchDialog from '@/components/search';
 import { SiteHeader } from '@/components/site-header';
 import { fontMono, fontSans } from '@/lib/fonts';
 import { htmlLang, i18n, isLocale } from '@/lib/i18n';
-import { layoutOptions, translations } from '@/lib/layout.shared';
+import { translations } from '@/lib/layout.shared';
 import { source } from '@/lib/source';
 
 export const dynamicParams = false;
@@ -40,9 +40,13 @@ export default async function Layout({ params, children }: LayoutProps) {
         >
           <SiteHeader locale={lang} />
           <DocsLayout
-            {...layoutOptions}
             tree={source.getPageTree(lang)}
-            slots={{ header: DocsBar, navTitle: NoSidebarTitle }}
+            slots={{
+              header: DocsBar,
+              navTitle: NoSidebarTitle,
+              languageSelect: false,
+              themeSwitch: false,
+            }}
             sidebar={{ collapsible: false }}
           >
             {children}
