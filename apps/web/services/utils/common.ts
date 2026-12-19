@@ -34,12 +34,14 @@ export function envFlag(name: string) {
 }
 
 const requestPolicySchema = object({
+  maxResponseBytes: envIntWithDefault('REQUEST_MAX_RESPONSE_BYTES', 0, 0, Number.MAX_SAFE_INTEGER),
   maxRetries: envIntWithDefault('REQUEST_RETRY_MAX', 3, 0, 10),
   retryDelay: envIntWithDefault('REQUEST_RETRY_DELAY_MS', 500, 100, 10000),
   timeout: envIntWithDefault('REQUEST_TIMEOUT_MS', 8000, 1000, 60000),
 });
 
 const requestPolicy = parse(requestPolicySchema, {
+  maxResponseBytes: process.env.REQUEST_MAX_RESPONSE_BYTES,
   maxRetries: process.env.REQUEST_RETRY_MAX,
   retryDelay: process.env.REQUEST_RETRY_DELAY_MS,
   timeout: process.env.REQUEST_TIMEOUT_MS,
@@ -49,13 +51,15 @@ export const customFetchOptions = {
   headers: {
     'User-Agent': `Kuma-Mieru/${packageJson.version} (https://github.com/Alice39s/kuma-mieru)`,
     Accept: 'text/html,application/json,*/*',
-    'Accept-Encoding': '', // bypass encoding
+    'Accept-Encoding': 'gzip, br',
     Connection: 'keep-alive',
   },
   maxRetries: requestPolicy.maxRetries,
   retryDelay: requestPolicy.retryDelay,
   timeout: requestPolicy.timeout,
 };
+
+export const upstreamResponseLimit = requestPolicy.maxResponseBytes || Infinity;
 
 export const allowInsecureTls = parse(
   envFlag('ALLOW_INSECURE_TLS'),

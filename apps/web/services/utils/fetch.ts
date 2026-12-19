@@ -1,8 +1,10 @@
 import http from 'node:http';
 import type { OutgoingHttpHeaders } from 'node:http';
 import https from 'node:https';
+import { Writable, pipeline } from 'node:stream';
 import { URL } from 'node:url';
-import { allowInsecureTls, customFetchOptions } from './common';
+import { createBrotliDecompress, createGunzip } from 'node:zlib';
+import { allowInsecureTls, customFetchOptions, upstreamResponseLimit } from './common';
 
 interface CustomResponse {
   ok: boolean;
@@ -14,21 +16,21 @@ interface CustomResponse {
   arrayBuffer: () => Promise<ArrayBuffer>;
 }
 
-interface NodeError extends Error {
-  code?: string;
-}
-
-interface RetryOptions {
+interface FetchOptions extends RequestInit {
   maxRetries?: number;
   retryDelay?: number;
   timeout?: number;
+  maxResponseBytes?: number;
 }
 
-const DEFAULT_RETRY_OPTIONS: Required<RetryOptions> = {
-  maxRetries: customFetchOptions.maxRetries,
-  retryDelay: customFetchOptions.retryDelay,
-  timeout: customFetchOptions.timeout,
-};
+const MAX_DECOMPRESSED_BYTES = 16 * 1024 * 1024;
+
+function responseDecoders(encoding: string) {
+  if (encoding === 'identity') return [];
+  if (encoding === 'gzip' || encoding === 'x-gzip') return [createGunzip()];
+  if (encoding === 'br') return [createBrotliDecompress()];
+  return null;
+}
 
 function normalizeRequestHeaders(headers?: RequestInit['headers']): Record<string, string> {
   if (!headers) {
@@ -62,17 +64,8 @@ function sleep(ms: number): Promise<void> {
   return new Promise(resolve => setTimeout(resolve, ms));
 }
 
-async function makeRequest(
-  url: string,
-  options: RequestInit & RetryOptions = {},
-  retryCount = 0
-): Promise<CustomResponse> {
-  const {
-    maxRetries = DEFAULT_RETRY_OPTIONS.maxRetries,
-    retryDelay = DEFAULT_RETRY_OPTIONS.retryDelay,
-    timeout = DEFAULT_RETRY_OPTIONS.timeout,
-    ...fetchOptions
-  } = options;
+function makeRequest(url: string, options: FetchOptions): Promise<CustomResponse> {
+  const { timeout = customFetchOptions.timeout, maxResponseBytes, ...fetchOptions } = options;
 
   const mergedHeaders = {
     ...normalizeRequestHeaders(customFetchOptions.headers),
@@ -121,29 +114,73 @@ async function makeRequest(
           : {}),
       },
       res => {
+        const hasBody =
+          req.method !== 'HEAD' &&
+          res.statusCode !== 204 &&
+          res.statusCode !== 304 &&
+          res.headers['content-length'] !== '0';
+        const encoding = res.headers['content-encoding']?.trim().toLowerCase() || 'identity';
+        const decoders = hasBody ? responseDecoders(encoding) : [];
+        if (!decoders) {
+          reject(new Error(`Unsupported Content-Encoding "${encoding}" from ${parsedUrl.origin}`));
+          res.destroy();
+          return;
+        }
+        const responseLimit = maxResponseBytes ?? upstreamResponseLimit;
+        const limit = decoders.length
+          ? Math.min(responseLimit, MAX_DECOMPRESSED_BYTES)
+          : responseLimit;
         const chunks: Buffer[] = [];
-
-        res.on('data', (chunk: Buffer | string) => {
-          if (typeof chunk === 'string') {
-            chunks.push(Buffer.from(chunk, 'utf8'));
-            return;
-          }
-          chunks.push(chunk);
+        let size = 0;
+        const output = new Writable({
+          write(chunk: Buffer, _encoding, done) {
+            size += chunk.byteLength;
+            if (size > limit) {
+              chunks.length = 0;
+              done(new RangeError(`Response exceeds ${limit} bytes`));
+              return;
+            }
+            chunks.push(chunk);
+            done();
+          },
         });
 
-        res.on('end', () => {
-          const responseBody = Buffer.concat(chunks);
+        pipeline([res, ...decoders, output], error => {
+          if (error) {
+            if (
+              size > limit &&
+              limit < responseLimit &&
+              headers['accept-encoding'] === customFetchOptions.headers['Accept-Encoding']
+            ) {
+              reject(Object.assign(error, { code: 'ERR_DECOMPRESSED_SIZE' }));
+              return;
+            }
+            const action = decoders.length ? `decode ${encoding}` : 'read';
+            const failure = new Error(
+              `Failed to ${action} response from ${parsedUrl.origin}: ${error.message}`,
+              { cause: error }
+            );
+            reject('code' in error ? Object.assign(failure, { code: error.code }) : failure);
+            return;
+          }
+          const responseBody = Buffer.concat(chunks, size);
+          chunks.length = 0;
           const text = () => Promise.resolve(responseBody.toString('utf8'));
+          const responseHeaders = Object.fromEntries(
+            Object.entries(res.headers).map(([key, value]) => [
+              key,
+              Array.isArray(value) ? value.join(', ') : value || '',
+            ])
+          );
+          if (decoders.length) {
+            delete responseHeaders['content-encoding'];
+            delete responseHeaders['content-length'];
+          }
           const response: CustomResponse = {
             ok: res.statusCode ? res.statusCode >= 200 && res.statusCode < 300 : false,
             status: res.statusCode || 0,
             statusText: res.statusMessage || '',
-            headers: Object.fromEntries(
-              Object.entries(res.headers).map(([key, value]) => [
-                key,
-                Array.isArray(value) ? value.join(', ') : value || '',
-              ])
-            ),
+            headers: responseHeaders,
             text,
             json: () => text().then((body): unknown => JSON.parse(body)),
             arrayBuffer: () =>
@@ -160,7 +197,44 @@ async function makeRequest(
       }
     );
 
-    req.on('error', (error: NodeError) => {
+    req.on('error', reject);
+    req.on('timeout', () => {
+      const error = Object.assign(new Error('请求超时'), { code: 'ETIMEDOUT' });
+      req.destroy(error);
+    });
+
+    if (mergedOptions.body) {
+      req.write(mergedOptions.body);
+    }
+
+    req.end();
+  });
+}
+
+export async function customFetch(
+  url: string,
+  options: FetchOptions = {}
+): Promise<CustomResponse> {
+  const { maxRetries = customFetchOptions.maxRetries, retryDelay = customFetchOptions.retryDelay } =
+    options;
+
+  let requestOptions = options;
+  let retryCount = 0;
+  for (;;) {
+    try {
+      return await makeRequest(url, requestOptions);
+    } catch (error) {
+      if (!(error instanceof Error) || !('code' in error)) throw error;
+      if (
+        error.code === 'ERR_DECOMPRESSED_SIZE' &&
+        (options.method ?? 'GET').toUpperCase() === 'GET' &&
+        options.body == null
+      ) {
+        const headers = new Headers(options.headers);
+        headers.set('accept-encoding', 'identity');
+        requestOptions = { ...options, headers };
+        continue;
+      }
       const shouldRetry =
         retryCount < maxRetries &&
         (error.code === 'ECONNRESET' ||
@@ -178,9 +252,8 @@ async function makeRequest(
           },
         });
 
-        sleep(retryDelay * (retryCount + 1))
-          .then(() => makeRequest(url, options, retryCount + 1))
-          .then(resolve, reject);
+        retryCount++;
+        await sleep(retryDelay * retryCount);
       } else {
         console.error('请求错误:', {
           url,
@@ -191,28 +264,8 @@ async function makeRequest(
             stack: error.stack,
           },
         });
-        reject(error);
+        throw error;
       }
-    });
-
-    req.on('timeout', () => {
-      req.destroy();
-      const error = new Error('请求超时');
-      (error as NodeError).code = 'ETIMEDOUT';
-      req.emit('error', error);
-    });
-
-    if (mergedOptions.body) {
-      req.write(mergedOptions.body);
     }
-
-    req.end();
-  });
-}
-
-export async function customFetch(
-  url: string,
-  options: RequestInit & RetryOptions = {}
-): Promise<CustomResponse> {
-  return makeRequest(url, options);
+  }
 }
