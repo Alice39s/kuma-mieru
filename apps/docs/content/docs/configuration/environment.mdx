@@ -33,7 +33,7 @@ UPTIME_KUMA_URLS=https://example.kuma-mieru.invalid/status/test1|https://example
 | ---------------------------------------------------------------------------------- | ------------------------------------------------------------------------------------------------------------------------- |
 | `UPTIME_KUMA_URLS`、`UPTIME_KUMA_BASE_URL`、`PAGE_ID`、`KUMA_MIERU_*`、`FEATURE_*` | `generate` 脚本运行时。结果写入 `apps/web/config/generated-config.json` 和 `apps/web/config/generated/image-domains.json` |
 | `STRICT_IMAGE_REMOTE_PATTERNS`、`NEXT_PUBLIC_ERROR_PAGE_DEV_MODE`                  | `next build` 构建时                                                                                                       |
-| `ALLOW_EMBEDDING`                                                                  | 服务运行时                                                                                                                |
+| `ALLOW_EMBEDDING`、`UPSTREAM_CACHE_TTL_MS`、`REQUEST_*`、`ALLOW_INSECURE_TLS`      | 服务运行时                                                                                                                |
 
 `generate` 脚本在托管平台的构建阶段运行，在 Docker 容器中每次启动时运行。所以：
 
@@ -52,10 +52,13 @@ UPTIME_KUMA_URLS=https://example.kuma-mieru.invalid/status/test1|https://example
 | `KUMA_MIERU_ICON`                 | 否   | 状态页的图标 | 页面图标，必须来自状态页所在的 Uptime Kuma 实例                               |
 | `KUMA_MIERU_EDIT_THIS_PAGE`       | 否   | `false`      | 是否显示 Edit This Page 按钮                                                  |
 | `KUMA_MIERU_SHOW_STAR_BUTTON`     | 否   | `true`       | 是否显示 Star on GitHub 按钮                                                  |
+| `KUMA_MIERU_SHOW_NETLIFY_BADGE`   | 否   | `false`      | 是否在状态页页脚显示 Netlify 链接                                             |
 | `ALLOW_INSECURE_TLS`              | 否   | `false`      | 服务端运行时请求 Uptime Kuma 是否跳过 HTTPS 证书校验                          |
 | `REQUEST_TIMEOUT_MS`              | 否   | `8000`       | 服务端运行时请求的超时时间，单位毫秒                                          |
+| `REQUEST_MAX_RESPONSE_BYTES`      | 否   | `0`          | 状态页或心跳数据的单次响应上限，按解压后的字节数计算，0 表示不设上限          |
 | `REQUEST_RETRY_MAX`               | 否   | `3`          | 服务端运行时请求的最大重试次数                                                |
 | `REQUEST_RETRY_DELAY_MS`          | 否   | `500`        | 服务端运行时请求重试的基础间隔，单位毫秒                                      |
+| `UPSTREAM_CACHE_TTL_MS`           | 否   | `15000`      | 服务端缓存状态页和心跳数据的有效期，单位毫秒                                  |
 | `SSR_STRICT_MODE`                 | 否   | `false`      | 只校验取值，不改变页面行为                                                    |
 | `NEXT_PUBLIC_ERROR_PAGE_DEV_MODE` | 否   | `false`      | 是否在全局错误页显示完整堆栈，构建时写入                                      |
 | `ALLOW_EMBEDDING`                 | 否   | `false`      | 是否允许其他网站用 iframe 嵌入                                                |
@@ -71,7 +74,7 @@ UPTIME_KUMA_URLS=https://example.kuma-mieru.invalid/status/test1|https://example
 
 推荐的写法，值是一个或多个完整的状态页 URL：
 
-- 每个 URL 的格式是 `https://<主机>/status/<页面 ID>`。`/status/` 前面的部分是 Uptime Kuma 的基础 URL，可以带路径前缀；`/status/` 后面的一段是页面 ID。
+- 每个 URL 的格式是 `https://<主机>/status/<页面 ID>`。`/status/` 前面的部分是 Uptime Kuma 的基础 URL，可以带路径前缀。后面的一段是页面 ID。
 - 多个 URL 用 `|` 分隔，可以来自不同的 Uptime Kuma 实例。第一个 URL 是默认页面。
 - 页面 ID 在所有实例之间必须唯一。同一个页面 ID 出现在两个不同的基础 URL 下时，配置生成失败。
 - 设置了 `UPTIME_KUMA_URLS` 后，`UPTIME_KUMA_BASE_URL` 和 `PAGE_ID` 会被忽略。
@@ -107,22 +110,26 @@ PAGE_ID=default,status-asia
 
 ### 图标
 
-页面上的图标都通过 Kuma Mieru 的 `/api/icon` 接口从 Uptime Kuma 代理获取。`generate` 脚本按以下顺序确定图标地址：
+导航栏显示站点图标。切换状态页时，只有未选中的标签会显示自定义图标。浏览器标签页在加载期间和运行正常时保留自定义图标。发生故障、等待重试、维护中或状态未知时，标签页会换成对应的白熊图标。恢复正常后，自定义图标会重新出现。
+
+浏览器标签页和状态横幅使用同一份汇总结果。状态页读取各监控项的最新心跳，跨组重复的监控项只计一次。全部离线和部分离线对应两种不同的白熊图标。没有离线项时，状态优先级从高到低为等待重试、未知、维护中、正常。监控列表为空或请求失败时，状态为未知。监控详情页的图标只反映当前监控项的状态。
+
+`generate` 脚本按以下顺序选择站点图标，取第一个非空值。
 
 1. `KUMA_MIERU_ICON` 的值。值为空时跳过这一项。
 2. Uptime Kuma 状态页自身的图标。
-3. 默认图标 `/icon.svg`。
+3. 默认值 `/icon.svg`，表示使用内置白熊图标。
 
-`KUMA_MIERU_ICON` 必须指向该状态页所在 Uptime Kuma 实例上的图片：
+Kuma Mieru 通过 `/api/icon?pageId=<页面 ID>` 代理自定义图标。`KUMA_MIERU_ICON` 必须指向该状态页所在 Uptime Kuma 实例上的图片。
 
-| 写法                                             | 结果                             |
-| ------------------------------------------------ | -------------------------------- |
-| 与 Uptime Kuma 基础 URL 同源的完整 URL           | 使用这张图片                     |
-| 相对路径，例如 `/logo.png`                       | 拼接到 Uptime Kuma 基础 URL 后面 |
-| 其他域名的 URL、以 `//` 开头的地址、`data:` 地址 | 忽略，显示默认图标               |
-| `/icon.svg`                                      | 显示 Kuma Mieru 的默认图标       |
+| 写法                                             | 结果                                          |
+| ------------------------------------------------ | --------------------------------------------- |
+| 与 Uptime Kuma 基础 URL 同源的完整 URL           | 使用这张图片                                  |
+| 相对路径，例如 `/logo.png`                       | 拼接到 Uptime Kuma 基础 URL 后面              |
+| 其他域名的 URL、以 `//` 开头的地址、`data:` 地址 | 忽略，显示默认图标                            |
+| `/icon.svg`                                      | 使用内置白熊，正常时标签页显示 `/kuma/up.svg` |
 
-图片的响应类型不是 `image/*`，或者图片大于 2 MB 时，也显示默认图标。
+如果 `pageId` 不存在，代理会返回默认状态页的图标，并通过 `no-store` 禁止浏览器和 CDN 缓存该响应。代理请求失败、响应类型不属于 `image/*` 或图片超过 2 MiB 时，代理返回内置白熊图标 `/kuma/brand.svg`。
 
 <Callout type="info" title="模板中的标题、描述和图标">
   `apps/web/.env.example` 模板写入了 `KUMA_MIERU_TITLE`、`KUMA_MIERU_DESCRIPTION` 和
@@ -140,6 +147,10 @@ PAGE_ID=default,status-asia
 值为 `true`（不区分大小写）时开启，其他值都视为关闭，空值也视为关闭。
 
 使用仓库的 `docker-compose.yml` 时，`.env` 中缺少 `KUMA_MIERU_SHOW_STAR_BUTTON` 会以空值传入容器，Star 按钮因此隐藏。需要显示时，在 `.env` 中写上 `KUMA_MIERU_SHOW_STAR_BUTTON=true`。
+
+### Netlify 页脚链接
+
+设置 `KUMA_MIERU_SHOW_NETLIFY_BADGE=true` 后，状态页页脚显示“This site is powered by Netlify”链接。默认隐藏。此选项只控制链接的显示，[Netlify 的 CDN 缓存](../deploy/netlify.mdx) 独立生效。
 
 ### 旧变量名
 
@@ -173,6 +184,20 @@ PAGE_ID=default,status-asia
 
 取值必须是范围内的整数，否则服务端加载时报错。
 
+### 上游响应大小
+
+读取状态页和心跳数据时，服务端接受未压缩的正文，也支持 gzip 和 Brotli。默认情况下，解压超过 16 MiB 时，服务端会停止解压，带上 `Accept-Encoding: identity` 再请求一次。即使将 `REQUEST_RETRY_MAX` 设为 `0`，也会发出这次请求。网络中断后的重试仍受该变量限制。
+
+未压缩的正文没有 16 MiB 限制。大页面会增加传输时间和内存占用。如果反向代理仍强制压缩，解压再次超限时请求会失败。请让代理遵守 `Accept-Encoding`，或为这些路径关闭压缩。
+
+内存有限时，可将 `REQUEST_MAX_RESPONSE_BYTES` 设为正整数，限制单次响应的字节数。例如，`33554432` 表示 32 MiB。解压后的正文和未压缩的正文都受这个上限约束，超过时请求失败。默认值 `0` 表示不设此上限。图标单独限制为 2 MiB。
+
+### UPSTREAM_CACHE_TTL_MS
+
+取值为 `0` 到 `300000` 的整数，单位毫秒，默认 `15000`。同一服务进程会缓存状态页数据、心跳数据以及 `/api/config` 和 `/api/monitor` 的响应。按默认设置，缓存项在前 15 秒内直接复用。接下来 60 秒内有请求时，服务端可以先返回旧数据，同时在后台刷新。
+
+设为 `0` 时，服务端只合并同时进行的相同请求，请求结束后便丢弃结果。图标另有缓存，时长取此设置的 20 倍和 5 分钟中的较大值。浏览器和 CDN 的缓存时间由响应头控制。
+
 ## 错误处理
 
 ### SSR_STRICT_MODE
@@ -181,7 +206,7 @@ Kuma Mieru 只校验这个变量的取值：必须是 `true` 或 `false`（不�
 
 ### NEXT_PUBLIC_ERROR_PAGE_DEV_MODE
 
-控制全局错误页是否显示完整的错误堆栈，默认值 `false`。根布局出错时，页面显示全局错误页；这个变量的值为 `true` 时，全局错误页显示堆栈。`NODE_ENV=development` 时，全局错误页总会显示堆栈。普通错误页不读取这个变量，错误带有堆栈信息时就会显示。
+控制全局错误页是否显示完整的错误堆栈，默认值 `false`。根布局出错时，页面显示全局错误页。这个变量的值为 `true` 时，全局错误页显示堆栈。`NODE_ENV=development` 时，全局错误页总会显示堆栈。普通错误页不读取这个变量，错误带有堆栈信息时就会显示。
 
 这个变量对客户端可见，它的值在 `next build` 时写入客户端代码，修改后需要重新构建。Docker 镜像的构建阶段没有传入这个变量，所以不能通过容器的环境变量开启。
 
@@ -191,11 +216,11 @@ Kuma Mieru 只校验这个变量的取值：必须是 `true` 或 `false`（不�
 
 控制其他网站能否用 iframe 嵌入仪表盘。这个变量在运行时读取，修改后不需要重新构建镜像。
 
-| 值               | 效果                                   |
-| ---------------- | -------------------------------------- |
-| `false` 或不设置 | 禁止嵌入。这是默认值，也是最安全的设置 |
-| `true`           | 允许任何网站嵌入，不推荐               |
-| 逗号分隔的源列表 | 只允许同源页面和列出的源嵌入           |
+| 值               | 效果                         |
+| ---------------- | ---------------------------- |
+| `false` 或不设置 | 默认只允许同源页面嵌入       |
+| `true`           | 允许任何网站嵌入，不推荐     |
+| 逗号分隔的源列表 | 只允许同源页面和列出的源嵌入 |
 
 ```ini
 # 允许同源页面和 example.com

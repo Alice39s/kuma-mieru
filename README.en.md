@@ -21,6 +21,8 @@ Kuma Mieru is a third-party Uptime Kuma monitoring dashboard built on Next.js 16
 
 [![Ask DeepWiki](https://deepwiki.com/badge.svg)](https://deepwiki.com/Alice39s/kuma-mieru)
 
+[![Deploys by Netlify](https://www.netlify.com/assets/badges/netlify-badge-color-accent.svg)](https://www.netlify.com)
+
 </div>
 
 ## Table of Contents

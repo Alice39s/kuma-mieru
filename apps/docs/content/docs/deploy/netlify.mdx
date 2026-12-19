@@ -26,7 +26,9 @@ icon: Globe
 
 ### 填写环境变量
 
-填写 `UPTIME_KUMA_URLS`，值为状态页的完整 URL，多个 URL 用 `|` 分隔。其他变量见[环境变量](../configuration/environment.mdx)。
+填写 `UPTIME_KUMA_URLS`，值为状态页的完整 URL，多个 URL 用 `|` 分隔。
+
+如需在状态页页脚显示“This site is powered by Netlify”链接，设置 `KUMA_MIERU_SHOW_NETLIFY_BADGE=true`。默认隐藏。其他变量见[环境变量](../configuration/environment.mdx)。
 
 </Step>
 <Step>
@@ -41,6 +43,17 @@ icon: Globe
 ## 构建设置
 
 `apps/web/netlify.toml` 设置了构建命令 `bun run --cwd apps/web build` 和发布目录 `apps/web/.next`，路径都相对于仓库根目录。Netlify 会自动启用 Next.js 适配器。除 Package directory 外，其他构建设置不需要手动修改。
+
+## CDN 缓存
+
+Netlify 部署沿用 Next.js 的 API 路由。Kuma Mieru 为以下公开 GET 接口设置 `Netlify-CDN-Cache-Control` 的 `durable` 指令，并通过 `Netlify-Vary: query=pageId` 分别缓存各状态页的数据。
+
+| 接口                          | 缓存有效期 | 后台刷新时可继续使用旧数据的时长 |
+| ----------------------------- | ---------- | -------------------------------- |
+| `/api/config`、`/api/monitor` | 60 秒      | 30 秒                            |
+| `/api/icon`                   | 300 秒     | 600 秒                           |
+
+健康检查、管理接口、管理页跳转和失败响应均不使用这项持久缓存。`UPSTREAM_CACHE_TTL_MS` 控制服务进程内的缓存，调整它不会改变上表中的 CDN 缓存时间。
 
 ## 修改环境变量
 
