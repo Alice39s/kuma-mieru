@@ -14,6 +14,10 @@ const IMAGE_EXTENSIONS = new Set(['.png', '.jpg', '.jpeg', '.webp', '.gif', '.sv
 const RELEASE_IMAGE_PREFIXES = ['docs/benchmarks/', 'docs/releases/'];
 
 const KNOWN_IMAGE_TITLES: Record<string, string> = {
+  '01-kuma-mieru.png': 'Kuma Mieru polar bear logo and seven variations',
+  '02-dashboard.png': 'Demo dashboard with two of six monitors offline',
+  '03-search.png': 'An empty search in dark mode',
+  '04-tab-icons.png': 'How the tab icon follows the open page',
   'hono-bun-throughput-latency.png': 'Hono on Bun Gateway: Throughput & Latency',
   'hono-bun-startup-footprint.png': 'Hono on Bun Gateway: Cold Start & Footprint',
   '01-theme-playground-md3.png': 'Theme Playground: Material Design 3 (Light Mode)',
@@ -87,31 +91,46 @@ export function renderVisualsSection(repo: string, version: string, imagePaths: 
     return `### ${title}\n\n![${title}](${url})`;
   });
 
-  return `## 📊 Benchmarks & Visuals\n\n${blocks.join('\n\n')}`;
+  const heading = imagePaths.some(path => path.startsWith('docs/benchmarks/'))
+    ? 'Benchmarks and screenshots'
+    : 'Screenshots';
+  return `## ${heading}\n\n${blocks.join('\n\n')}`;
 }
 
-export function renderUpgradeGuide(repo: string): string {
-  const repoLower = repo.toLowerCase();
+export function renderHighlights(
+  repo: string,
+  version: string,
+  notes: string,
+  images: string[]
+): string {
+  const cover = images.find(path => basename(path) === '01-kuma-mieru.png');
+  const tabs = images.find(path => basename(path) === '04-tab-icons.png');
   return [
-    '## 🔄 Upgrade Guide',
+    cover && `![${formatImageTitle(cover)}](${buildTagImageUrl(repo, version, cover)})`,
+    notes,
+    tabs && `![${formatImageTitle(tabs)}](${buildTagImageUrl(repo, version, tabs)})`,
+    renderVisualsSection(
+      repo,
+      version,
+      images.filter(path => path !== cover && path !== tabs)
+    ),
+  ]
+    .filter(Boolean)
+    .join('\n\n');
+}
+
+export function renderUpgradeGuide(repo: string, version: string): string {
+  const image = `ghcr.io/${repo.toLowerCase()}:${version.replace(/^v/, '')}`;
+  return [
+    '## Upgrade',
     '',
-    '### Docker',
+    'Pull the image before replacing the running container. Reuse your existing environment, mounts and port mappings.',
     '',
     '```bash',
-    'docker stop kuma-mieru',
-    'docker rm kuma-mieru',
-    '',
-    `docker pull ghcr.io/${repoLower}:1`,
-    '',
-    'docker run -d \\',
-    '  --name kuma-mieru \\',
-    '  -p 3883:3000 \\',
-    '  -e UPTIME_KUMA_URLS=https://your_uptime_kuma_url/status/your_page_id \\',
-    '  -e KUMA_MIERU_TITLE="My Status Page" \\',
-    `  ghcr.io/${repoLower}:1`,
+    `docker pull ${image}`,
     '```',
     '',
-    '### Docker Compose',
+    `For Docker Compose, set the service image to \`${image}\` and run these commands in your deployment directory.`,
     '',
     '```bash',
     'docker compose pull',
@@ -127,7 +146,7 @@ function runGit(args: string[], cwd: string): string {
     stderr: 'pipe',
   });
   if (result.exitCode !== 0) {
-    return '';
+    throw new Error(`git ${args[0]} failed: ${result.stderr.toString('utf8').trim()}`);
   }
   return result.stdout.toString('utf8').trim();
 }
@@ -148,9 +167,9 @@ export function resolvePreviousTag(cwd: string, targetTag: string): string {
   return runGit(['rev-list', '--max-parents=0', 'HEAD'], cwd).split('\n')[0]?.trim() ?? '';
 }
 
-export function collectReleaseImages(cwd: string, fromRef: string, toRef: string): string[] {
-  const diffRange = fromRef ? `${fromRef}..${toRef}` : toRef;
-  const output = runGit(['diff', '--name-only', '--diff-filter=ACMR', diffRange], cwd);
+export function collectReleaseImages(cwd: string, fromRef: string, toRef: string | null): string[] {
+  const refs = toRef === null ? ['--cached', fromRef] : [fromRef, toRef];
+  const output = runGit(['diff', '--name-only', '--diff-filter=ACMR', ...refs, '--'], cwd);
   if (!output) return [];
 
   const unique = new Set<string>();
@@ -175,6 +194,7 @@ interface CliArgs {
   repo: string;
   out?: string;
   assetsOut?: string;
+  staged?: boolean;
 }
 
 function parseCliArgs(argv: string[]): CliArgs {
@@ -186,7 +206,9 @@ function parseCliArgs(argv: string[]): CliArgs {
   for (let i = 0; i < argv.length; i++) {
     const arg = argv[i];
     const next = argv[i + 1];
-    if (arg === '--version' && next) {
+    if (arg === '--staged') {
+      parsed.staged = true;
+    } else if (arg === '--version' && next) {
       parsed.version = next.replace(/^v/, '');
       i++;
     } else if (arg === '--from' && next) {
@@ -211,17 +233,17 @@ function parseCliArgs(argv: string[]): CliArgs {
 }
 
 const CHANGELOG_TYPES: ChangelogConfig['types'] = {
-  feat: { title: '🚀 Enhancements', semver: 'minor' },
-  perf: { title: '⚡ Performance', semver: 'patch' },
-  fix: { title: '🩹 Fixes', semver: 'patch' },
-  refactor: { title: '💅 Refactors', semver: 'patch' },
-  docs: { title: '📖 Documentation', semver: 'patch' },
-  build: { title: '📦 Build', semver: 'patch' },
-  types: { title: '🌊 Types', semver: 'patch' },
-  chore: { title: '🏡 Chore' },
-  ci: { title: '🤖 CI' },
-  test: { title: '✅ Tests' },
-  style: { title: '🎨 Styles' },
+  feat: { title: 'Features', semver: 'minor' },
+  perf: { title: 'Performance', semver: 'patch' },
+  fix: { title: 'Fixes', semver: 'patch' },
+  refactor: { title: 'Refactoring', semver: 'patch' },
+  docs: { title: 'Documentation', semver: 'patch' },
+  build: { title: 'Build', semver: 'patch' },
+  types: { title: 'Types', semver: 'patch' },
+  chore: { title: 'Maintenance' },
+  ci: { title: 'CI' },
+  test: { title: 'Tests' },
+  style: { title: 'Styles' },
 };
 
 async function main() {
@@ -252,14 +274,17 @@ async function main() {
     hideAuthorEmail: true,
   });
 
-  const rawCommits = await getGitDiff(fromRef, toRef, cwd);
+  const resolveCommit = (ref: string) =>
+    runGit(['rev-parse', '--verify', '--end-of-options', `${ref}^{commit}`], cwd);
+  const base = resolveCommit(fromRef);
+  const head = resolveCommit(toRef);
+  const rawCommits = await getGitDiff(base, head, cwd);
   const parsedCommits = parseCommits(rawCommits, config).filter(
     commit => !(commit.type === 'chore' && commit.scope === 'release')
   );
 
   const generatedChangelog = stripTopHeading(await generateMarkDown(parsedCommits, config));
-  const releaseImages = collectReleaseImages(cwd, fromRef, toRef);
-  const visualsSection = renderVisualsSection(args.repo, version, releaseImages);
+  const releaseImages = collectReleaseImages(cwd, base, args.staged ? null : head);
 
   const customNotesPath = resolve(cwd, '.github', 'release-notes', `${targetTag}.md`);
   let customNotes = '';
@@ -268,11 +293,9 @@ async function main() {
   }
 
   const sections = [
-    customNotes,
-    visualsSection,
-    generatedChangelog ||
-      `_No user-facing commits recorded between \`${fromRef}\` and \`${toRef}\`._`,
-    renderUpgradeGuide(args.repo),
+    renderHighlights(args.repo, version, customNotes, releaseImages),
+    generatedChangelog,
+    renderUpgradeGuide(args.repo, version),
   ].filter(Boolean);
 
   const finalBody = `${sections.join('\n\n')}\n`;

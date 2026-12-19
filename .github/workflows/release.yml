@@ -14,7 +14,7 @@ on:
         required: false
         type: string
       preview_version:
-        description: 'Optional target version for dry-run preview (e.g. 1.9.0)'
+        description: 'Optional target version for dry-run preview (e.g. 1.8.2)'
         required: false
         type: string
       dry_run:
@@ -38,6 +38,8 @@ jobs:
 
       - name: Setup Bun
         uses: oven-sh/setup-bun@v2
+        with:
+          bun-version-file: package.json
 
       - name: Install workspace dependencies
         run: bun install --frozen-lockfile
@@ -87,10 +89,18 @@ jobs:
           echo "=== Release Notes Preview ==="
           cat .release-artifacts/release-notes.md
           echo "=== Visual Assets ==="
-          cat .release-artifacts/release-assets.txt || true
+          cat .release-artifacts/release-assets.txt
+          manifest=".github/release-notes/v$VERSION.assets.txt"
+          if [ -f "$manifest" ]; then
+            diff -u "$manifest" .release-artifacts/release-assets.txt
+            while IFS= read -r asset; do
+              test -s "$asset"
+              grep -F "/v$VERSION/$asset)" .release-artifacts/release-notes.md
+            done < "$manifest"
+          fi
           {
             echo "assets<<EOF_ASSETS"
-            cat .release-artifacts/release-assets.txt || true
+            cat .release-artifacts/release-assets.txt
             echo "EOF_ASSETS"
           } >> "$GITHUB_OUTPUT"
 
@@ -102,9 +112,9 @@ jobs:
           TAG: ${{ steps.package_version.outputs.tag }}
         with:
           tag_name: ${{ env.TAG }}
-          name: 🚀 Release ${{ env.TAG }}
+          name: Kuma Mieru ${{ env.TAG }}
           body_path: .release-artifacts/release-notes.md
           files: ${{ steps.notes.outputs.assets }}
-          fail_on_unmatched_files: false
+          fail_on_unmatched_files: true
           draft: false
           prerelease: false
