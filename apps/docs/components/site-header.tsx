@@ -1,25 +1,17 @@
 'use client';
 
-import { Activity, GitBranch, Languages } from 'lucide-react';
+import { Activity, GitBranch } from 'lucide-react';
 import Link from 'next/link';
-import { usePathname } from 'next/navigation';
 import { iconButton } from './icon-button';
+import { LanguageMenu } from './language-menu';
 import { ThemeMenu } from './theme-menu';
-import { i18n, type Locale } from '@/lib/i18n';
+import type { Locale } from '@/lib/i18n';
 import { siteText } from '@/lib/layout.shared';
 import { repositoryUrl, siteName } from '@/lib/shared';
 
-/** The same page in the other language: the locale segment is replaced, the rest of the path kept. */
-function switchLocalePath(pathname: string, target: Locale): string {
-  const [, ...rest] = pathname.split('/').filter(segment => segment.length > 0);
-  return `/${[target, ...rest].join('/')}`;
-}
-
-/** The site header (design.md「站点外壳」): brand on the left, repository, language and theme on the right. */
+/** The site header: brand on the left, repository, language and theme on the right. */
 export function SiteHeader({ locale }: { locale: Locale }) {
   const text = siteText[locale];
-  const pathname = usePathname();
-  const other = i18n.languages.find(language => language !== locale) ?? i18n.defaultLanguage;
 
   return (
     <header className="sticky top-0 z-40 h-(--km-header-height) border-b bg-fd-background/70 backdrop-blur-lg backdrop-saturate-150">
@@ -47,15 +39,7 @@ export function SiteHeader({ locale }: { locale: Locale }) {
             <GitBranch aria-hidden="true" />
             <span className="hidden text-sm font-medium sm:inline">GitHub</span>
           </a>
-          <Link
-            href={switchLocalePath(pathname, other)}
-            className={iconButton}
-            aria-label={text.switchLanguage}
-            title={text.switchLanguage}
-            hrefLang={other}
-          >
-            <Languages aria-hidden="true" />
-          </Link>
+          <LanguageMenu locale={locale} />
           <ThemeMenu locale={locale} />
         </nav>
       </div>
