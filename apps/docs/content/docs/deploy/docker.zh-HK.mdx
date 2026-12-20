@@ -1,0 +1,210 @@
+---
+title: Docker
+description: 在自己的伺服器上使用 Docker Compose 或 docker run 執行 Kuma Mieru 的 GHCR 映像檔。
+icon: Container
+---
+
+<Callout type="info">Docker 部署目前處於 Beta 階段。</Callout>
+
+映像檔位址是 `ghcr.io/alice39s/kuma-mieru:1`，支援 `linux/amd64` 和 `linux/arm64`。容器內的服務監聽 3000 連接埠，下面的範例將它對應到主機的 3883 連接埠。標籤的含義見[版本策略](../guides/versioning.mdx)。
+
+## 啟動
+
+<Tabs items={['Docker Compose', 'docker run']}>
+<Tab value="Docker Compose">
+
+推薦使用 Docker Compose。
+
+<Steps>
+<Step>
+
+複製儲存庫：
+
+```bash
+git clone https://github.com/Alice39s/kuma-mieru.git
+cd kuma-mieru
+```
+
+</Step>
+<Step>
+
+`docker-compose.yml` 讀取儲存庫根目錄的 `.env`。從 Web 應用程式的範本複製一份：
+
+```bash
+cp apps/web/.env.example .env
+```
+
+</Step>
+<Step>
+
+編輯 `.env`，至少設定 `UPTIME_KUMA_URLS`。其他變數見[環境變數](../configuration/environment.mdx)。
+
+```ini title=".env"
+UPTIME_KUMA_URLS=https://example.kuma-mieru.invalid/status/your-status-page-id
+```
+
+範本中的 `KUMA_MIERU_TITLE`、`KUMA_MIERU_DESCRIPTION` 和 `KUMA_MIERU_ICON` 三行會覆蓋狀態頁面自身的標題、描述和圖示。將標題和描述改成你需要的值。想沿用狀態頁面的圖示時，刪掉 `KUMA_MIERU_ICON` 這一行。
+
+</Step>
+<Step>
+
+啟動服務：
+
+```bash
+docker compose up -d
+```
+
+服務執行在 `http://0.0.0.0:3883`。
+
+</Step>
+<Step>
+
+查看日誌：
+
+```bash
+docker compose logs -f
+```
+
+</Step>
+</Steps>
+
+<Callout type="warn" title=".env 中缺少的變數會以空值傳入">
+`docker-compose.yml` 的 `environment` 列出了狀態頁面位址和 `KUMA_MIERU_*` 變數。`.env` 中缺少其中某個變數時，它會以空值傳入容器，覆蓋映像檔內建的預設值：
+
+- 既沒有 `UPTIME_KUMA_URLS`，也沒有 `UPTIME_KUMA_BASE_URL` 和 `PAGE_ID` 時，設定產生指令碼報錯，容器啟動中止。
+- 缺少 `KUMA_MIERU_SHOW_STAR_BUTTON` 時，Star 按鈕隱藏。需要顯示時，寫上 `KUMA_MIERU_SHOW_STAR_BUTTON=true`。
+- 缺少 `KUMA_MIERU_TITLE` 或 `KUMA_MIERU_DESCRIPTION` 時，瀏覽器分頁的標題和頁面描述使用 Kuma Mieru 的預設值。
+- 缺少 `KUMA_MIERU_ICON` 時，使用狀態頁面自身的圖示。
+
+</Callout>
+
+</Tab>
+<Tab value="docker run">
+
+<Steps>
+<Step>
+
+從 GHCR 拉取映像檔：
+
+```bash
+docker pull ghcr.io/alice39s/kuma-mieru:1
+```
+
+</Step>
+<Step>
+
+啟動容器，用 `-e` 傳入環境變數，優先設定 `UPTIME_KUMA_URLS`：
+
+```bash
+docker run -d \
+  --name kuma-mieru \
+  -p 3883:3000 \
+  -e UPTIME_KUMA_URLS="https://example.kuma-mieru.invalid/status/default|https://example.kuma-mieru.invalid/status/secondary" \
+  -e KUMA_MIERU_TITLE="Kuma Mieru" \
+  ghcr.io/alice39s/kuma-mieru:1
+```
+
+沒有設定 `UPTIME_KUMA_URLS` 時，容器會連接映像檔內建的 demo 狀態頁面。映像檔的其他內建值見[映像檔內建的預設值](#映像檔內建的預設值)。
+
+</Step>
+</Steps>
+
+變數較多時，可以將它們寫進 `.env` 檔案，再用 `--env-file .env` 代替多個 `-e` 參數。Docker CLI 的 `--env-file` 不會去掉值兩邊的引號。以儲存庫中的 `apps/web/.env.example` 為範本時，先去掉值兩邊的引號，例如將 `KUMA_MIERU_TITLE="Kuma Mieru"` 改為 `KUMA_MIERU_TITLE=Kuma Mieru`。
+
+</Tab>
+</Tabs>
+
+## 映像檔內建的預設值
+
+映像檔為以下變數設定了預設值。用 `docker run` 啟動時，沒有透過 `-e` 或 `--env-file` 設定的變數使用這些值：
+
+| 變數                          | 預設值                                               |
+| ----------------------------- | ---------------------------------------------------- |
+| `UPTIME_KUMA_URLS`            | 空                                                   |
+| `UPTIME_KUMA_BASE_URL`        | `https://whimsical-sopapillas-78abba.netlify.app`    |
+| `PAGE_ID`                     | `demo`                                               |
+| `KUMA_MIERU_TITLE`            | `Uptime Kuma`                                        |
+| `KUMA_MIERU_DESCRIPTION`      | `A beautiful and modern uptime monitoring dashboard` |
+| `KUMA_MIERU_ICON`             | 空                                                   |
+| `KUMA_MIERU_EDIT_THIS_PAGE`   | `false`                                              |
+| `KUMA_MIERU_SHOW_STAR_BUTTON` | `true`                                               |
+| `ALLOW_EMBEDDING`             | `false`                                              |
+
+- 沒有設定 `UPTIME_KUMA_URLS` 時，容器使用內建的 `UPTIME_KUMA_BASE_URL` 和 `PAGE_ID`，連接 demo 狀態頁面。
+- 瀏覽器分頁的標題和頁面描述使用環境變數或映像檔內建的值，不使用狀態頁面自身的值。請將 `KUMA_MIERU_TITLE` 和 `KUMA_MIERU_DESCRIPTION` 設為你需要的內容。導覽列和多頁面標籤仍優先顯示 Uptime Kuma 狀態頁面的即時標題，見[環境變數](../configuration/environment.mdx)。
+- 內建的 `KUMA_MIERU_ICON` 為空，圖示使用狀態頁面自身的圖示。
+- 使用儲存庫的 `docker-compose.yml` 時，`environment` 中列出的變數會覆蓋這些預設值，見上面 Docker Compose 部分的說明。
+
+## 修改設定
+
+容器每次啟動時先執行設定產生指令碼，再啟動服務。修改 `.env` 後，重新建立容器，讓新的環境變數生效：
+
+```bash
+docker compose up -d --force-recreate
+```
+
+使用 `docker run` 時，先刪除舊容器，再用新的參數執行 `docker run`：
+
+```bash
+docker stop kuma-mieru
+docker rm kuma-mieru
+```
+
+## 更新映像檔
+
+<Tabs items={['Docker Compose', 'docker run']}>
+<Tab value="Docker Compose">
+
+在儲存庫目錄執行。`git pull` 用來取得最新的 `docker-compose.yml`：
+
+```bash
+git pull
+docker compose pull
+docker compose up -d
+```
+
+</Tab>
+<Tab value="docker run">
+
+刪除舊容器並拉取新映像檔：
+
+```bash
+docker stop kuma-mieru
+docker rm kuma-mieru
+docker pull ghcr.io/alice39s/kuma-mieru:1
+```
+
+然後用原來的參數重新執行 `docker run`。
+
+</Tab>
+</Tabs>
+
+## 健康檢查
+
+映像檔提供健康檢查介面 `/api/health`。Dockerfile 和 `docker-compose.yml` 都用 `curl -f` 每 30 秒請求一次容器內的 `http://localhost:3000/api/health`，逾時時間為 3 秒。`docker-compose.yml` 設定連續失敗 3 次後將容器標記為不健康。
+
+## 自行建置映像檔
+
+拉取的映像檔出現問題時，可以在本機建置。編輯 `docker-compose.yml`，註解 `image` 行，再取消 `build` 行的註解：
+
+```yaml title="docker-compose.yml"
+services:
+  kuma-mieru:
+    # image: ghcr.io/alice39s/kuma-mieru:1
+    build: .
+```
+
+然後建置並啟動：
+
+```bash
+docker compose up -d --build
+```
+
+Dockerfile 分兩個階段：
+
+| 階段 | 內容                                                                                                                                                               |
+| ---- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------ |
+| 建置 | 使用 `oven/bun:1-alpine` 映像檔內建的 Bun 安裝 `@kuma-mieru/web` 及其 workspace 相依套件，再執行 `bun run --cwd apps/web build`                                    |
+| 執行 | 基於 `oven/bun:1-alpine`，以非 root 使用者 `nextjs` 執行，用 `dumb-init` 作為 PID 1。啟動時由 Bun 執行設定產生指令碼，再用 Bun 同時啟動 standalone 服務與 Bun 閘道 |
+
+`STRICT_IMAGE_REMOTE_PATTERNS` 只在建置映像檔時生效，見[環境變數](../configuration/environment.mdx#strict_image_remote_patterns)。

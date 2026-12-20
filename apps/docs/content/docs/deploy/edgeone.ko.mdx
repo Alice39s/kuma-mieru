@@ -1,0 +1,43 @@
+---
+title: EdgeOne Pages
+description: 포크한 저장소를 EdgeOne Pages로 가져와 Kuma Mieru를 배포합니다.
+icon: Zap
+---
+
+<Steps>
+<Step>
+
+### 저장소 포크
+
+저장소의 [포크 페이지](https://github.com/Alice39s/kuma-mieru/fork)를 열고 `Create fork`를 클릭합니다.
+
+</Step>
+<Step>
+
+### 저장소 가져오기
+
+[EdgeOne Pages](https://pages.edgeone.ai)에 로그인하고 Git 저장소 가져오기 옵션을 선택한 뒤 포크한 저장소를 고릅니다.
+
+</Step>
+<Step>
+
+### 빌드 설정
+
+1. 루트 디렉터리를 `apps/web`으로 설정합니다.
+2. 프레임워크 프리셋으로 `Next.js`를 선택합니다.
+
+`apps/web/edgeone.json`은 설치 명령을 `bun install --frozen-lockfile`, 빌드 명령을 `bun run build`로 지정합니다.
+
+</Step>
+<Step>
+
+### 환경 변수 추가 및 배포
+
+`UPTIME_KUMA_URLS` 환경 변수에 상태 페이지의 전체 URL을 추가합니다. 여러 URL은 `|`로 구분합니다. 이후 배포를 시작하세요. 다른 변수는 [환경 변수](../configuration/environment.mdx)를 참고하세요.
+
+</Step>
+</Steps>
+
+## 환경 변수 변경
+
+설정은 빌드 중에 생성됩니다. EdgeOne Pages에서 환경 변수를 바꾼 뒤에는 다시 배포해야 적용됩니다.

@@ -1,0 +1,62 @@
+---
+title: 버전 관리
+description: Docker 이미지 태그, v1 호환성 범위, 릴리스 절차를 설명해 적절한 태그를 선택할 수 있게 합니다.
+icon: Tags
+---
+
+## 권장 태그
+
+<Callout type="warn" title="메이저 버전 채널을 사용하세요">
+  Docker 이미지는 `ghcr.io/alice39s/kuma-mieru:1`(메이저 버전 채널)을 사용하는 것이 좋습니다. 명확한
+  카나리 배포 및 롤백 전략이 없다면 마이너·패치 버전(예: `:1.6`, `:1.6.2`)을 고정하지 마세요.
+</Callout>
+
+## 호환성 범위
+
+- `v1` 메이저 버전 내에서는 가능한 한 상위 호환성을 유지합니다.
+- `v2`에는 주요 호환성 변경(breaking changes)이 포함될 예정입니다.
+
+## 이미지 태그
+
+`Docker Build and Push to GHCR` 워크플로는 `apps/web/package.json`의 버전을 기준으로 아래 태그를 부여합니다.
+
+| 태그        | 예시               | 가리키는 빌드                  |
+| ----------- | ------------------ | ------------------------------ |
+| 메이저 버전 | `1`                | 해당 메이저 버전의 최신 빌드   |
+| 마이너 버전 | `1.6`              | 해당 마이너 버전의 최신 빌드   |
+| 전체 버전   | `1.6.2`            | 해당 버전의 빌드               |
+| `latest`    | `latest`           | 기본 브랜치 `main`의 최신 빌드 |
+| 커밋        | `sha-<short hash>` | 특정 커밋의 빌드               |
+
+각 태그는 `linux/amd64`와 `linux/arm64` 아키텍처를 모두 포함합니다. 워크플로는 다음 조건에서 실행됩니다.
+
+| 트리거                                                                                              | 이미지 빌드 | 태그 푸시 |
+| --------------------------------------------------------------------------------------------------- | ----------- | --------- |
+| `apps/web/package.json`, `Dockerfile`, `docker-compose.yml` 또는 워크플로 파일이 변경된 `main` 푸시 | 예          | 예        |
+| 수동 실행 또는 `Manual Version Bump`에서 실행                                                       | 예          | 예        |
+| `apps/web/package.json` 또는 `Dockerfile`이 변경된 `main` 대상 풀 리퀘스트                          | 예          | 아니요    |
+
+## 릴리스 절차
+
+```mermaid
+flowchart LR
+  A["Manual Version Bump: 버전 갱신, 커밋, 푸시"] -->|직접 실행| C["Create Release"]
+  A -->|직접 실행| D["Docker Build and Push to GHCR"]
+  M["메인테이너가 main에 버전 커밋 푸시"] -->|푸시로 실행| C
+  M -->|푸시로 실행| D
+  C --> E["v 태그 및 GitHub Release"]
+  D --> F["GHCR 이미지"]
+```
+
+1. 메인테이너가 `Manual Version Bump` 워크플로를 수동으로 실행하고 `patch`, `minor`, `major` 중 하나를 고릅니다. 워크플로는 `apps/web/package.json`의 버전을 갱신한 뒤 `chore(release): bump version to <version>` 커밋을 만들어 푸시하고, `Create Release`와 `Docker Build and Push to GHCR`를 직접 실행합니다.
+2. 메인테이너가 `apps/web/package.json`의 버전을 직접 수정해 `main`에 푸시해도 두 워크플로가 실행됩니다.
+3. `Create Release`는 `apps/web/package.json`의 버전을 읽습니다. 현재 버전이 최신 릴리스와 다르면 `v<version>` 태그와 GitHub Release를 만듭니다. 릴리스 노트에는 커밋으로 생성된 변경 이력, 기여자 목록, Docker 및 Docker Compose 업데이트 절차가 들어갑니다.
+4. `Docker Build and Push to GHCR`가 이미지를 빌드하고 위 표의 태그를 푸시합니다.
+
+## 업그레이드
+
+| 배포 방식                      | 업그레이드 방법                                                                                                   |
+| ------------------------------ | ----------------------------------------------------------------------------------------------------------------- |
+| Docker                         | 새 이미지를 풀(pull)하고 컨테이너를 다시 만듭니다. [Docker](../deploy/docker.mdx)를 참고하세요.                   |
+| Vercel, Netlify, EdgeOne Pages | GitHub에서 포크를 동기화합니다(`Sync fork` → `Update branch`). [Vercel](../deploy/vercel.mdx)을 참고하세요.       |
+| 소스 직접 실행                 | `git pull`로 최신 코드를 받은 뒤 [소스 직접 실행](../deploy/source.mdx)에 따라 의존성을 설치하고 다시 빌드합니다. |

@@ -1,0 +1,6 @@
+{
+  "title": "가이드",
+  "icon": "Compass",
+  "defaultOpen": true,
+  "pages": ["versioning", "faq"]
+}

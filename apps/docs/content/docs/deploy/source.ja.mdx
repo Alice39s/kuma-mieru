@@ -1,0 +1,126 @@
+---
+title: ソースから実行
+description: Bun と Node.js を使ってソースから開発サーバーを起動するか、本番用にビルド・実行します。
+icon: Terminal
+---
+
+## 動作要件
+
+| ツール  | バージョン         | 指定箇所                                                                   |
+| ------- | ------------------ | -------------------------------------------------------------------------- |
+| Node.js | 26（26.15.1 以上） | `.nvmrc` で 26.15.1 を固定。`package.json` の `engines` は `>=26.15.1 <27` |
+| Bun     | 1.5.0              | ルート `package.json` の `packageManager` フィールド                       |
+
+ビルドおよび Node.js スタンドアロンランタイムには Node.js 26（26.15.1 以上）が必要です。パッケージマネージャーには Bun を使用します。次のいずれかの方法で Bun をインストールしてください。
+
+<Tabs items={['Linux / macOS', 'Windows', 'npm']}>
+<Tab value="Linux / macOS">
+
+```bash
+curl -fsSL https://bun.sh/install | bash
+```
+
+</Tab>
+<Tab value="Windows">
+
+```powershell
+powershell -c "irm bun.sh/install.ps1 | iex"
+```
+
+</Tab>
+<Tab value="npm">
+
+```bash
+npm install --global bun@1.5.0
+```
+
+</Tab>
+</Tabs>
+
+## 開発サーバーを起動する
+
+<Steps>
+<Step>
+
+### リポジトリをクローンする
+
+```bash
+git clone https://github.com/Alice39s/kuma-mieru.git
+cd kuma-mieru
+```
+
+</Step>
+<Step>
+
+### 依存関係をインストールする
+
+リポジトリルートで次のコマンドを実行し、すべてのワークスペースの依存関係をインストールします。
+
+```bash
+bun install
+```
+
+</Step>
+<Step>
+
+### 環境変数を設定する
+
+Web アプリケーションは `apps/web` ディレクトリの `.env` を読み込みます。テンプレートをコピーします。
+
+```bash
+cp apps/web/.env.example apps/web/.env
+```
+
+`apps/web/.env` を編集して `UPTIME_KUMA_URLS` を設定します。
+
+```ini title="apps/web/.env"
+UPTIME_KUMA_URLS=https://example.kuma-mieru.invalid/status/your-status-page-id
+```
+
+複数のステータスページを指定する場合は、URL を `|` で区切ります。
+
+```ini title="apps/web/.env"
+UPTIME_KUMA_URLS=https://status.kuma-mieru.invalid/status/prod|https://status.kuma-mieru.invalid/status/staging
+```
+
+テンプレートの `KUMA_MIERU_TITLE`、`KUMA_MIERU_DESCRIPTION`、`KUMA_MIERU_ICON` はステータスページのタイトル・説明・アイコンを上書きします。ステータスページ側の値をそのまま使う場合は、これら 3 行を削除してください。
+
+必須変数やその他の変数については[環境変数](../configuration/environment.mdx)を参照してください。
+
+</Step>
+<Step>
+
+### 起動する
+
+```bash
+bun run dev
+```
+
+Turborepo が Web アプリケーションとドキュメントサイトを同時に起動します。ダッシュボードは [http://localhost:3881](http://localhost:3881)、ドキュメントサイトは [http://localhost:3882](http://localhost:3882) で開けます。
+
+Web アプリケーションのみを起動する場合は次のコマンドを実行します。
+
+```bash
+bunx turbo run dev --filter=@kuma-mieru/web
+```
+
+</Step>
+</Steps>
+
+Web アプリケーションの `dev` スクリプトは、`generate` と `lint:fix` を実行してから Next.js の開発サーバーを起動します。
+
+## 本番版をビルドして実行する
+
+`apps/web` ディレクトリで次のコマンドを実行します。
+
+```bash
+cd apps/web
+bun run build
+bun run start
+```
+
+- `bun run build` は `generate` を実行してから `next build` でスタンドアロン出力を生成します。
+- `bun run start` は再度 `generate` を実行し、静的ファイルをスタンドアロン出力ディレクトリへコピーした後、Bun で `.next/standalone/apps/web/server.js` を起動します。
+- サーバーはデフォルトでポート 3000 で待ち受けます。
+
+リポジトリルートで `bun run build` を実行すると、Turborepo が Web アプリケーションとドキュメントサイトをまとめてビルドします。

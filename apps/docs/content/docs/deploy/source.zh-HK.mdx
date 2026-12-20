@@ -1,0 +1,126 @@
+---
+title: 從原始碼執行
+description: 在本機使用 Bun 和 Node.js 從原始碼啟動開發伺服器，或建置並執行正式版本。
+icon: Terminal
+---
+
+## 環境要求
+
+| 工具    | 版本               | 聲明位置                                                                    |
+| ------- | ------------------ | --------------------------------------------------------------------------- |
+| Node.js | 26，不低於 26.15.1 | `.nvmrc` 固定為 26.15.1，`package.json` 的 `engines` 欄位為 `>=26.15.1 <27` |
+| Bun     | 1.5.0              | 根目錄 `package.json` 的 `packageManager` 欄位                              |
+
+建置和 Node.js standalone 執行需要 Node.js 26，且版本不低於 26.15.1。專案使用 Bun 作為套件管理器，安裝方法任選一種：
+
+<Tabs items={['Linux / macOS', 'Windows', 'npm']}>
+<Tab value="Linux / macOS">
+
+```bash
+curl -fsSL https://bun.sh/install | bash
+```
+
+</Tab>
+<Tab value="Windows">
+
+```powershell
+powershell -c "irm bun.sh/install.ps1 | iex"
+```
+
+</Tab>
+<Tab value="npm">
+
+```bash
+npm install --global bun@1.5.0
+```
+
+</Tab>
+</Tabs>
+
+## 啟動開發伺服器
+
+<Steps>
+<Step>
+
+### 複製儲存庫
+
+```bash
+git clone https://github.com/Alice39s/kuma-mieru.git
+cd kuma-mieru
+```
+
+</Step>
+<Step>
+
+### 安裝相依套件
+
+在儲存庫根目錄執行，安裝所有 workspace 的相依套件：
+
+```bash
+bun install
+```
+
+</Step>
+<Step>
+
+### 設定環境變數
+
+Web 應用程式從 `apps/web` 目錄讀取 `.env`。複製範本：
+
+```bash
+cp apps/web/.env.example apps/web/.env
+```
+
+編輯 `apps/web/.env`，設定 `UPTIME_KUMA_URLS`：
+
+```ini title="apps/web/.env"
+UPTIME_KUMA_URLS=https://example.kuma-mieru.invalid/status/your-status-page-id
+```
+
+有多個狀態頁面時，用 `|` 分隔：
+
+```ini title="apps/web/.env"
+UPTIME_KUMA_URLS=https://status.kuma-mieru.invalid/status/prod|https://status.kuma-mieru.invalid/status/staging
+```
+
+範本中的 `KUMA_MIERU_TITLE`、`KUMA_MIERU_DESCRIPTION` 和 `KUMA_MIERU_ICON` 三行會覆蓋狀態頁面自身的標題、描述和圖示。想沿用狀態頁面的值時，刪掉這三行。
+
+必填項和其他變數見[環境變數](../configuration/environment.mdx)。
+
+</Step>
+<Step>
+
+### 啟動
+
+```bash
+bun run dev
+```
+
+Turborepo 會同時啟動 Web 應用程式和文件站。開啟 [http://localhost:3881](http://localhost:3881) 查看儀表板，文件站執行在 [http://localhost:3882](http://localhost:3882)。
+
+只啟動 Web 應用程式時執行：
+
+```bash
+bunx turbo run dev --filter=@kuma-mieru/web
+```
+
+</Step>
+</Steps>
+
+Web 應用程式的 `dev` 指令碼依序執行 `generate` 和 `lint:fix`，再啟動 Next.js 開發伺服器。
+
+## 建置並執行正式版本
+
+在 `apps/web` 目錄執行：
+
+```bash
+cd apps/web
+bun run build
+bun run start
+```
+
+- `bun run build` 先執行 `generate`，再執行 `next build`，產生 standalone 輸出。
+- `bun run start` 重新執行 `generate`，將靜態檔案複製到 standalone 輸出目錄，再用 Bun 執行 `.next/standalone/apps/web/server.js`。
+- 服務預設監聽 3000 連接埠。
+
+在儲存庫根目錄執行 `bun run build` 時，Turborepo 會同時建置 Web 應用程式和文件站。

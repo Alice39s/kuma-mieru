@@ -1,0 +1,126 @@
+---
+title: 소스 직접 실행
+description: Bun과 Node.js로 소스에서 개발 서버를 실행하거나 프로덕션 버전을 빌드해 실행합니다.
+icon: Terminal
+---
+
+## 요구 사항
+
+| 도구    | 버전                  | 선언 위치                                                                    |
+| ------- | --------------------- | ---------------------------------------------------------------------------- |
+| Node.js | 26, 최소 26.15.1 이상 | `.nvmrc`는 26.15.1로 고정. `package.json`의 `engines` 필드는 `>=26.15.1 <27` |
+| Bun     | 1.5.0                 | 루트 `package.json`의 `packageManager` 필드                                  |
+
+빌드와 Node.js standalone 런타임에는 Node.js 26(26.15.1 이상)이 필요합니다. 패키지 매니저는 Bun을 사용합니다. 아래 방법 중 하나로 Bun을 설치하세요.
+
+<Tabs items={['Linux / macOS', 'Windows', 'npm']}>
+<Tab value="Linux / macOS">
+
+```bash
+curl -fsSL https://bun.sh/install | bash
+```
+
+</Tab>
+<Tab value="Windows">
+
+```powershell
+powershell -c "irm bun.sh/install.ps1 | iex"
+```
+
+</Tab>
+<Tab value="npm">
+
+```bash
+npm install --global bun@1.5.0
+```
+
+</Tab>
+</Tabs>
+
+## 개발 서버 시작
+
+<Steps>
+<Step>
+
+### 저장소 클론
+
+```bash
+git clone https://github.com/Alice39s/kuma-mieru.git
+cd kuma-mieru
+```
+
+</Step>
+<Step>
+
+### 의존성 설치
+
+저장소 루트에서 실행하면 모든 워크스페이스의 의존성을 설치합니다.
+
+```bash
+bun install
+```
+
+</Step>
+<Step>
+
+### 환경 변수 설정
+
+웹 애플리케이션은 `apps/web` 디렉터리의 `.env` 파일을 읽습니다. 템플릿을 복사합니다.
+
+```bash
+cp apps/web/.env.example apps/web/.env
+```
+
+`apps/web/.env`를 편집해 `UPTIME_KUMA_URLS`를 설정합니다.
+
+```ini title="apps/web/.env"
+UPTIME_KUMA_URLS=https://example.kuma-mieru.invalid/status/your-status-page-id
+```
+
+여러 상태 페이지를 연결하려면 URL을 `|`로 구분합니다.
+
+```ini title="apps/web/.env"
+UPTIME_KUMA_URLS=https://status.kuma-mieru.invalid/status/prod|https://status.kuma-mieru.invalid/status/staging
+```
+
+템플릿에 있는 `KUMA_MIERU_TITLE`, `KUMA_MIERU_DESCRIPTION`, `KUMA_MIERU_ICON` 줄은 상태 페이지의 제목, 설명, 아이콘을 덮어씁니다. 상태 페이지의 값을 그대로 쓰려면 이 세 줄을 삭제하세요.
+
+필수 변수와 다른 변수는 [환경 변수](../configuration/environment.mdx)를 참고하세요.
+
+</Step>
+<Step>
+
+### 실행
+
+```bash
+bun run dev
+```
+
+Turborepo가 웹 애플리케이션과 문서 사이트를 함께 띄웁니다. [http://localhost:3881](http://localhost:3881)에서 대시보드를, [http://localhost:3882](http://localhost:3882)에서 문서 사이트를 확인할 수 있습니다.
+
+웹 애플리케이션만 실행하려면 아래 명령을 사용합니다.
+
+```bash
+bunx turbo run dev --filter=@kuma-mieru/web
+```
+
+</Step>
+</Steps>
+
+웹 애플리케이션의 `dev` 스크립트는 `generate`와 `lint:fix`를 실행한 뒤 Next.js 개발 서버를 시작합니다.
+
+## 프로덕션 버전 빌드 및 실행
+
+`apps/web` 디렉터리에서 아래 명령을 실행합니다.
+
+```bash
+cd apps/web
+bun run build
+bun run start
+```
+
+- `bun run build`는 `generate`를 실행한 뒤 `next build`로 standalone 결과물을 생성합니다.
+- `bun run start`는 `generate`를 다시 실행하고 정적 파일을 standalone 출력 디렉터리로 복사한 뒤 Bun으로 `.next/standalone/apps/web/server.js`를 실행합니다.
+- 서버는 기본적으로 3000번 포트에서 수신 대기합니다.
+
+저장소 루트에서 `bun run build`를 실행하면 Turborepo가 웹 애플리케이션과 문서 사이트를 함께 빌드합니다.

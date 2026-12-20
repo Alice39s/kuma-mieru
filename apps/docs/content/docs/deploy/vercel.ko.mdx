@@ -1,0 +1,81 @@
+---
+title: Vercel
+description: 저장소를 포크해 Vercel로 가져오고 상태 페이지 URL을 추가해 배포합니다. 권장하는 배포 방식입니다.
+icon: Triangle
+---
+
+Vercel은 가장 권장하는 배포 방식입니다. 모든 과정을 브라우저에서 진행하며 별도의 서버가 필요하지 않습니다.
+
+<Steps>
+<Step>
+
+### 저장소 포크
+
+1. 저장소의 [포크 페이지](https://github.com/Alice39s/kuma-mieru/fork)를 엽니다.
+2. `Create fork`를 클릭합니다.
+
+<Callout type="info">
+  포크는 공개(public) 상태로 유지하세요. 비공개(private) 포크는 업스트림 업데이트를 빠르게
+  동기화하기 어렵습니다. 모든 설정은 환경 변수에 들어가므로 포크에 개인 설정이 포함되지 않습니다.
+</Callout>
+
+</Step>
+<Step>
+
+### Vercel에 저장소 가져오기
+
+[vercel.com/new](https://vercel.com/new)를 열고 포크한 저장소를 찾아 `Import`를 클릭합니다.
+
+![저장소 가져오기](../../../../../docs/vercel-import.png)
+
+</Step>
+<Step>
+
+### 루트 디렉터리 설정
+
+프로젝트 설정 페이지에서 `Root Directory`를 `apps/web`으로 설정합니다. 웹 애플리케이션과 `vercel.json`이 이 디렉터리에 있습니다.
+
+</Step>
+<Step>
+
+### 환경 변수 추가
+
+`Environment Variables`를 펼쳐 `UPTIME_KUMA_URLS`를 추가합니다. 값으로 Uptime Kuma 상태 페이지의 전체 URL을 입력하며, 여러 상태 페이지는 `|`로 구분합니다.
+
+![환경 변수 추가](../../../../../docs/vercel-deploy.png)
+
+<Callout type="warn">
+  `UPTIME_KUMA_URLS`(권장) 또는 이전 방식의 `UPTIME_KUMA_BASE_URL`과 `PAGE_ID` 조합 중 하나를
+  반드시 설정해야 합니다. 둘 다 없거나 URL에 `/status/<page ID>` 부분이 없으면 `generate` 스크립트가
+  오류를 내며 Vercel 빌드가 실패합니다. 다른 변수는
+  [환경 변수](../configuration/environment.mdx)를 참고하세요.
+</Callout>
+
+</Step>
+<Step>
+
+### 배포
+
+`Deploy`를 클릭합니다.
+
+</Step>
+</Steps>
+
+## 환경 변수 변경
+
+Vercel은 빌드 중에 `generate` 스크립트를 실행해 환경 변수와 상태 페이지 데이터를 생성된 설정 파일에 기록합니다. Vercel에서 환경 변수를 바꾼 뒤에는 프로젝트를 다시 배포해야 적용됩니다.
+
+## 업스트림 업데이트 동기화
+
+1. GitHub에서 포크 저장소를 열고 `Sync fork`를 클릭합니다.
+2. `Update branch`를 클릭해 업스트림 저장소의 최신 코드를 반영합니다.
+
+## 저장소 내 Vercel 설정
+
+`apps/web/vercel.json`은 홈 페이지 `/`에 다음 응답 헤더를 설정합니다.
+
+| 헤더                     | 값                                                |
+| ------------------------ | ------------------------------------------------- |
+| `Cache-Control`          | `public, max-age=300, stale-while-revalidate=300` |
+| `X-XSS-Protection`       | `1; mode=block`                                   |
+| `X-Content-Type-Options` | `nosniff`                                         |

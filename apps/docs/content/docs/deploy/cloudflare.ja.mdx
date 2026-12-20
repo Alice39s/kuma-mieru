@@ -1,0 +1,32 @@
+---
+title: Cloudflare Workers
+description: Cloudflare Workers へのデプロイは未対応です。リポジトリ内の Cloudflare 設定とスクリプトを一覧にしています。
+icon: Cloud
+---
+
+<Callout type="warn" title="未対応">
+  Cloudflare Workers へのデプロイはまだサポートされていません。代わりに [Vercel](./vercel.mdx)
+  または [Netlify](./netlify.mdx) を使用してください。議論の経緯は
+  [#88](https://github.com/Alice39s/kuma-mieru/issues/88#issuecomment-2919619066)
+  を参照してください。
+</Callout>
+
+## リポジトリ内の Cloudflare 設定
+
+Web アプリケーションには OpenNext（`@opennextjs/cloudflare`）ベースの Cloudflare ビルド設定が残っています。ファイルは `apps/web` ディレクトリにあります。
+
+| ファイル              | 内容                                                                                                                                                        |
+| --------------------- | ----------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| `wrangler.jsonc`      | Worker 名 `uptime-kuma-pages`、`nodejs_compat` フラグ、エントリ `.open-next/worker.js`、アセットディレクトリ `.open-next/assets`（バインディング `ASSETS`） |
+| `open-next.config.ts` | Cloudflare 向けの OpenNext 設定                                                                                                                             |
+
+## スクリプト
+
+`apps/web` ディレクトリで次のコマンドを実行します。
+
+| コマンド                    | 動作                                                                                                      |
+| --------------------------- | --------------------------------------------------------------------------------------------------------- |
+| `bun run build:cloudflare`  | `CF_DEPLOYMENT=true` を設定して `generate` スクリプトを実行した後、`opennextjs-cloudflare build` でビルド |
+| `bun run deploy:cloudflare` | `CF_DEPLOYMENT=true` を設定し、`opennextjs-cloudflare deploy` でデプロイ                                  |
+
+ご自身で試す場合は、Cloudflare にリポジトリをインポートしてルートディレクトリを `apps/web` に設定し、[環境変数](../configuration/environment.mdx)に従って変数を指定してください。
