@@ -1,0 +1,43 @@
+---
+title: EdgeOne Pages
+description: フォークを EdgeOne Pages にインポートして Kuma Mieru をデプロイします。
+icon: Zap
+---
+
+<Steps>
+<Step>
+
+### リポジトリをフォークする
+
+このリポジトリの[フォークページ](https://github.com/Alice39s/kuma-mieru/fork)を開き、`Create fork` をクリックします。
+
+</Step>
+<Step>
+
+### リポジトリをインポートする
+
+[EdgeOne Pages](https://pages.edgeone.ai) にログインし、Git リポジトリのインポートを選択して自分のフォークを選びます。
+
+</Step>
+<Step>
+
+### ビルドを設定する
+
+1. ルートディレクトリを `apps/web` に設定します。
+2. フレームワークプリセットで `Next.js` を選択します。
+
+`apps/web/edgeone.json` では、インストールコマンドに `bun install --frozen-lockfile`、ビルドコマンドに `bun run build` を設定しています。
+
+</Step>
+<Step>
+
+### 環境変数を追加してデプロイする
+
+環境変数 `UPTIME_KUMA_URLS` にステータスページの完全な URL を設定します。複数ある場合は `|` で区切ります。その後デプロイを開始します。その他の変数は[環境変数](../configuration/environment.mdx)を参照してください。
+
+</Step>
+</Steps>
+
+## 環境変数を変更する
+
+設定はビルド時に生成されます。EdgeOne Pages 上で環境変数を変更した後は、再デプロイして反映してください。

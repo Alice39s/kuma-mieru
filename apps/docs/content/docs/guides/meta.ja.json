@@ -1,0 +1,6 @@
+{
+  "title": "ガイド",
+  "icon": "Compass",
+  "defaultOpen": true,
+  "pages": ["versioning", "faq"]
+}

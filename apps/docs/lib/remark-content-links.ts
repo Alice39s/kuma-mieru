@@ -11,7 +11,7 @@ import { i18n } from './i18n.ts';
 
 const contentDir = resolve('content/docs');
 const CONTENT_LINK = /^(\.{1,2}\/[^#?]*\.mdx)(#[^?]*)?$/;
-const LOCALE_SUFFIX = /\.([a-z]{2})\.mdx$/;
+const LOCALE_SUFFIX = /\.([a-z]{2}(?:-[A-Z]{2})?)\.mdx$/;
 
 /** The language of a content file, from its `.en.mdx` style suffix; the default language has none. */
 export function localeOf(file: string): string {

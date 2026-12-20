@@ -15,15 +15,15 @@
 
 <p align="center">
   Veja a disponibilidade e a latência de cada monitor nas suas páginas públicas de status do Uptime Kuma.<br>
-  <a href="#início-rápido">Início rápido</a>　<a href="https://alice39s.github.io/kuma-mieru/en/guides/faq/">Perguntas frequentes</a>　<strong><a href="https://alice39s.github.io/kuma-mieru/en/">Documentação em inglês&nbsp;↗</a></strong>
+  <a href="#início-rápido">Início rápido</a>　<a href="https://alice39s.github.io/kuma-mieru/pt-BR/guides/faq/">Perguntas frequentes</a>　<strong><a href="https://alice39s.github.io/kuma-mieru/pt-BR/">Documentação em inglês&nbsp;↗</a></strong>
 </p>
 
 ## Próximos passos
 
 <p align="center">
-  <a href="https://alice39s.github.io/kuma-mieru/en/configuration/uptime-kuma/"><img src="docs/readme/pt-BR/connect.svg" width="268" alt="Conectar o Uptime Kuma. Copie a URL de uma página pública de status."></a> 
-  <a href="https://alice39s.github.io/kuma-mieru/en/deploy/"><img src="docs/readme/pt-BR/deploy.svg" width="268" alt="Implantar o Kuma Mieru com Docker ou em um serviço de hospedagem."></a> 
-  <a href="https://alice39s.github.io/kuma-mieru/en/configuration/environment/"><img src="docs/readme/pt-BR/configure.svg" width="268" alt="Configurar os títulos e ícones das páginas com variáveis de ambiente."></a>
+  <a href="https://alice39s.github.io/kuma-mieru/pt-BR/configuration/uptime-kuma/"><img src="docs/readme/pt-BR/connect.svg" width="268" alt="Conectar o Uptime Kuma. Copie a URL de uma página pública de status."></a> 
+  <a href="https://alice39s.github.io/kuma-mieru/pt-BR/deploy/"><img src="docs/readme/pt-BR/deploy.svg" width="268" alt="Implantar o Kuma Mieru com Docker ou em um serviço de hospedagem."></a> 
+  <a href="https://alice39s.github.io/kuma-mieru/pt-BR/configuration/environment/"><img src="docs/readme/pt-BR/configure.svg" width="268" alt="Configurar os títulos e ícones das páginas com variáveis de ambiente."></a>
 </p>
 
 ## Início rápido
@@ -39,6 +39,6 @@ docker run -d \
 
 Acesse [localhost:3883](http://localhost:3883) para verificar o status dos seus monitores. Para adicionar mais páginas, separe as URLs com `|` em `UPTIME_KUMA_URLS`. Cada página precisa de um ID exclusivo.
 
-[Docker Compose](https://alice39s.github.io/kuma-mieru/en/deploy/docker/) · [Tags das imagens Docker](https://alice39s.github.io/kuma-mieru/en/guides/versioning/) · [Como contribuir](https://alice39s.github.io/kuma-mieru/en/development/) · [MPL-2.0](LICENSE)
+[Docker Compose](https://alice39s.github.io/kuma-mieru/pt-BR/deploy/docker/) · [Tags das imagens Docker](https://alice39s.github.io/kuma-mieru/pt-BR/guides/versioning/) · [Como contribuir](https://github.com/Alice39s/kuma-mieru/blob/main/CONTRIBUTING.md) · [MPL-2.0](LICENSE)
 
-[![Ler a documentação em inglês](docs/readme/pt-BR/docs.svg)](https://alice39s.github.io/kuma-mieru/en/)
+[![Ler a documentação em inglês](docs/readme/pt-BR/docs.svg)](https://alice39s.github.io/kuma-mieru/pt-BR/)

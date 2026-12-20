@@ -9,8 +9,9 @@ import {
 } from 'fumadocs-ui/layouts/docs/page';
 import type { Metadata } from 'next';
 import { notFound } from 'next/navigation';
+import { Callout } from '@/components/callout';
 import { getMDXComponents } from '@/components/mdx';
-import { htmlLang, i18n } from '@/lib/i18n';
+import { htmlLang, i18n, isLocale, isUntranslatedLocale } from '@/lib/i18n';
 import {
   absoluteUrl,
   basePath,
@@ -21,7 +22,7 @@ import {
   repositoryUrl,
   siteName,
 } from '@/lib/shared';
-import { siteText } from '@/lib/layout.shared';
+import { siteText, untranslatedNotice } from '@/lib/layout.shared';
 import { type DocsPage as Page, source } from '@/lib/source';
 
 export const dynamicParams = false;
@@ -45,6 +46,8 @@ export default async function Page(props: PageProps) {
   const page = await resolvePage(props);
   const { body: MDX, toc } = await page.data.load();
   const markdownUrl = `${basePath}${pageMarkdownPath(page)}`;
+  const locale = page.locale && isLocale(page.locale) ? page.locale : i18n.defaultLanguage;
+  const notice = isUntranslatedLocale(locale) ? untranslatedNotice[locale] : undefined;
   return (
     <DocsPage
       toc={toc}
@@ -68,6 +71,21 @@ export default async function Page(props: PageProps) {
         />
       </div>
       <DocsBody>
+        {notice && (
+          <Callout type="warning" title={notice.title}>
+            <p>
+              {notice.bodyBefore}
+              <a
+                href={`${repositoryUrl}/blob/${repository.branch}/CONTRIBUTING.md`}
+                target="_blank"
+                rel="noreferrer"
+              >
+                {notice.linkText}
+              </a>
+              {notice.bodyAfter}
+            </p>
+          </Callout>
+        )}
         <MDX components={getMDXComponents()} />
       </DocsBody>
       {page.data.lastModified && <PageLastUpdate date={page.data.lastModified} />}
@@ -77,8 +95,8 @@ export default async function Page(props: PageProps) {
 
 export async function generateMetadata(props: PageProps): Promise<Metadata> {
   const page = await resolvePage(props);
-  const locale = page.locale ?? i18n.defaultLanguage;
-  const section = locale === 'en' ? siteText.en.byline : siteText.zh.byline;
+  const locale = page.locale && isLocale(page.locale) ? page.locale : i18n.defaultLanguage;
+  const section = siteText[locale].byline;
   const image = absoluteUrl(pageImagePath(page));
   const url = absoluteUrl(pagePath(page.url));
   const languages = Object.fromEntries(
@@ -97,7 +115,7 @@ export async function generateMetadata(props: PageProps): Promise<Metadata> {
       title: page.data.title,
       description: page.data.description,
       url,
-      locale: htmlLang[locale === 'en' ? 'en' : 'zh'],
+      locale: htmlLang[locale],
       images: [{ url: image, width: 1200, height: 630 }],
     },
     twitter: { card: 'summary_large_image', images: [image] },

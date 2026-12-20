@@ -39,6 +39,6 @@ docker run -d \
 
 Open [localhost:3883](http://localhost:3883) to view your dashboard. To add more pages, separate their URLs with `|` in `UPTIME_KUMA_URLS`. Each page needs a unique ID.
 
-[Docker Compose](https://alice39s.github.io/kuma-mieru/en/deploy/docker/) · [Image tags](https://alice39s.github.io/kuma-mieru/en/guides/versioning/) · [Contributing](https://alice39s.github.io/kuma-mieru/en/development/) · [MPL-2.0](LICENSE)
+[Docker Compose](https://alice39s.github.io/kuma-mieru/en/deploy/docker/) · [Image tags](https://alice39s.github.io/kuma-mieru/en/guides/versioning/) · [Contributing](https://github.com/Alice39s/kuma-mieru/blob/main/CONTRIBUTING.md) · [MPL-2.0](LICENSE)
 
 [![Read the documentation](docs/readme/en/docs.svg)](https://alice39s.github.io/kuma-mieru/en/)

@@ -1,0 +1,32 @@
+---
+title: Cloudflare Workers
+description: Cloudflare Workers 배포는 아직 지원하지 않습니다. 저장소에 포함된 Cloudflare 설정과 스크립트를 안내합니다.
+icon: Cloud
+---
+
+<Callout type="warn" title="아직 지원하지 않음">
+  Cloudflare Workers 배포는 아직 지원하지 않습니다. [Vercel](./vercel.mdx) 또는
+  [Netlify](./netlify.mdx)를 사용하세요. 관련 논의는
+  [#88](https://github.com/Alice39s/kuma-mieru/issues/88#issuecomment-2919619066)에서 확인할 수
+  있습니다.
+</Callout>
+
+## 저장소 내 Cloudflare 설정
+
+웹 애플리케이션은 OpenNext(`@opennextjs/cloudflare`) 기반 Cloudflare 빌드 설정을 유지하고 있습니다. 파일은 `apps/web` 디렉터리에 있습니다.
+
+| 파일                  | 내용                                                                                                                                            |
+| --------------------- | ----------------------------------------------------------------------------------------------------------------------------------------------- |
+| `wrangler.jsonc`      | Worker 이름 `uptime-kuma-pages`, `nodejs_compat` 플래그, 진입점 `.open-next/worker.js`, 정적 에셋 디렉터리 `.open-next/assets`(바인딩 `ASSETS`) |
+| `open-next.config.ts` | Cloudflare용 OpenNext 설정                                                                                                                      |
+
+## 스크립트
+
+`apps/web` 디렉터리에서 아래 명령을 실행합니다.
+
+| 명령                        | 동작                                                                                                 |
+| --------------------------- | ---------------------------------------------------------------------------------------------------- |
+| `bun run build:cloudflare`  | `CF_DEPLOYMENT=true`를 설정하고 `generate` 스크립트를 실행한 뒤 `opennextjs-cloudflare build`로 빌드 |
+| `bun run deploy:cloudflare` | `CF_DEPLOYMENT=true`를 설정하고 `opennextjs-cloudflare deploy`로 배포                                |
+
+직접 시도해 보려면 Cloudflare에서 저장소를 가져오고 루트 디렉터리를 `apps/web`으로 설정한 뒤 [환경 변수](../configuration/environment.mdx)에 따라 변수를 지정하세요.

@@ -1,0 +1,73 @@
+---
+title: 자주 묻는 질문
+description: 시간 오차, 설정 미적용, 빌드 오류, iframe 임베드 등의 원인과 해결 방법을 정리합니다.
+icon: CircleHelp
+---
+
+<Accordions type="single">
+<Accordion title="Kuma Mieru에 표시되는 시간이 Uptime Kuma와 다릅니다.">
+
+Uptime Kuma 백엔드가 프론트엔드로 보내는 시각에는 시간대 정보가 없습니다. 구현을 단순화하기 위해 Kuma Mieru는 모든 시각을 UTC+0으로 표시합니다.
+
+Uptime Kuma 설정에서 `Display Timezone`을 UTC+0 시간대로 지정하세요.
+
+</Accordion>
+<Accordion title="Uptime Robot, Better Stack 같은 다른 모니터링 도구도 지원하나요?">
+
+Kuma Mieru는 Uptime Kuma의 부족한 부분을 보완하기 위해 만들어졌습니다. 따라서 v1에서는 다른 모니터링 데이터 소스를 지원할 계획이 없습니다. v2에서 Uptime Robot, Better Stack 등의 API 지원을 추가할 수도 있습니다.
+
+</Accordion>
+<Accordion title="빌드가 실패하거나 Docker 컨테이너가 시작 직후 종료됩니다.">
+
+다음 경우 `generate` 스크립트가 오류와 함께 중단됩니다. 플랫폼 빌드는 실패하고, Docker에서는 컨테이너 시작 명령이 멈춥니다. 저장소의 `docker-compose.yml`을 사용하면 `restart: unless-stopped` 설정 때문에 컨테이너가 계속 재시작됩니다.
+
+- `UPTIME_KUMA_URLS`와 `UPTIME_KUMA_BASE_URL`+`PAGE_ID`가 모두 설정되지 않았습니다. 로그에 `UPTIME_KUMA_BASE_URL is required (or set UPTIME_KUMA_URLS)` 또는 `PAGE_ID is required (or set UPTIME_KUMA_URLS)`가 표시됩니다.
+- `UPTIME_KUMA_URLS`의 URL에 `/status/<page ID>` 부분이 없습니다. 로그에 `Expected status page URL like`로 시작하는 오류가 표시됩니다.
+- 서로 다른 인스턴스의 두 상태 페이지가 같은 페이지 ID를 사용합니다. 아래 항목을 참고하세요.
+
+`docker run`으로 컨테이너를 시작하면서 `UPTIME_KUMA_URLS`를 지정하지 않으면 이미지에 내장된 데모 상태 페이지에 연결됩니다. 자세한 내용은 [Docker](../deploy/docker.mdx)를, URL 형식은 [Uptime Kuma 연결](../configuration/uptime-kuma.mdx)을 참고하세요.
+
+</Accordion>
+<Accordion title="Duplicate page id 오류로 설정 생성에 실패합니다.">
+
+`UPTIME_KUMA_URLS`에 넣은 서로 다른 Uptime Kuma 인스턴스의 상태 페이지 두 곳이 같은 페이지 ID를 사용하고 있습니다. 모든 인스턴스에서 페이지 ID가 고유해야 합니다. 한쪽 인스턴스의 상태 페이지 ID를 다른 값으로 변경하세요.
+
+</Accordion>
+<Accordion title="환경 변수를 바꿨는데 페이지가 변하지 않습니다.">
+
+설정은 빌드 시점이나 컨테이너 시작 시점에 생성됩니다. Vercel, Netlify, EdgeOne Pages에서는 변수를 바꾼 뒤 다시 배포하세요. Docker Compose에서는 `docker compose up -d --force-recreate`를 실행하세요. 자세한 내용은 [환경 변수](../configuration/environment.mdx)를 참고하세요.
+
+</Accordion>
+<Accordion title="저장소를 포크하면 내 설정이 유출되나요?">
+
+아니요. 모든 설정은 저장소가 아니라 배포 플랫폼의 환경 변수에 저장됩니다. 포크는 공개(public) 상태로 두세요. 비공개(private) 포크는 업스트림 업데이트를 빠르게 동기화하기 어렵습니다.
+
+</Accordion>
+<Accordion title="Netlify 빌드가 Could not patch functions config manifest file 오류로 실패합니다.">
+
+Netlify Next.js 어댑터 `@netlify/plugin-nextjs` 5.16.4에서 Node.js Proxy(`proxy.ts`)를 패키징할 때 이 오류가 발생할 수 있습니다. 수정 버전이 배포될 때까지 기다린 뒤 다시 배포하세요.
+
+</Accordion>
+<Accordion title="Uptime Kuma가 자체 서명 인증서를 사용하면 어떻게 해야 하나요?">
+
+신뢰할 수 있는 환경에서 `ALLOW_INSECURE_TLS=true`를 설정하세요. 서버가 실행 중에 Uptime Kuma의 HTTPS 인증서 검증을 건너뛰게 됩니다. 보안 위험이 있으므로 주의하세요.
+
+이 변수는 `generate` 스크립트가 상태 페이지 메타데이터를 읽어오는 요청에는 적용되지 않습니다. 해당 요청은 여전히 인증서를 검증하므로 제목, 설명, 아이콘은 환경 변수나 기본값을 사용합니다. 제목과 설명은 `KUMA_MIERU_TITLE`, `KUMA_MIERU_DESCRIPTION`으로 지정하고 `KUMA_MIERU_ICON`으로 Uptime Kuma의 아이콘을 가리키세요. 자세한 내용은 [ALLOW_INSECURE_TLS](../configuration/environment.mdx#allow_insecure_tls)를 참고하세요.
+
+</Accordion>
+<Accordion title="다른 사이트에서 iframe으로 대시보드를 임베드할 수 있나요?">
+
+네, 가능합니다. 기본적으로 임베드는 차단되어 있습니다. `ALLOW_EMBEDDING`에 허용할 출처(예: `ALLOW_EMBEDDING=example.com`)를 지정하세요. 자세한 내용은 [ALLOW_EMBEDDING](../configuration/environment.mdx#allow_embedding)을 참고하세요.
+
+</Accordion>
+<Accordion title="원격 이미지가 불러와지지 않습니다.">
+
+기본값인 `STRICT_IMAGE_REMOTE_PATTERNS=false`에서는 모든 원격 이미지 도메인을 허용합니다. `true`로 설정하면 Uptime Kuma 기본 URL과 `KUMA_MIERU_ICON`의 도메인만 허용 목록에 들어가므로 다른 도메인의 이미지는 불러와지지 않습니다. 자세한 내용은 [STRICT_IMAGE_REMOTE_PATTERNS](../configuration/environment.mdx#strict_image_remote_patterns)를 참고하세요.
+
+</Accordion>
+<Accordion title="Cloudflare Workers에 배포할 수 있나요?">
+
+아직 지원하지 않습니다. Vercel이나 Netlify를 사용하세요. 저장소에 포함된 Cloudflare 설정은 [Cloudflare Workers](../deploy/cloudflare.mdx)에서 확인할 수 있습니다.
+
+</Accordion>
+</Accordions>

@@ -6,6 +6,12 @@ import { localeOf } from './remark-content-links.ts';
 const codeWord: Record<string, { word: string; separator: string }> = {
   zh: { word: '代码', separator: '：' },
   en: { word: 'Code', separator: ': ' },
+  'zh-HK': { word: '程式碼', separator: '：' },
+  ja: { word: 'コード', separator: ': ' },
+  ko: { word: '코드', separator: ': ' },
+  fr: { word: 'Code', separator: ' : ' },
+  'pt-BR': { word: 'Código', separator: ': ' },
+  ru: { word: 'Код', separator: ': ' },
 };
 
 /**

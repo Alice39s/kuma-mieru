@@ -50,8 +50,8 @@ export async function GET(
   );
   return new ImageResponse(image, {
     ...ogSize,
-    renderer: await ogRenderer(),
-    fontFamilies: [ogFontFamily],
+    renderer: await ogRenderer(lang),
+    fontFamilies: [ogFontFamily(lang)],
     lang: htmlLang[lang],
     format: 'png',
   });
