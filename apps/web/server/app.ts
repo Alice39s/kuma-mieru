@@ -10,6 +10,7 @@ import { getMonitoringDataResult } from '@/services/monitor.server';
 import { upstreamCacheTtlMs } from '@/services/utils/common';
 import { customFetch } from '@/services/utils/fetch';
 import { buildIconProxyUrl } from '@/utils/icon-proxy';
+import { resolveUpstreamIconUrl } from '@/utils/upstream-icon';
 import { normalizeBaseUrl } from '@/utils/url';
 import type { AdminRouteBindings } from '@/types/admin';
 import { Hono } from 'hono';
@@ -28,7 +29,6 @@ const NO_STORE_HEADERS: Record<string, string> = {
   Expires: '0',
 };
 
-const FALLBACK_ICON = '/icon.svg';
 const MAX_ICON_SIZE = 2 * 1024 * 1024;
 const FALLBACK_ICON_PATH = join(process.cwd(), 'public', 'kuma', 'brand.svg');
 
@@ -68,23 +68,6 @@ function normalizeIconValue(icon: string | null | undefined): string | null {
     return trimmed.slice(1, -1).trim() || null;
   }
   return trimmed;
-}
-
-function resolveUpstreamIconUrl(icon: string, baseUrl: string): string | null {
-  if (!icon || icon === FALLBACK_ICON || icon.startsWith('data:') || icon.startsWith('//')) {
-    return null;
-  }
-  try {
-    const normalizedBaseUrl = normalizeBaseUrl(baseUrl);
-    const baseOrigin = new URL(normalizedBaseUrl).origin;
-    if (/^https?:\/\//i.test(icon)) {
-      const parsed = new URL(icon);
-      return parsed.origin === baseOrigin ? parsed.toString() : null;
-    }
-    return `${normalizedBaseUrl}/${icon.replace(/^\/+/, '')}`;
-  } catch {
-    return null;
-  }
 }
 
 async function fetchMonitorPayload(pageId?: string): Promise<PrecompressedPayload> {

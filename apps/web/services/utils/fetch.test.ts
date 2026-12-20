@@ -78,6 +78,26 @@ const server = createServer((request, response) => {
       response.setHeader('Content-Encoding', 'gzip');
       response.end(gzipSync(Buffer.alloc(largeSize)));
       break;
+    case '/redirect-301':
+      response.statusCode = 301;
+      response.setHeader('Location', `${baseUrl}/gzip`);
+      response.end();
+      break;
+    case '/redirect-relative':
+      response.statusCode = 302;
+      response.setHeader('Location', '/redirect-307');
+      response.end();
+      break;
+    case '/redirect-307':
+      response.statusCode = 307;
+      response.setHeader('Location', '/identity');
+      response.end();
+      break;
+    case '/redirect-loop':
+      response.statusCode = 301;
+      response.setHeader('Location', '/redirect-loop');
+      response.end();
+      break;
     default:
       response.setHeader('Content-Length', Buffer.byteLength(payload));
       response.end(payload);
@@ -185,4 +205,20 @@ test('keeps the negotiated encoding when retrying a network failure', async () =
   const response = await customFetch(`${baseUrl}/recover-large`, { maxRetries: 1, retryDelay: 10 });
   expect((await response.arrayBuffer()).byteLength).toBe(largeSize);
   expect(recoveredEncodings).toEqual(['gzip, br', 'identity', 'identity']);
+});
+
+test('follows 301 and multi-hop relative redirects', async () => {
+  const redirected = await customFetch(`${baseUrl}/redirect-301`);
+  expect(redirected.ok).toBe(true);
+  expect(redirected.status).toBe(200);
+  expect(await redirected.json()).toEqual(data);
+
+  const multiHop = await customFetch(`${baseUrl}/redirect-relative`);
+  expect(multiHop.ok).toBe(true);
+  expect(multiHop.status).toBe(200);
+  expect(await multiHop.json()).toEqual(data);
+});
+
+test('rejects requests exceeding the redirect limit', async () => {
+  await rejects(customFetch(`${baseUrl}/redirect-loop`), /Too many redirects/);
 });

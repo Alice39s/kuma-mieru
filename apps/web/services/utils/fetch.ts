@@ -24,6 +24,39 @@ interface FetchOptions extends RequestInit {
 }
 
 const MAX_DECOMPRESSED_BYTES = 16 * 1024 * 1024;
+const MAX_REDIRECTS = 5;
+const REDIRECT_STATUS_CODES = new Set([301, 302, 303, 307, 308]);
+
+function resolveRedirectUrl(locationHeader: string | string[], currentUrl: string): string {
+  const rawLocation = Array.isArray(locationHeader) ? locationHeader[0] : locationHeader;
+  const target = new URL(rawLocation, currentUrl);
+  if (target.protocol !== 'http:' && target.protocol !== 'https:') {
+    throw new Error(`Unsupported redirect protocol "${target.protocol}" from ${currentUrl}`);
+  }
+  return target.toString();
+}
+
+function buildRedirectHeaders(
+  headers: Record<string, string>,
+  isCrossOrigin: boolean,
+  dropBody: boolean
+): Record<string, string> {
+  const nextHeaders: Record<string, string> = {};
+  for (const [key, value] of Object.entries(headers)) {
+    const lower = key.toLowerCase();
+    if (
+      isCrossOrigin &&
+      (lower === 'authorization' || lower === 'cookie' || lower === 'proxy-authorization')
+    ) {
+      continue;
+    }
+    if (dropBody && (lower === 'content-type' || lower === 'content-length')) {
+      continue;
+    }
+    nextHeaders[key] = value;
+  }
+  return nextHeaders;
+}
 
 function responseDecoders(encoding: string) {
   if (encoding === 'identity') return [];
@@ -64,7 +97,11 @@ function sleep(ms: number): Promise<void> {
   return new Promise(resolve => setTimeout(resolve, ms));
 }
 
-function makeRequest(url: string, options: FetchOptions): Promise<CustomResponse> {
+function makeRequest(
+  url: string,
+  options: FetchOptions,
+  redirectCount = 0
+): Promise<CustomResponse> {
   const { timeout = customFetchOptions.timeout, maxResponseBytes, ...fetchOptions } = options;
 
   const mergedHeaders = {
@@ -114,6 +151,42 @@ function makeRequest(url: string, options: FetchOptions): Promise<CustomResponse
           : {}),
       },
       res => {
+        const statusCode = res.statusCode ?? 0;
+        const locationHeader = res.headers.location;
+        if (REDIRECT_STATUS_CODES.has(statusCode) && locationHeader) {
+          res.resume();
+          if (redirectCount >= MAX_REDIRECTS) {
+            reject(new Error(`Too many redirects from ${parsedUrl.origin}`));
+            return;
+          }
+          let nextUrl: string;
+          try {
+            nextUrl = resolveRedirectUrl(locationHeader, url);
+          } catch (error) {
+            reject(error instanceof Error ? error : new Error(String(error)));
+            return;
+          }
+          const currentMethod = (mergedOptions.method || 'GET').toUpperCase();
+          const shouldSwitchToGet =
+            statusCode !== 307 &&
+            statusCode !== 308 &&
+            currentMethod !== 'GET' &&
+            currentMethod !== 'HEAD';
+          const nextOrigin = new URL(nextUrl).origin;
+          const nextOptions: FetchOptions = {
+            ...options,
+            method: shouldSwitchToGet ? 'GET' : mergedOptions.method,
+            body: shouldSwitchToGet ? undefined : mergedOptions.body,
+            headers: buildRedirectHeaders(
+              mergedHeaders,
+              nextOrigin !== parsedUrl.origin,
+              shouldSwitchToGet
+            ),
+          };
+          makeRequest(nextUrl, nextOptions, redirectCount + 1).then(resolve, reject);
+          return;
+        }
+
         const hasBody =
           req.method !== 'HEAD' &&
           res.statusCode !== 204 &&
