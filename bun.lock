@@ -22,6 +22,7 @@
       "dependencies": {
         "@base-ui/react": "^1.10.0",
         "@fontsource-variable/jetbrains-mono": "^5.3.1",
+        "@fontsource-variable/noto-sans-kr": "^5.3.2",
         "@fontsource-variable/noto-sans-sc": "^5.3.2",
         "@fumadocs/language": "^0.2.22",
         "@kuma-mieru/theme": "workspace:*",
@@ -56,7 +57,7 @@
     },
     "apps/web": {
       "name": "@kuma-mieru/web",
-      "version": "1.8.1",
+      "version": "1.8.2",
       "dependencies": {
         "@codemirror/autocomplete": "^6.18.6",
         "@codemirror/commands": "^6.8.0",
@@ -456,6 +457,8 @@
     "@floating-ui/utils": ["@floating-ui/utils@0.2.12", "", {}, "sha512-HpCo8tmWzLVad5s2d19EhAz5zqrrQ6s69qd6moPMQvkOuSwDT1YgRfWSVuc4ennqrgv3OHppiOGMQ7oC13yIww=="],
 
     "@fontsource-variable/jetbrains-mono": ["@fontsource-variable/jetbrains-mono@5.3.1", "", {}, "sha512-vMT6GZLekHGSS+WxmiIcIiA7rStudDPKVMNezDVonS/8cVB12vyF0bhGAHWWBJuTq4c8VYf36/N+eMLhlPsQBg=="],
+
+    "@fontsource-variable/noto-sans-kr": ["@fontsource-variable/noto-sans-kr@5.3.2", "", {}, "sha512-WdxYhoZ76gVkTyqsRN+9nC+IkfVbeTRmg0lLkm+e7WW4h4bs2wKlRYb8nbbQqKCe+MMwQcYvNgI2vT7lVEsDcw=="],
 
     "@fontsource-variable/noto-sans-sc": ["@fontsource-variable/noto-sans-sc@5.3.2", "", {}, "sha512-mb8U97YKhpQdxfVJMRQr0jVWtP5yXObNSHzKTQ4NzwOd/A20pi0cOl1UFX1ZffqQ+HkBu/WplAZtMN/yjh4P8A=="],
 
