@@ -15,15 +15,15 @@
 
 <p align="center">
   Проверяйте доступность и задержку для каждого монитора на публичных страницах статуса Uptime Kuma.<br>
-  <a href="#быстрый-старт">Быстрый старт</a>　<a href="https://alice39s.github.io/kuma-mieru/en/guides/faq/">Частые вопросы</a>　<strong><a href="https://alice39s.github.io/kuma-mieru/en/">Документация на английском&nbsp;↗</a></strong>
+  <a href="#быстрый-старт">Быстрый старт</a>　<a href="https://alice39s.github.io/kuma-mieru/ru/guides/faq/">Частые вопросы</a>　<strong><a href="https://alice39s.github.io/kuma-mieru/ru/">Документация на английском&nbsp;↗</a></strong>
 </p>
 
 ## Что дальше
 
 <p align="center">
-  <a href="https://alice39s.github.io/kuma-mieru/en/configuration/uptime-kuma/"><img src="docs/readme/ru/connect.svg" width="268" alt="Подключение к Uptime Kuma. Скопируйте адрес публичной страницы статуса."></a> 
-  <a href="https://alice39s.github.io/kuma-mieru/en/deploy/"><img src="docs/readme/ru/deploy.svg" width="268" alt="Развёртывание Kuma Mieru с помощью Docker или на хостинге."></a> 
-  <a href="https://alice39s.github.io/kuma-mieru/en/configuration/environment/"><img src="docs/readme/ru/configure.svg" width="268" alt="Настройка заголовков и значков страниц с помощью переменных окружения."></a>
+  <a href="https://alice39s.github.io/kuma-mieru/ru/configuration/uptime-kuma/"><img src="docs/readme/ru/connect.svg" width="268" alt="Подключение к Uptime Kuma. Скопируйте адрес публичной страницы статуса."></a> 
+  <a href="https://alice39s.github.io/kuma-mieru/ru/deploy/"><img src="docs/readme/ru/deploy.svg" width="268" alt="Развёртывание Kuma Mieru с помощью Docker или на хостинге."></a> 
+  <a href="https://alice39s.github.io/kuma-mieru/ru/configuration/environment/"><img src="docs/readme/ru/configure.svg" width="268" alt="Настройка заголовков и значков страниц с помощью переменных окружения."></a>
 </p>
 
 ## Быстрый старт
@@ -39,6 +39,6 @@ docker run -d \
 
 Откройте [localhost:3883](http://localhost:3883) и проверьте состояние мониторов. Чтобы добавить несколько страниц, перечислите их адреса в `UPTIME_KUMA_URLS` через `|`. У каждой страницы должен быть уникальный идентификатор.
 
-[Docker Compose](https://alice39s.github.io/kuma-mieru/en/deploy/docker/) · [Теги образов Docker](https://alice39s.github.io/kuma-mieru/en/guides/versioning/) · [Участие в разработке](https://alice39s.github.io/kuma-mieru/en/development/) · [MPL-2.0](LICENSE)
+[Docker Compose](https://alice39s.github.io/kuma-mieru/ru/deploy/docker/) · [Теги образов Docker](https://alice39s.github.io/kuma-mieru/ru/guides/versioning/) · [Участие в разработке](https://github.com/Alice39s/kuma-mieru/blob/main/CONTRIBUTING.md) · [MPL-2.0](LICENSE)
 
-[![Читать документацию на английском](docs/readme/ru/docs.svg)](https://alice39s.github.io/kuma-mieru/en/)
+[![Читать документацию на английском](docs/readme/ru/docs.svg)](https://alice39s.github.io/kuma-mieru/ru/)

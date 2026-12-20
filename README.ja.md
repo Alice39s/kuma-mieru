@@ -15,15 +15,15 @@
 
 <p align="center">
   Uptime Kuma の公開ステータスページにある監視項目ごとに、稼働率と応答時間を確認できます。<br>
-  <a href="#クイックスタート">クイックスタート</a>　<a href="https://alice39s.github.io/kuma-mieru/en/guides/faq/">よくある質問（英語）</a>　<strong><a href="https://alice39s.github.io/kuma-mieru/en/">ドキュメント（英語）&nbsp;↗</a></strong>
+  <a href="#クイックスタート">クイックスタート</a>　<a href="https://alice39s.github.io/kuma-mieru/ja/guides/faq/">よくある質問</a>　<strong><a href="https://alice39s.github.io/kuma-mieru/ja/">ドキュメント&nbsp;↗</a></strong>
 </p>
 
 ## 目的別ガイド（英語）
 
 <p align="center">
-  <a href="https://alice39s.github.io/kuma-mieru/en/configuration/uptime-kuma/"><img src="docs/readme/ja/connect.svg" width="268" alt="Uptime Kuma との連携。公開ステータスページの URL を取得します。"></a> 
-  <a href="https://alice39s.github.io/kuma-mieru/en/deploy/"><img src="docs/readme/ja/deploy.svg" width="268" alt="Docker またはホスティングサービスを使って Kuma Mieru をデプロイします。"></a> 
-  <a href="https://alice39s.github.io/kuma-mieru/en/configuration/environment/"><img src="docs/readme/ja/configure.svg" width="268" alt="環境変数でページのタイトルとアイコンを設定します。"></a>
+  <a href="https://alice39s.github.io/kuma-mieru/ja/configuration/uptime-kuma/"><img src="docs/readme/ja/connect.svg" width="268" alt="Uptime Kuma との連携。公開ステータスページの URL を取得します。"></a> 
+  <a href="https://alice39s.github.io/kuma-mieru/ja/deploy/"><img src="docs/readme/ja/deploy.svg" width="268" alt="Docker またはホスティングサービスを使って Kuma Mieru をデプロイします。"></a> 
+  <a href="https://alice39s.github.io/kuma-mieru/ja/configuration/environment/"><img src="docs/readme/ja/configure.svg" width="268" alt="環境変数でページのタイトルとアイコンを設定します。"></a>
 </p>
 
 ## クイックスタート
@@ -39,6 +39,6 @@ docker run -d \
 
 [localhost:3883](http://localhost:3883) を開くと、各監視項目の状態を確認できます。複数のページを追加するには、`UPTIME_KUMA_URLS` に各 URL を `|` で区切って指定します。ページ ID は重複しないようにしてください。
 
-[Docker Compose](https://alice39s.github.io/kuma-mieru/en/deploy/docker/) · [イメージタグ](https://alice39s.github.io/kuma-mieru/en/guides/versioning/) · [開発への参加](https://alice39s.github.io/kuma-mieru/en/development/) · [MPL-2.0](LICENSE)
+[Docker Compose](https://alice39s.github.io/kuma-mieru/ja/deploy/docker/) · [イメージタグ](https://alice39s.github.io/kuma-mieru/ja/guides/versioning/) · [開発への参加](https://github.com/Alice39s/kuma-mieru/blob/main/CONTRIBUTING.md) · [MPL-2.0](LICENSE)
 
-[![ドキュメントを読む（英語）](docs/readme/ja/docs.svg)](https://alice39s.github.io/kuma-mieru/en/)
+[![ドキュメントを読む](docs/readme/ja/docs.svg)](https://alice39s.github.io/kuma-mieru/ja/)

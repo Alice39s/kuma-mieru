@@ -15,15 +15,15 @@
 
 <p align="center">
   在 Uptime Kuma 的多個公開狀態頁面之間切換，查看各監控項目的可用率和延遲。<br>
-  <a href="#快速入門">快速入門</a>　<a href="https://alice39s.github.io/kuma-mieru/zh/guides/faq/">常見問題</a>　<strong><a href="https://alice39s.github.io/kuma-mieru/zh/">簡體中文文件&nbsp;↗</a></strong>
+  <a href="#快速入門">快速入門</a>　<a href="https://alice39s.github.io/kuma-mieru/zh-HK/guides/faq/">常見問題</a>　<strong><a href="https://alice39s.github.io/kuma-mieru/zh-HK/">繁體中文文件&nbsp;↗</a></strong>
 </p>
 
 ## 下一步
 
 <p align="center">
-  <a href="https://alice39s.github.io/kuma-mieru/zh/configuration/uptime-kuma/"><img src="docs/readme/zh-HK/connect.svg" width="268" alt="連接 Uptime Kuma，取得公開狀態頁面的網址。"></a> 
-  <a href="https://alice39s.github.io/kuma-mieru/zh/deploy/"><img src="docs/readme/zh-HK/deploy.svg" width="268" alt="部署 Kuma Mieru，選擇 Docker 或託管平台。"></a> 
-  <a href="https://alice39s.github.io/kuma-mieru/zh/configuration/environment/"><img src="docs/readme/zh-HK/configure.svg" width="268" alt="設定頁面標題和圖示，查看對應的環境變數。"></a>
+  <a href="https://alice39s.github.io/kuma-mieru/zh-HK/configuration/uptime-kuma/"><img src="docs/readme/zh-HK/connect.svg" width="268" alt="連接 Uptime Kuma，取得公開狀態頁面的網址。"></a> 
+  <a href="https://alice39s.github.io/kuma-mieru/zh-HK/deploy/"><img src="docs/readme/zh-HK/deploy.svg" width="268" alt="部署 Kuma Mieru，選擇 Docker 或託管平台。"></a> 
+  <a href="https://alice39s.github.io/kuma-mieru/zh-HK/configuration/environment/"><img src="docs/readme/zh-HK/configure.svg" width="268" alt="設定頁面標題和圖示，查看對應的環境變數。"></a>
 </p>
 
 ## 快速入門
@@ -39,6 +39,6 @@ docker run -d \
 
 開啟 [localhost:3883](http://localhost:3883) 查看監控項目。如要連接多個狀態頁面，請在 `UPTIME_KUMA_URLS` 中用 `|` 分隔各頁面的完整網址。每個狀態頁面的 ID 必須唯一。
 
-[Docker Compose](https://alice39s.github.io/kuma-mieru/zh/deploy/docker/) · [映像檔標籤](https://alice39s.github.io/kuma-mieru/zh/guides/versioning/) · [參與開發](https://alice39s.github.io/kuma-mieru/zh/development/) · [MPL-2.0](LICENSE)
+[Docker Compose](https://alice39s.github.io/kuma-mieru/zh-HK/deploy/docker/) · [映像檔標籤](https://alice39s.github.io/kuma-mieru/zh-HK/guides/versioning/) · [參與開發](https://github.com/Alice39s/kuma-mieru/blob/main/CONTRIBUTING.md) · [MPL-2.0](LICENSE)
 
-[![閱讀完整文件（簡體中文）](docs/readme/zh-HK/docs.svg)](https://alice39s.github.io/kuma-mieru/zh/)
+[![閱讀完整文件](docs/readme/zh-HK/docs.svg)](https://alice39s.github.io/kuma-mieru/zh-HK/)

@@ -39,6 +39,6 @@ docker run -d \
 
 打开 [localhost:3883](http://localhost:3883) 查看监控项。要接入多个状态页，可以在 `UPTIME_KUMA_URLS` 中用 `|` 分隔各页的完整网址。每个状态页的 ID 必须唯一。
 
-[Docker Compose](https://alice39s.github.io/kuma-mieru/zh/deploy/docker/) · [镜像标签](https://alice39s.github.io/kuma-mieru/zh/guides/versioning/) · [参与开发](https://alice39s.github.io/kuma-mieru/zh/development/) · [MPL-2.0](LICENSE)
+[Docker Compose](https://alice39s.github.io/kuma-mieru/zh/deploy/docker/) · [镜像标签](https://alice39s.github.io/kuma-mieru/zh/guides/versioning/) · [参与开发](https://github.com/Alice39s/kuma-mieru/blob/main/CONTRIBUTING.md) · [MPL-2.0](LICENSE)
 
 [![阅读完整文档](docs/readme/zh-CN/docs.svg)](https://alice39s.github.io/kuma-mieru/zh/)
