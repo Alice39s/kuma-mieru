@@ -3,7 +3,7 @@
   "icon": "Code",
   "defaultOpen": true,
   "pages": [
-    "[コントリビューションガイド](https://github.com/Alice39s/kuma-mieru/blob/main/CONTRIBUTING.md)",
-    "[行動規範](https://github.com/Alice39s/kuma-mieru/blob/main/CODE_OF_CONDUCT.md)"
+    "external:[ExternalLink][コントリビューションガイド](https://github.com/Alice39s/kuma-mieru/blob/main/CONTRIBUTING.md)",
+    "external:[ExternalLink][行動規範](https://github.com/Alice39s/kuma-mieru/blob/main/CODE_OF_CONDUCT.md)"
   ]
 }
