@@ -28,12 +28,12 @@
 
 ## Быстрый старт
 
-В настройках Uptime Kuma выберите **UTC+0** в поле **Display Timezone**, чтобы время на графиках совпадало со временем проверок. Скопируйте полный адрес публичной страницы статуса и вставьте его вместо адреса в примере ниже. Выполните команду на компьютере с установленным Docker.
+В настройках Uptime Kuma выберите **UTC+0** в поле **Display Timezone**, чтобы время на графиках совпадало со временем проверок. Укажите в `UPTIME_KUMA_URLS` полный адрес своей публичной страницы статуса и выполните команду на компьютере с установленным Docker.
 
 ```sh
-PAGE='https://example.org/status/a'
-docker run -d -p 3883:3000 \
-  -e UPTIME_KUMA_URLS="$PAGE" \
+docker run -d \
+  -p 3883:3000 \
+  -e UPTIME_KUMA_URLS="https://status.example.com/status/main" \
   ghcr.io/alice39s/kuma-mieru:1
 ```
 

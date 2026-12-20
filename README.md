@@ -28,16 +28,16 @@
 
 ## Quick start
 
-In Uptime Kuma, set **Display Timezone** to **UTC+0** so chart times match your checks. Copy the full URL of a public status page and replace the example below. Run the command on a machine with Docker installed.
+In Uptime Kuma, set **Display Timezone** to **UTC+0** so chart times match your checks. Replace the example URL in `UPTIME_KUMA_URLS` with the full URL of your public status page, then run the command on a machine with Docker installed.
 
 ```sh
-PAGE='https://example.org/status/a'
-docker run -d -p 3883:3000 \
-  -e UPTIME_KUMA_URLS="$PAGE" \
+docker run -d \
+  -p 3883:3000 \
+  -e UPTIME_KUMA_URLS="https://status.example.com/status/main" \
   ghcr.io/alice39s/kuma-mieru:1
 ```
 
-Open [localhost:3883](http://localhost:3883) to check your monitors. To add more pages, separate their URLs with `|` in `UPTIME_KUMA_URLS`. Each page needs a unique ID.
+Open [localhost:3883](http://localhost:3883) to view your dashboard. To add more pages, separate their URLs with `|` in `UPTIME_KUMA_URLS`. Each page needs a unique ID.
 
 [Docker Compose](https://alice39s.github.io/kuma-mieru/en/deploy/docker/) · [Image tags](https://alice39s.github.io/kuma-mieru/en/guides/versioning/) · [Contributing](https://alice39s.github.io/kuma-mieru/en/development/) · [MPL-2.0](LICENSE)
 

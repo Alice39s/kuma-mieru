@@ -28,12 +28,12 @@
 
 ## 快速入門
 
-在 Uptime Kuma 將 **Display Timezone** 設為 **UTC+0**，以免圖表顯示的時間與實際檢查時間有偏差。複製公開狀態頁面的完整網址，取代以下範例中的網址，然後在已安裝 Docker 的電腦上執行指令。
+在 Uptime Kuma 將 **Display Timezone** 設為 **UTC+0**，以免圖表顯示的時間與實際檢查時間有偏差。將 `UPTIME_KUMA_URLS` 的值改為公開狀態頁面的完整網址，然後在已安裝 Docker 的電腦上執行以下指令。
 
 ```sh
-PAGE='https://example.org/status/a'
-docker run -d -p 3883:3000 \
-  -e UPTIME_KUMA_URLS="$PAGE" \
+docker run -d \
+  -p 3883:3000 \
+  -e UPTIME_KUMA_URLS="https://status.example.com/status/main" \
   ghcr.io/alice39s/kuma-mieru:1
 ```
 

@@ -28,12 +28,12 @@
 
 ## クイックスタート
 
-グラフの時刻を実際のチェック時刻に合わせるため、Uptime Kuma の **Display Timezone** を **UTC+0** に設定します。公開ステータスページの URL 全体をコピーし、次の例の `PAGE` の値を置き換えてください。Docker をインストールしたマシンでコマンドを実行します。
+グラフの時刻を実際のチェック時刻に合わせるため、Uptime Kuma の **Display Timezone** を **UTC+0** に設定します。`UPTIME_KUMA_URLS` に公開ステータスページの完全な URL を指定し、Docker をインストールしたマシンで次のコマンドを実行します。
 
 ```sh
-PAGE='https://example.org/status/a'
-docker run -d -p 3883:3000 \
-  -e UPTIME_KUMA_URLS="$PAGE" \
+docker run -d \
+  -p 3883:3000 \
+  -e UPTIME_KUMA_URLS="https://status.example.com/status/main" \
   ghcr.io/alice39s/kuma-mieru:1
 ```
 

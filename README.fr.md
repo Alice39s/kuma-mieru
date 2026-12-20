@@ -28,12 +28,12 @@
 
 ## Démarrage rapide
 
-Dans Uptime Kuma, réglez **Display Timezone** sur **UTC+0** pour que les heures affichées sur les graphiques correspondent à celles des vérifications. Copiez l’URL complète d’une page de statut publique et collez-la à la place de l’URL d’exemple ci-dessous. Exécutez la commande sur une machine équipée de Docker.
+Dans Uptime Kuma, réglez **Display Timezone** sur **UTC+0** pour que les heures affichées sur les graphiques correspondent à celles des vérifications. Remplacez l’URL d’exemple dans `UPTIME_KUMA_URLS` par l’URL complète de votre page de statut publique, puis exécutez la commande sur une machine équipée de Docker.
 
 ```sh
-PAGE='https://example.org/status/a'
-docker run -d -p 3883:3000 \
-  -e UPTIME_KUMA_URLS="$PAGE" \
+docker run -d \
+  -p 3883:3000 \
+  -e UPTIME_KUMA_URLS="https://status.example.com/status/main" \
   ghcr.io/alice39s/kuma-mieru:1
 ```
 

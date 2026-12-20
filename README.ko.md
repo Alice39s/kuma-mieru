@@ -28,12 +28,12 @@
 
 ## 빠른 시작
 
-그래프에 표시되는 시각이 실제 점검 시각과 일치하도록 Uptime Kuma에서 **Display Timezone**을 **UTC+0**으로 설정합니다. 공개 상태 페이지의 전체 URL을 복사해 아래 예시의 `PAGE` 값을 바꾼 다음, Docker가 설치된 컴퓨터에서 명령을 실행합니다.
+그래프에 표시되는 시각이 실제 점검 시각과 일치하도록 Uptime Kuma에서 **Display Timezone**을 **UTC+0**으로 설정합니다. `UPTIME_KUMA_URLS` 값을 공개 상태 페이지의 전체 URL로 바꾼 다음 Docker가 설치된 컴퓨터에서 아래 명령을 실행합니다.
 
 ```sh
-PAGE='https://example.org/status/a'
-docker run -d -p 3883:3000 \
-  -e UPTIME_KUMA_URLS="$PAGE" \
+docker run -d \
+  -p 3883:3000 \
+  -e UPTIME_KUMA_URLS="https://status.example.com/status/main" \
   ghcr.io/alice39s/kuma-mieru:1
 ```
 
