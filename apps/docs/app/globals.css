@@ -29,7 +29,7 @@
   --sidebar-accent-foreground: var(--accent-foreground);
   --sidebar-ring: var(--ring);
   --sidebar-primary-foreground: var(--primary-foreground);
-  --fd-layout-width: 1280px;
+  --fd-layout-width: 1480px;
   --km-header-height: 4rem;
 }
 
@@ -55,49 +55,75 @@ html > body[data-scroll-locked] {
   --removed-body-scroll-bar-size: 0px !important;
 }
 
-@layer base {
-  :focus-visible {
-    outline: 2px solid var(--ring);
-    outline-offset: 2px;
-  }
-}
-
-/* Fumadocs clears the outline on tab panels and the collapsed table of contents without a ring; keyboard focus gets
-   the global outline back. */
-[role='tabpanel']:focus-visible,
-[data-toc-popover-trigger]:focus-visible {
+/*
+ * Keyboard focus is one 2px outline with a 2px offset. The rule sits outside layers so it wins over
+ * the outline-none of Fumadocs controls, and it clears their box-shadow focus rings.
+ */
+:focus-visible {
   outline: 2px solid var(--ring);
   outline-offset: 2px;
+  --tw-ring-shadow: 0 0 #0000;
+  --tw-inset-ring-shadow: 0 0 #0000;
 }
 
-/* The docs layout sits under the site header, inside the dashboard's 1280px frame. */
+/* Scroll regions of code blocks and tables sit in clipping containers, so their outline goes inside. */
+[role='region']:focus-visible,
+.prose-no-margin[tabindex='0']:focus-visible {
+  outline-offset: -2px;
+}
+
+/* The docs layout sits in a spacious 1480px frame under the site header. */
 #nd-docs-layout {
   --fd-banner-height: var(--km-header-height);
   width: 100%;
-  max-width: 1280px;
+  max-width: var(--fd-layout-width);
   margin-inline: auto;
   min-height: calc(100dvh - var(--km-header-height));
 }
 
-/* Long-form text: the body role with a long-form line height; headings take the section and card title roles. */
-.prose {
-  font-size: 0.9375rem;
-  line-height: 1.75;
+/*
+ * Long-form text: body role with a long-form line height; headings take the section and card title
+ * roles. Table of contents links also carry `prose`; `:not(a)` keeps their Fumadocs size.
+ */
+.prose:not(a) {
+  font-size: 0.96875rem;
+  line-height: 1.8;
 }
-.prose :where(h2):not(:where(.not-prose, .not-prose *)) {
+.prose:not(a) :where(p):not(:where(.not-prose, .not-prose *)) {
+  margin-block: 1.15em;
+}
+.prose:not(a) :where(h2):not(:where(.not-prose, .not-prose *)) {
   @apply text-section-title;
+  margin-top: 2.75rem;
+  margin-bottom: 1rem;
+  padding-top: 1.5rem;
+  border-top: 1px solid var(--color-fd-border);
 }
-.prose :where(h3):not(:where(.not-prose, .not-prose *)) {
+.prose:not(a) :where(h2:first-child):not(:where(.not-prose, .not-prose *)) {
+  margin-top: 0.5rem;
+  padding-top: 0;
+  border-top: none;
+}
+.prose:not(a) :where(h3):not(:where(.not-prose, .not-prose *)) {
   @apply text-card-title;
+  margin-top: 2rem;
+  margin-bottom: 0.75rem;
 }
-.prose :where(table):not(:where(.not-prose, .not-prose *)) {
+.prose:not(a) :where(table):not(:where(.not-prose, .not-prose *)) {
   @apply text-body;
+  width: 100%;
+  margin-block: 1.75rem;
+}
+.prose:not(a) :where(th, td):not(:where(.not-prose, .not-prose *)) {
+  padding: 0.75rem 1rem;
+  vertical-align: top;
 }
 
 /* Code blocks are control-sized surfaces: the small radius, a thin border, no shadow. */
 #nd-page figure.shiki {
   border-radius: var(--radius);
   box-shadow: none;
+  margin-block: 1.5rem;
 }
 
 /* Mermaid keeps its source visible until the diagram renders in the browser. */

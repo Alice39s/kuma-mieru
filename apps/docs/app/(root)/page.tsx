@@ -1,7 +1,7 @@
 import type { Metadata } from 'next';
-import Link from 'next/link';
 import { HeartbeatStrip } from '@/components/heartbeat-strip';
-import { htmlLang, i18n, localeNames } from '@/lib/i18n';
+import { LanguageList } from '@/components/language-list';
+import { StandaloneTheme } from '@/components/standalone-theme';
 import { siteText } from '@/lib/layout.shared';
 import { absoluteUrl, basePath, siteName } from '@/lib/shared';
 
@@ -34,25 +34,13 @@ const redirect = `(() => {
 
 export default function Home() {
   return (
-    <main className="mx-auto flex w-full max-w-2xl grow flex-col justify-center gap-6 px-6 py-16">
-      <script dangerouslySetInnerHTML={{ __html: redirect }} />
-      <HeartbeatStrip count={24} />
-      <h1 className="text-h1">{siteName}</h1>
-      <nav
-        aria-label={`${siteText.zh.chooseLanguage} / ${siteText.en.chooseLanguage}`}
-        className="grid grid-cols-1 gap-2 sm:grid-cols-2"
-      >
-        {i18n.languages.map(language => (
-          <Link
-            key={language}
-            href={`/${language}`}
-            hrefLang={htmlLang[language]}
-            className="rounded-(--radius-card) border bg-fd-card p-4 text-card-title transition-colors hover:bg-fd-accent"
-          >
-            {localeNames[language]}
-          </Link>
-        ))}
-      </nav>
-    </main>
+    <StandaloneTheme>
+      <main className="mx-auto flex w-full max-w-2xl grow flex-col justify-center gap-6 px-6 py-16">
+        <script dangerouslySetInnerHTML={{ __html: redirect }} />
+        <HeartbeatStrip count={24} />
+        <h1 className="text-h1">{siteName}</h1>
+        <LanguageList label={`${siteText.zh.chooseLanguage} / ${siteText.en.chooseLanguage}`} />
+      </main>
+    </StandaloneTheme>
   );
 }

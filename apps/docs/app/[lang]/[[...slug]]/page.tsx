@@ -57,7 +57,8 @@ export default async function Page(props: PageProps) {
         style: 'clerk',
         container: { role: 'navigation', 'aria-labelledby': 'toc-title' },
       }}
-      className="sm:px-6 md:px-8 md:pt-8 xl:pt-8"
+      breadcrumb={{ enabled: false }}
+      className="px-6 pt-8 pb-16 sm:px-10 md:px-12 md:pt-10 lg:px-14 xl:pt-10"
     >
       <DocsTitle className="text-h1">{page.data.title}</DocsTitle>
       <DocsDescription className="mb-0 text-body text-fd-muted-foreground">
@@ -108,7 +109,11 @@ export async function generateMetadata(props: PageProps): Promise<Metadata> {
   return {
     title: `${page.data.title} · ${siteName} ${section}`,
     description: page.data.description,
-    alternates: { canonical: url, languages },
+    alternates: {
+      canonical: url,
+      languages,
+      types: { 'text/markdown': absoluteUrl(pageMarkdownPath(page)) },
+    },
     openGraph: {
       type: 'article',
       siteName: `${siteName} ${section}`,
