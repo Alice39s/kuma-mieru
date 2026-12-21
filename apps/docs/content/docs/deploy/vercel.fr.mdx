@@ -1,0 +1,82 @@
+---
+title: Collier
+description: Fork the repository, import it to Vercel, add the status page URL and deploy. C'est la méthode recommandée.
+icon: Triangle
+---
+
+Vercel est la méthode de déploiement recommandée. Vous faites toutes les étapes dans le navigateur et n'avez pas besoin de serveur.
+
+<Steps>
+<Step>
+
+### Fork the repository
+
+1. Ouvrez la [page de fork](https://github.com/Alice39s/kuma-mieru/fork) de ce dépôt.
+2. Cliquez sur `Créer un fork`.
+
+<Callout type="info">
+  Gardez votre fork public. Un fork privé peut empêcher une synchronisation rapide des mises à jour
+  amont. Toute la configuration est dans les variables d'environnement, donc votre fork ne contient
+  aucune de votre configuration.
+</Callout>
+
+</Step>
+<Step>
+
+### Importer le dépôt dans Vercel
+
+Ouvrez [vercel.com/new](https://vercel.com/new), trouvez votre fork et cliquez sur `Importer`.
+
+![Importer le dépôt](../../../../../docs/vercel-import.png)
+
+</Step>
+<Step>
+
+### Définir le répertoire racine
+
+Sur la page de configuration du projet, définissez `Root Directory` à `apps/web`. L'application web et son `vercel.json` se trouvent dans ce répertoire.
+
+</Step>
+<Step>
+
+### Ajouter des variables d'environnement
+
+Développez les `Variables d'Environnement` et ajoutez `UPTIME_KUMA_URLS`. Utilisez comme valeur l'URL complète de la page d'état de la Kuma. Séparez plusieurs pages d'état par `|`.
+
+![Ajouter des variables d'environnement](../../../../../docs/vercel-deploy.png)
+
+<Callout type="warn">
+  Vous devez définir `UPTIME_KUMA_URLS` (recommandé) ou la paire ancienne `UPTIME_KUMA_BASE_URL` et
+  `PAGE_ID`. Si aucun n'est défini, ou une URL n'a pas de partie `/status/\<page ID>` le script `generate`
+  s'arrête avec une erreur et la compilation de Vercel échoue. Pour les autres variables, voir
+  [Variables d'Environnement](../configuration/environment.mdx).
+</Callout>
+
+</Step>
+<Step>
+
+### Déployer
+
+Cliquez sur `Déployer`.
+
+</Step>
+</Steps>
+
+## Changer les variables d'environnement
+
+Vercel exécute le script `generate` pendant la compilation. Le script écrit les variables d'environnement et les données de la page de statut dans la configuration générée. Après avoir modifié une variable d'environnement sur Vercel, redéployez le projet pour l'appliquer.
+
+## Synchroniser les mises à jour amont
+
+1. Ouvrez votre fork sur GitHub et cliquez sur `Synchroniser le fork`.
+2. Cliquez sur `Update branch` pour obtenir le dernier code du dépôt amont.
+
+## Configuration Vercel dans le dépôt
+
+`apps/web/vercel.json` définit ces en-têtes de réponse pour la page d'accueil `/`:
+
+| En-tête                  | Valeur                                            |
+| ------------------------ | ------------------------------------------------- |
+| `Cache-Control`          | `public, max-age=300, stale-while-revalidate=300` |
+| `X-XSS-Protection`       | `1; mode=block`                                   |
+| `X-Content-Type-Options` | `nosniff`                                         |

@@ -1,0 +1,63 @@
+---
+title: Versioning
+description: Explora as tags de imagem do Docker, o escopo de compatibilidade da v1 e o processo de lançamento, para que você possa selecionar uma tag.
+icon: Tags
+---
+
+## Etiqueta recomendada
+
+<Callout type="warn" title="Use o canal de versão principal">
+  Para a imagem do Docker, use `ghcr.io/alice39s/kuma-mieru:1` (o canal da versão principal). Não
+  pin uma versão menor ou patch (por exemplo, `:1.6` ou `:1.6.2`), a menos que você tenha uma
+  estratégia clara de rollback e reversão.
+</Callout>
+
+## Escopo de compatibilidade
+
+- Na versão principal `v1`, o projeto mantém em frente a compatibilidade tanto quanto possível.
+- O arquivo `v2` irá conter grandes mudanças.
+
+## Etiquetas de imagem
+
+O fluxo de trabalho `Docker Build and Push to GHCR` atribui estas tags à imagem, com base na versão em `apps/web/package.json`:
+
+| Etiqueta        | Exemplo             | Pontos para                                  |
+| --------------- | ------------------- | -------------------------------------------- |
+| Versão maior    | `1`                 | A versão mais recente desta versão principal |
+| Versão menor    | `1.6`               | A versão mais recente desta versão menor     |
+| Versão completa | `1.6.2`             | A compilação desta versão                    |
+| `latest`        | `latest`            | A última compilação do branch padrão `main`  |
+| Comprometa-se   | `sha-\<short hash>` | A compilação de um commit                    |
+
+Cada tag contém as arquiteturas `linux/amd64` e `linux/arm64`. O fluxo de trabalho é executado nestas caixas:
+
+| Gatilho                                                                                                                    | Constrói a imagem | Empurra as tags |
+| -------------------------------------------------------------------------------------------------------------------------- | ----------------- | --------------- |
+| Um push para `main` que muda `apps/web/package.json`, `Dockerfile`, `docker-compose.yml` ou o arquivo de fluxo de trabalho | sim               | sim             |
+| Uma execução manual ou um início a partir de `Manual Version Bump`                                                         | sim               | sim             |
+| Um pull request para `main` que muda `apps/web/package.json` ou `Dockerfile`                                               | sim               | Não             |
+
+## Processo de lançamento
+
+```mermaid
+flowchart LR
+  A["Manual Version Bump: update, commit and push the version"] -->|starts directly| C["Create Release"]
+  A -->|starts directly| D["Docker Build and Push to GHCR"]
+  M["A maintainer pushes a version commit to main"] -->|push starts| C
+  M -->|push starts| D
+  C --> E["v tag and GitHub Release"]
+  D --> F["GHCR image"]
+```
+
+1. Um mantenedor executa o fluxo de trabalho `Manual Version Bump` manualmente e seleciona `patch`, `minor` ou `major`. O fluxo de trabalho atualiza a versão em `apps/web/package.json`, faz commit de `chore(release): bump version to \<version>` e envia o commit. Então ele inicia diretamente a `Create Release` and `Docker Build and Push to GHCR`.
+2. Um mantenedor também pode alterar a versão em `apps/web/package.json` e enviar o commit para `main`. Então o push inicia os dois fluxos de trabalho.
+3. `Create Release` lê a versão em `apps/web/package.json`. Se a versão atual for diferente da versão da versão mais recente, será criada a tag `v\<version>` e uma versão do GitHub Release. As notas de lançamento contêm um log de alterações construído a partir dos commits, uma lista de contribuidores e os procedimentos de atualização do Docker e Docker Compose.
+4. `Docker Build and Push to GHCR` constrói a imagem e empurra as tags na tabela acima.
+
+## PRO
+
+| Método de implantação          | Como atualizar                                                                                                                                                             |
+| ------------------------------ | -------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| Atracador                      | Puxe a nova imagem e recrie o container. Ver [Docker](../deploy/docker.mdx)                                                                                                |
+| Vercel, Netlify, EdgeOne Pages | Sincronize seu fork no GitHub (`Sincronizar fork`, e depois `Atualizar o branch`). Ver [Vercel](../deploy/vercel.mdx)                                                      |
+| Executar da fonte              | Execute `git pull` para obter o código mais recente. Em seguida, instale as dependências e construa novamente conforme descrito em [Run from Source](../deploy/source.mdx) |

@@ -15,7 +15,7 @@ export const i18n = defineI18n({
 export type Locale = (typeof i18n.languages)[number];
 
 /** Locales that currently serve English content with a warning banner inviting translation contributions. */
-export const untranslatedLocales = ['fr', 'pt-BR', 'ru'] as const satisfies readonly Locale[];
+export const untranslatedLocales = [] as const satisfies readonly Locale[];
 
 export type UntranslatedLocale = (typeof untranslatedLocales)[number];
 
@@ -46,6 +46,6 @@ export function isLocale(value: string): value is Locale {
   return i18n.languages.some(language => language === value);
 }
 
-export function isUntranslatedLocale(value: Locale): value is UntranslatedLocale {
+export function isUntranslatedLocale(value: Locale): boolean {
   return untranslatedLocales.some(language => language === value);
 }

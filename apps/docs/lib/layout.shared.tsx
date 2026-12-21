@@ -6,7 +6,7 @@ import { ru } from '@fumadocs/language/ru';
 import { zhCN } from '@fumadocs/language/zh-cn';
 import { zhTW } from '@fumadocs/language/zh-tw';
 import { uiTranslations } from 'fumadocs-ui/i18n';
-import { i18n, localeNames, type Locale, type UntranslatedLocale } from './i18n';
+import { i18n, localeNames, type Locale } from './i18n';
 
 export const translations = i18n
   .translations()
@@ -168,7 +168,7 @@ interface UntranslatedNotice {
   bodyAfter: string;
 }
 
-export const untranslatedNotice = {
+export const untranslatedNotice: Partial<Record<Locale, UntranslatedNotice>> = {
   fr: {
     title: 'Traduction en français non disponible',
     bodyBefore:
@@ -190,4 +190,4 @@ export const untranslatedNotice = {
     linkText: 'CONTRIBUTING.md',
     bodyAfter: '.',
   },
-} satisfies Record<UntranslatedLocale, UntranslatedNotice>;
+};

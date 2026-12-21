@@ -1,0 +1,98 @@
+---
+title: Conectar Kuma
+description: Crie uma página de status no Kuma Uptime, defina o fuso horário de exibição e forneça o URL da página de status para o Kuma Mieru.
+icon: Link
+---
+
+<Callout type="info" title="Requisito da versão">
+  Kuma Mieru é testado e compatível com a última versão estável do Uptime Kuma (v1.23.0 e
+  posterior). Se sua versão for mais antiga, atualize para v1.23.0 ou posterior conforme descrito no
+  [guia de atualização do Uptime
+  Kuma](https://github.com/louislam/uptime-kuma/wiki/%F0%9F%86%99-How-to-Update). Faça o backup de
+  seus dados antes de atualizar.
+</Callout>
+
+## Preparação
+
+<Steps>
+<Step>
+
+### Instalar o Uptime Kuma
+
+Instale e configure o Uptime Kuma.
+
+</Step>
+<Step>
+
+### Defina o fuso horário de exibição
+
+Nas configurações do Kuma Uptime, defina `Display Timezone` para um fuso horário UTC+0.
+
+Os horários que o backend do Uptime Kuma envia para o frontend não possuem nenhuma informação sobre o fuso horário. O Kuma Mieru mostra todas as vezes no UTC+0. Se o fuso horário de exibição não for UTC+0, os tempos no Kuma Mieru estão deslocados.
+
+</Step>
+<Step>
+
+### Criar uma página de status
+
+Crie uma página de status em Uptime Kuma e copie sua URL, por exemplo `https://example.kuma-mieru.invalid/status/test1`.
+
+</Step>
+<Step>
+
+### Configure as variáveis de ambiente
+
+Coloque a URL da página de status em `UPTIME_KUMA_URLS`:
+
+```ini title=".env"
+UPTIME_KUMA_URLS=https://example.kuma-mieru.invalid/status/test1
+```
+
+Onde você o define depende do método de implantação. Ver [Variáveis de Ambiente](./environment.mdx).
+
+</Step>
+</Steps>
+
+## URL da página de status
+
+O Kuma Mieru divide o URL em duas partes. A parte antes de `/status/` é a URL base do Uptime Kuma. O segmento após `/status/` é a ID da página. Se o Kuma for executado sob um subcaminho, o URL base mantém o prefixo do caminho.
+
+| URL da página de status                                  | URL Base                                  | ID da Página |
+| -------------------------------------------------------- | ----------------------------------------- | ------------ |
+| `https://example.kuma-mieru.invalid/status/test1`        | `https://example.kuma-mieru.invalid`      | `test1`      |
+| `https://example.kuma-mieru.invalid/kuma/status/default` | `https://example.kuma-mieru.invalid/kuma` | `default`    |
+
+Se uma URL não tiver a parte `/status/\<page ID>`, a geração da configuração falha.
+
+## Várias páginas de status
+
+Separe as múltiplas URLs com `|`. As páginas de status podem vir de diferentes instâncias Uptime Kum:
+
+```ini title=".env"
+UPTIME_KUMA_URLS=https://example.kuma-mieru.invalid/status/default|https://status.kuma-mieru.invalid/status/secondary
+```
+
+- O primeiro URL é a página padrão.
+- Cada ID da página deve ser único em todas as instâncias. Se duas instâncias tiverem uma página de status com a página ID `default`, A geração de configuração falhou com um erro que começa com `Duplicate page id "default"`. Dê à página de status em uma das instâncias um ID de página diferente.
+
+## Como o Kuma Mieru lê os dados
+
+```mermaid
+sequenceDiagram
+  participant G as generate script
+  participant K as Uptime Kuma
+  participant S as Kuma Mieru server
+  participant B as Browser
+  G->>K: Request each status page
+  K-->>G: Title, description and icon of the status page
+  G->>G: Write generated-config.json
+  B->>S: Open the dashboard
+  S->>K: Request monitoring data
+  K-->>S: Monitoring data
+  S-->>B: Page
+```
+
+- O script `generate` é executado durante o build ou quando o contêiner inicia. Para os detalhes, consulte [Escolher um método de implantação](../deploy/index.mdx). Se o script não puder alcançar Uptime Kuma, o título, a descrição e o ícone vêm das variáveis de ambiente ou dos padrões.
+- O servidor Kuma Mieru solicita os dados de monitoramento do Uptime Kuma em tempo de execução. Assim, o ambiente que roda o Kuma Mieru deve ser capaz de alcançar a URL da página de status.
+- Se Uptime Kuma utiliza um certificado auto-assinado, consulte [ALLOW_INSECURE_TLS](./environment.mdx#allow_insecure_tls). Essa variável se aplica aos pedidos de execução do servidor. Isso não se aplica às solicitações do script `generate` que lêem os metadados da página de status. Com um certificado auto-assinado, essa etapa falha e o título, descrição e ícone vem das variáveis de ambiente ou dos padrões.
+- Você também definiu o tempo limite e a contagem de tentativas dos pedidos do servidor de tempo de execução em [Variáveis de ambiente](./environment.mdx).

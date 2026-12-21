@@ -1,0 +1,31 @@
+---
+title: Рабочие облака
+description: Установка Cloudflare Workers пока не поддерживается. На этой странице перечислены настройки Cloudflare и скрипты в репозитории.
+icon: Cloud
+---
+
+<Callout type="warn" title="Ещё не поддерживается">
+  Установка Cloudflare Workers пока не поддерживается. Вместо этого используйте
+  [Vercel](./vercel.mdx) или [Netlify](./netlify.mdx). For the discussion, see
+  [#88](https://github.com/Alice39s/kuma-mieru/issues/88#issuecomment-2919619066).
+</Callout>
+
+## Конфигурация Cloudflare в репозитории
+
+Приложение хранит конфигурацию на основе OpenNext (`@opennextjs/cloudflare`). Файлы находятся в каталоге `apps/web`:
+
+| Файл                  | Содержание                                                                                                                                      |
+| --------------------- | ----------------------------------------------------------------------------------------------------------------------------------------------- |
+| `wrangler.jsonc`      | Имя рабочего `uptime-kuma-pages`, флаг `nodejs_compat`, запись `.open-next/worker.js` и каталог активов `.open-next/assets` (привязка `ASSETS`) |
+| `open-next.config.ts` | Конфигурация OpenNext для Cloudflare                                                                                                            |
+
+## Скрипты
+
+Запустите эти команды в папке `apps/web`:
+
+| Команда                     | Действие                                                                                                      |
+| --------------------------- | ------------------------------------------------------------------------------------------------------------- |
+| `bun run build:cloudflare`  | Устанавливает `CF_DEPLOYMENT=true`, запускает сценарий `generate`, затем строит `opennextjs-cloudflare build` |
+| `bun run deploy:cloudflare` | Устанавливает `CF_DEPLOYMENT=true` и развертывает с помощью `opennextjs-cloudflare deploy`                    |
+
+Если вы пытаетесь сделать это самостоятельно, импортируйте репозиторий на Cloudflare и установите корневой каталог в `apps/web`. Затем установите переменные, как описано в [Переменные среды](../configuration/environment.mdx).

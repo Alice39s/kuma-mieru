@@ -1,0 +1,98 @@
+---
+title: Connecter Kuma
+description: Créez une page de statut dans Uptime Kuma, définissez le fuseau horaire d’affichage et donnez l’URL de la page de statut à Kuma Mieru.
+icon: Link
+---
+
+<Callout type="info" title="Exigence de version">
+  Kuma Mieru est testé et compatible avec la dernière version stable de Uptime Kuma (v1.23.0 et plus
+  tard). Si votre version est plus ancienne, mettez à jour vers la version v1.23.0 ou plus récente,
+  comme décrit dans le [guide de mise à jour d'Uptime
+  Kuma](https://github.com/louislam/uptime-kuma/wiki/%F0%9F%86%99-How-to-Update). Sauvegardez vos
+  données avant la mise à niveau.
+</Callout>
+
+## Préparation
+
+<Steps>
+<Step>
+
+### Installer Kuma Uptime
+
+Installez et configurez Uptime Kuma.
+
+</Step>
+<Step>
+
+### Définir le fuseau horaire d'affichage
+
+Dans les paramètres de Uptime Kuma, définissez `Display Timezone` à un fuseau horaire UTC+0.
+
+Les temps que le Uptime Kuma backend envoie au frontend ne portent aucune information sur le fuseau horaire. Kuma Mieru montre tous les temps en UTC+0. Si le fuseau horaire d'affichage n'est pas UTC+0, les heures dans Kuma Mieru sont décalées.
+
+</Step>
+<Step>
+
+### Créer une page de statut
+
+Créez une page de statut dans Uptime Kuma et copiez son URL, par exemple `https://example.kuma-mieru.invalid/status/test1`.
+
+</Step>
+<Step>
+
+### Configurer les variables d'environnement
+
+Mettre l'URL de la page d'état dans `UPTIME_KUMA_URLS`:
+
+```ini title=".env"
+UPTIME_KUMA_URLS=https://example.kuma-mieru.invalid/status/test1
+```
+
+Le lieu où vous le définissez dépend de la méthode de déploiement. Voir [Variables d'environnement](./environment.mdx).
+
+</Step>
+</Steps>
+
+## URL de la page de statut
+
+Kuma Mieru divise l'URL en deux parties. La partie avant `/status/` est l'URL de base de Uptime Kuma. Le segment après `/status/` est l'ID de la page. Si Uptime Kuma fonctionne sous un sous-chemin, l'URL de base garde le préfixe du chemin.
+
+| URL de la page de statut                                 | URL de base                               | ID de la page |
+| -------------------------------------------------------- | ----------------------------------------- | ------------- |
+| `https://example.kuma-mieru.invalid/status/test1`        | `https://example.kuma-mieru.invalid`      | `test1`       |
+| `https://example.kuma-mieru.invalid/kuma/status/default` | `https://example.kuma-mieru.invalid/kuma` | `default`     |
+
+Si une URL n'a pas de partie `/status/\<page ID>`, la génération de la configuration échoue.
+
+## Plusieurs pages de statut
+
+Séparez les URLs multiples par `|`. Les pages de statut peuvent provenir de différentes instances Kuma:
+
+```ini title=".env"
+UPTIME_KUMA_URLS=https://example.kuma-mieru.invalid/status/default|https://status.kuma-mieru.invalid/status/secondary
+```
+
+- La première URL est la page par défaut.
+- Chaque identifiant de page doit être unique dans toutes les instances. Si deux instances ont toutes deux une page de statut avec l'identifiant de la page `default`, la génération de la configuration échoue avec une erreur qui commence par `Duplicate page id "default"`. Donnez à la page de statut dans une des instances un ID de page différent.
+
+## Comment Kuma Mieru lit les données
+
+```mermaid
+sequenceDiagram
+  participant G as generate script
+  participant K as Uptime Kuma
+  participant S as Kuma Mieru server
+  participant B as Browser
+  G->>K: Request each status page
+  K-->>G: Title, description and icon of the status page
+  G->>G: Write generated-config.json
+  B->>S: Open the dashboard
+  S->>K: Request monitoring data
+  K-->>S: Monitoring data
+  S-->>B: Page
+```
+
+- Le script `generate` s'exécute pendant la compilation ou quand le conteneur démarre. Pour plus de détails, voir [Choisir une méthode de déploiement](../deploy/index.mdx). Si le script ne peut pas atteindre Uptime Kuma, le titre, la description et l'icône proviennent des variables d'environnement ou des valeurs par défaut.
+- Le serveur Kuma Mieru demande les données de surveillance de Uptime Kuma à l'exécution. Ainsi, l'environnement qui exécute Kuma Mieru doit être en mesure d'atteindre l'URL de la page de statut.
+- Si Kuma utilise un certificat auto-signé, voir [ALLOW_INSECURE_TLS](./environment.mdx#allow_insecure_tls). Cette variable s'applique aux requêtes d'exécution du serveur. Il ne s'applique pas aux requêtes du script `generate` qui lisent les métadonnées de la page de statut. Avec un certificat auto-signé, cette étape échoue, et le titre, la description et l'icône proviennent des variables d'environnement ou des valeurs par défaut.
+- Vous avez également défini le délai et le nombre de tentatives de réexécution des requêtes du serveur dans [Variables d'environnement](./environment.mdx).

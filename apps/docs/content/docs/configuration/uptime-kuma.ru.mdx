@@ -1,0 +1,98 @@
+---
+title: Подключить Uptime Kuma
+description: Создать статусную страницу в Uptime Kuma, установить временной пояс отображения и присвоить статус страницы Kuma Mieru.
+icon: Link
+---
+
+<Callout type="info" title="Требования к версии">
+  Kuma Mieru протестирована и совместима с последней стабильной версией Uptime Kuma (v1.23.0 и
+  позже). Если у вас более ранняя версия, обновитесь до v1.23.0 или новее, как описано в
+  [руководстве по обновлению Uptime
+  Kuma](https://github.com/louislam/uptime-kuma/wiki/%F0%9F%86%99-How-to-Update). Резервное
+  копирование ваших данных перед обновлением.
+</Callout>
+
+## Подготовка
+
+<Steps>
+<Step>
+
+### Установить обновление Kuma
+
+Установите и настройте Uptime Kuma.
+
+</Step>
+<Step>
+
+### Установить часовой пояс дисплея
+
+В настройках Uptime Kuma установите `Display Timezone` на UTC+0 часовой пояс.
+
+Время, когда бэкэнд Uptime Kuma отправляется на фронтенд не несет никакой информации о часовом поясе. Kuma Mieru показывает все время в UTC+0. Если часовой пояс дисплея не UTC+0, то время в Kuma Mieru смещается.
+
+</Step>
+<Step>
+
+### Создать статусную страницу
+
+Создайте статусную страницу в Uptime Kuma и скопируйте её URL, например `https://example.kuma-mieru.invalid/status/test1`.
+
+</Step>
+<Step>
+
+### Настроить переменные окружения
+
+Поместите статус страницы в `UPTIME_KUMA_URLS`:
+
+```ini title=".env"
+UPTIME_KUMA_URLS=https://example.kuma-mieru.invalid/status/test1
+```
+
+Где вы его установили, зависит от метода установки. См. [Переменные окружения](./environment.mdx).
+
+</Step>
+</Steps>
+
+## URL страницы статуса
+
+Kuma Mieru разделяет URL на две части. Часть перед `/status/` является базовым URL-адресом Uptime Kuma. Сегмент после `/status/` является ID страницы. Если Uptime Kuma работает под подпутью, базовый URL-адрес сохраняет префикс пути.
+
+| URL страницы статуса                                     | Базовый URL                               | ID страницы |
+| -------------------------------------------------------- | ----------------------------------------- | ----------- |
+| `https://example.kuma-mieru.invalid/status/test1`        | `https://example.kuma-mieru.invalid`      | `test1`     |
+| `https://example.kuma-mieru.invalid/kuma/status/default` | `https://example.kuma-mieru.invalid/kuma` | `default`   |
+
+Если URL не содержит части `/status/\<page ID>`, генерация конфигурации завершается ошибкой.
+
+## Несколько статусных страниц
+
+Разделяйте несколько URL на `|`. Статусные страницы могут исходить из разных экземпляров Uptime Kuma:
+
+```ini title=".env"
+UPTIME_KUMA_URLS=https://example.kuma-mieru.invalid/status/default|https://status.kuma-mieru.invalid/status/secondary
+```
+
+- Первый URL - это страница по умолчанию.
+- Идентификатор каждой страницы должен быть уникальным во всех экземплярах. Если два экземпляра имеют статусную страницу с ID страницы `default`, ошибка генерации конфигурации, которая начинается с `Duplicate page id "default"`. Дать статусную страницу в одной из экземпляров другого ID страницы.
+
+## Как Кума Миеру читает данные
+
+```mermaid
+sequenceDiagram
+  participant G as generate script
+  participant K as Uptime Kuma
+  participant S as Kuma Mieru server
+  participant B as Browser
+  G->>K: Request each status page
+  K-->>G: Title, description and icon of the status page
+  G->>G: Write generated-config.json
+  B->>S: Open the dashboard
+  S->>K: Request monitoring data
+  K-->>S: Monitoring data
+  S-->>B: Page
+```
+
+- Скрипт `generate` запускается во время сборки или при запуске контейнера. Подробнее см. [Выберите метод развертывания](../deploy/index.mdx). Если скрипт не может достичь Uptime Kuma, то заголовок, описание и значок приходят из переменных окружения или по умолчанию.
+- Сервер Kuma Mieru запрашивает данные мониторинга от Uptime Kuma во время работы. Таким образом, среда, которая запускает Kuma Mieru должна быть в состоянии достичь статуса URL страницы.
+- Если Uptime Kuma использует самоподписанный сертификат, см. [ALLOW_INSECURE_TLS](./environment.mdx#allow_insecure_tls). Эта переменная применяется к запросам запуска сервера. Он не применяется к запросам скрипта `generate`, который читал метаданные страницы статуса. При самоподписанном сертификате шаг не удался, и заголовок, описание и значок получаются от переменных окружения или по умолчанию.
+- Вы также устанавливаете тайм-аут и количество повторов запросов сервера runtime в [Переменные окружения](./environment.mdx).
