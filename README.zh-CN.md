@@ -42,3 +42,5 @@ docker run -d \
 [Docker Compose](https://alice39s.github.io/kuma-mieru/zh/deploy/docker/) · [镜像标签](https://alice39s.github.io/kuma-mieru/zh/guides/versioning/) · [参与开发](https://github.com/Alice39s/kuma-mieru/blob/main/CONTRIBUTING.md) · [MPL-2.0](LICENSE)
 
 [![阅读完整文档](docs/readme/zh-CN/docs.svg)](https://alice39s.github.io/kuma-mieru/zh/)
+
+[![Crowdin 翻译实时进度](https://raw.githubusercontent.com/Alice39s/kuma-mieru/badges/crowdin-zh-CN.svg)](https://crowdin.com/project/kuma-mieru)

@@ -43,4 +43,6 @@ Open [localhost:3883](http://localhost:3883) to view your dashboard. To add more
 
 [![Read the documentation](docs/readme/en/docs.svg)](https://alice39s.github.io/kuma-mieru/en/)
 
+[![Crowdin translation progress](https://raw.githubusercontent.com/Alice39s/kuma-mieru/badges/crowdin-en.svg)](https://crowdin.com/project/kuma-mieru)
+
 [This project is tested with BrowserStack](https://www.browserstack.com/)

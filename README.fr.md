@@ -42,3 +42,5 @@ Ouvrez [localhost:3883](http://localhost:3883) pour vérifier l’état de vos m
 [Docker Compose](https://alice39s.github.io/kuma-mieru/fr/deploy/docker/) · [Tags des images Docker](https://alice39s.github.io/kuma-mieru/fr/guides/versioning/) · [Contribuer](https://github.com/Alice39s/kuma-mieru/blob/main/CONTRIBUTING.md) · [MPL-2.0](LICENSE)
 
 [![Consulter la documentation en anglais](docs/readme/fr/docs.svg)](https://alice39s.github.io/kuma-mieru/fr/)
+
+[![Progression des traductions sur Crowdin](https://raw.githubusercontent.com/Alice39s/kuma-mieru/badges/crowdin-fr.svg)](https://crowdin.com/project/kuma-mieru)

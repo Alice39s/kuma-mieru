@@ -42,3 +42,5 @@ docker run -d \
 [Docker Compose](https://alice39s.github.io/kuma-mieru/ru/deploy/docker/) · [Теги образов Docker](https://alice39s.github.io/kuma-mieru/ru/guides/versioning/) · [Участие в разработке](https://github.com/Alice39s/kuma-mieru/blob/main/CONTRIBUTING.md) · [MPL-2.0](LICENSE)
 
 [![Читать документацию на английском](docs/readme/ru/docs.svg)](https://alice39s.github.io/kuma-mieru/ru/)
+
+[![Прогресс перевода на Crowdin](https://raw.githubusercontent.com/Alice39s/kuma-mieru/badges/crowdin-ru.svg)](https://crowdin.com/project/kuma-mieru)

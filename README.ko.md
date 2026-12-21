@@ -42,3 +42,5 @@ docker run -d \
 [Docker Compose](https://alice39s.github.io/kuma-mieru/ko/deploy/docker/) · [이미지 태그](https://alice39s.github.io/kuma-mieru/ko/guides/versioning/) · [개발에 참여하기](https://github.com/Alice39s/kuma-mieru/blob/main/CONTRIBUTING.md) · [MPL-2.0](LICENSE)
 
 [![문서 읽기](docs/readme/ko/docs.svg)](https://alice39s.github.io/kuma-mieru/ko/)
+
+[![Crowdin 번역 진행률](https://raw.githubusercontent.com/Alice39s/kuma-mieru/badges/crowdin-ko.svg)](https://crowdin.com/project/kuma-mieru)

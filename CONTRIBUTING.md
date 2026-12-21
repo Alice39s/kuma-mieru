@@ -174,7 +174,11 @@ Never edit generated files (`apps/web/config/generated-config.json` and `apps/we
 
 ## Internationalization (i18n)
 
-Kuma Mieru maintains translations for both the web app and the documentation site.
+Kuma Mieru maintains translations for both the web app and the documentation site, managed through [Crowdin](https://crowdin.com/project/kuma-mieru) (`crowdin.yml`).
+
+- `crowdin.yml` syncs `apps/web/messages/en-US.json` and the English docs sources under `apps/docs/content/docs/` (`*.en.mdx` and `meta.en.json`).
+- `.github/workflows/crowdin.yml` uses the `CROWDIN_PERSONAL_TOKEN` repository secret to upload updated English sources and open localization pull requests on the `l10n/crowdin` branch.
+- `README.md` and `README.<locale>.md` stay outside Crowdin because each file links to locale-specific SVG assets under `docs/readme/<locale>/`.
 
 ### Web App (`apps/web`)
 
@@ -182,12 +186,12 @@ Translations live in `apps/web/messages/` as one JSON file per locale (for examp
 
 To update existing strings:
 
-- Edit the relevant keys in `apps/web/messages/<locale>.json` and keep keys consistent with `en-US.json` and `zh-CN.json`.
+- Contribute via [Crowdin](https://crowdin.com/project/kuma-mieru) or edit `apps/web/messages/<locale>.json` and keep keys consistent with `en-US.json` and `zh-CN.json`.
 
 To add a new locale:
 
 1. Add the locale entry to `locales` in `apps/web/utils/i18n/config.ts`.
-2. Create `apps/web/messages/<locale>.json`.
+2. Add the matching language mapping in `crowdin.yml` and create `apps/web/messages/<locale>.json`.
 3. Register the dynamic import in `messageLoaders` inside `apps/web/utils/i18n/messages.ts`. Unregistered locales cannot be loaded.
 4. Add the matching flag component from `@sankyu/react-circle-flags` to `flagComponents` (keyed by `alpha2Code`) in both `apps/web/components/basic/i18n-switch.tsx` and `apps/web/app/global-error.tsx`.
 
@@ -196,15 +200,15 @@ To add a new locale:
 The docs site uses Fumadocs with dot-suffixed locale files:
 
 - `zh` (Simplified Chinese, default): `<page>.mdx` and `meta.json`
-- Other locales (for example, `en`, `zh-HK`, `ja`, `ko`): `<page>.<locale>.mdx` and `meta.<locale>.json`
+- Other locales (`en`, `zh-HK`, `ja`, `ko`, `fr`, `pt-BR`, `ru`): `<page>.<locale>.mdx` and `meta.<locale>.json`
 
-Locales listed in `untranslatedLocales` in `apps/docs/lib/i18n.ts` (`fr`, `pt-BR`, `ru`) fall back to the English source files and display a warning callout linking back to this guide.
+Any locale listed in `untranslatedLocales` in `apps/docs/lib/i18n.ts` falls back to the English source files and displays a warning callout linking back to this guide.
 
 To translate or add a docs locale:
 
-1. Add the locale to `i18n.languages`, `htmlLang`, and (if not yet translated) `untranslatedLocales` in `apps/docs/lib/i18n.ts`.
+1. Add the locale to `i18n.languages`, `htmlLang`, and (if not yet translated) `untranslatedLocales` in `apps/docs/lib/i18n.ts`, plus `crowdin.yml`.
 2. Add UI translations and `@fumadocs/language` preset entries in `apps/docs/lib/layout.shared.tsx`.
-3. Translate `meta.<locale>.json` and `<page>.<locale>.mdx` under `apps/docs/content/docs/`, preserving frontmatter keys, code blocks, MDX components, and relative `.mdx` links.
+3. Translate `meta.<locale>.json` and `<page>.<locale>.mdx` under `apps/docs/content/docs/` (via [Crowdin](https://crowdin.com/project/kuma-mieru) or directly), preserving frontmatter keys, code blocks, MDX components, `pages` slugs, and relative `.mdx` links.
 4. Remove the locale from `untranslatedLocales` once all pages are translated, then run `bunx turbo run build --filter=@kuma-mieru/docs` to verify static generation and content links.
 
 ## Documentation Updates
