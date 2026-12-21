@@ -1,0 +1,62 @@
+project_id: '962881'
+api_token_env: CROWDIN_PERSONAL_TOKEN
+preserve_hierarchy: true
+
+files:
+  - source: /apps/web/messages/en-US.json
+    translation: /apps/web/messages/%locale%.json
+    export_languages:
+      - zh-CN
+      - zh-TW
+      - zh-HK
+      - ja
+      - ko
+      - fr
+      - pt-BR
+      - ru
+
+  - source: /apps/docs/content/docs/**/*.en.mdx
+    translation: /apps/docs/content/docs/**/%file_name%.%locale%.mdx
+    languages_mapping:
+      locale:
+        zh-CN: DEFAULT
+        zh-HK: zh-HK
+        ja: ja
+        ko: ko
+        fr: fr
+        pt-BR: pt-BR
+        ru: ru
+    translation_replace:
+      .en.DEFAULT.: .
+      .en.: .
+    export_languages:
+      - zh-CN
+      - zh-HK
+      - ja
+      - ko
+      - fr
+      - pt-BR
+      - ru
+
+  - source: /apps/docs/content/docs/**/meta.en.json
+    translation: /apps/docs/content/docs/**/%file_name%.%locale%.json
+    languages_mapping:
+      locale:
+        zh-CN: DEFAULT
+        zh-HK: zh-HK
+        ja: ja
+        ko: ko
+        fr: fr
+        pt-BR: pt-BR
+        ru: ru
+    translation_replace:
+      .en.DEFAULT.: .
+      .en.: .
+    export_languages:
+      - zh-CN
+      - zh-HK
+      - ja
+      - ko
+      - fr
+      - pt-BR
+      - ru

@@ -1,0 +1,42 @@
+name: Crowdin Sync
+
+on:
+  push:
+    branches: [main]
+    paths:
+      - 'crowdin.yml'
+      - 'apps/web/messages/en-US.json'
+      - 'apps/docs/content/docs/**/*.en.mdx'
+      - 'apps/docs/content/docs/**/meta.en.json'
+  schedule:
+    - cron: '0 2 * * 1'
+  workflow_dispatch:
+
+permissions:
+  contents: write
+  pull-requests: write
+
+concurrency:
+  group: crowdin-sync
+  cancel-in-progress: true
+
+jobs:
+  crowdin:
+    if: github.repository == 'Alice39s/kuma-mieru'
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v4
+
+      - name: Sync sources and translations with Crowdin
+        uses: crowdin/github-action@v3
+        with:
+          upload_sources: true
+          download_translations: true
+          localization_branch_name: l10n/crowdin
+          commit_message: 'chore(i18n): sync Crowdin translations'
+          pull_request_title: 'chore(i18n): sync Crowdin translations'
+          pull_request_body: 'Automated localization sync from Crowdin.'
+        env:
+          GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+          CROWDIN_PERSONAL_TOKEN: ${{ secrets.CROWDIN_PERSONAL_TOKEN }}
