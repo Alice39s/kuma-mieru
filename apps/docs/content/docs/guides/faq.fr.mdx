@@ -22,7 +22,7 @@ Kuma Mieru a été conçu pour corriger les défauts de Uptime Kuma. Ainsi, la v
 Le script `generate` s'arrête avec une erreur dans ces cas. La compilation de la plate-forme échoue ensuite. Dans Docker, la commande de démarrage du conteneur s'arrête. Avec le `docker-compose.yml` du dépôt, le conteneur redémarre sans cesse à cause de `restart: unless-stopped`.
 
 - Ni `UPTIME_KUMA_URLS` ni `UPTIME_KUMA_BASE_URL` avec `PAGE_ID` n'est défini. Le journal affiche `UPTIME_KUMA_BASE_URL is required (or set UPTIME_KUMA_URLS)` ou `PAGE_ID is required (or set UPTIME_KUMA_URLS)`.
-- Une URL dans `UPTIME_KUMA_URLS` ne contient pas `/status/\<page ID>`. L'erreur dans le journal commence par `Expected status page URL like`.
+- Une URL dans `UPTIME_KUMA_URLS` ne contient pas `/status/<page ID>`. L'erreur dans le journal commence par `Expected status page URL like`.
 - Deux pages d'état de différentes instances utilisent le même ID de page. Voir le point suivant.
 
 Si vous démarrez le conteneur avec `docker run` et que vous ne définissez pas `UPTIME_KUMA_URLS`, le conteneur se connecte à la page d'état de la démo intégrée de l'image. Voir [Docker](../deploy/docker.mdx). Pour le format des adresses de la page d'état, voir [Connecter Kuma](../configuration/uptime-kuma.mdx).
@@ -35,17 +35,17 @@ Deux pages d'état de différentes instances de Uptime Kuma dans `UPTIME_KUMA_UR
 </Accordion>
 <Accordion title="La page ne change pas après que je modifie une variable d'environnement">
 
-La configuration est générée pendant la compilation ou quand le conteneur démarre. Après avoir modifié une variable sur les pages Vercel, Netlify ou EdgeOne , redéployer. Pour Docker Compose, exécutez `docker compose up -d --force-recreate`. Pour plus d'informations, voir [Variables d'environnement](../configuration/environment.mdx).
+La configuration est générée pendant la compilation ou quand le conteneur démarre. Après avoir modifié une variable sur Vercel, Netlify ou EdgeOne Pages, redéployez. Pour Docker Compose, exécutez `docker compose up -d --force-recreate`. Pour plus d'informations, voir [Variables d'environnement](../configuration/environment.mdx).
 
 </Accordion>
-<Accordion title="Est-ce que mon fork peut fuir ma configuration ?">
+<Accordion title="Mon fork peut-il exposer ma configuration ?">
 
-Non. Toute la configuration se trouve dans les variables d'environnement de la plate-forme de déploiement, pas dans le référentiel. Gardez votre fork public. Un fork privé peut empêcher une synchronisation rapide des mises à jour amont.
+Non. Toute la configuration se trouve dans les variables d'environnement de la plateforme de déploiement, pas dans le dépôt. Gardez votre fork public. Un fork privé peut empêcher une synchronisation rapide des mises à jour amont.
 
 </Accordion>
-<Accordion title="La version Netlify échoue avec Impossible de patcher le fichier manifest de configuration des fonctions">
+<Accordion title="La build Netlify échoue avec Could not patch functions config manifest file">
 
-L'adaptateur Netlify Next.js `@netlify/plugin-nextjs` 5.16.4 peut afficher cette erreur alors qu'il paquet le Proxy Node.js (`proxy.ts`). Attendez que l'adaptateur publie une version fixe, puis redéploiez.
+L'adaptateur Netlify Next.js `@netlify/plugin-nextjs` 5.16.4 peut afficher cette erreur lors de l'empaquetage du Node.js Proxy (`proxy.ts`). Attendez que l'adaptateur publie une version corrigée, puis redéployez.
 
 </Accordion>
 <Accordion title="Que faire si Uptime Kuma utilise un certificat auto-signé ?">
@@ -57,7 +57,7 @@ Cette variable n'affecte pas les requêtes du script `generate` qui lisent les m
 </Accordion>
 <Accordion title="Puis-je intégrer le tableau de bord dans un iframe sur un autre site ?">
 
-« Oui. » L'intégration est bloquée par défaut. Liste les origines autorisées dans `ALLOW_EMBEDDING`, par exemple `ALLOW_EMBEDDING=example.com`. Pour plus d'informations, voir [ALLOW_EMBEDDING](../configuration/environment.mdx#allow_embedding).
+Oui. L'intégration est bloquée par défaut. Listez les origines autorisées dans `ALLOW_EMBEDDING`, par exemple `ALLOW_EMBEDDING=example.com`. Pour plus d'informations, voir [ALLOW_EMBEDDING](../configuration/environment.mdx#allow_embedding).
 
 </Accordion>
 <Accordion title="Les images distantes ne sont pas chargées">

@@ -6,28 +6,28 @@ icon: Rocket
 
 ## Antes de publicar
 
-- Obter a URL completa de uma página de status do Kuma Uptime, por exemplo `https://example.kuma-mieru.invalid/status/default`.
-- Defina o fuso horário de exibição do Kuma para UTC+0.
+- Obter a URL completa de uma página de status do Uptime Kuma, por exemplo `https://example.kuma-mieru.invalid/status/default`.
+- Defina o fuso horário de exibição do Uptime Kuma para UTC+0.
 
-Para o procedimento, consulte [Conectar a Uptime Kuma](../configuration/uptime-kuma.mdx).
+Para o procedimento, consulte [Conectar Uptime Kuma](../configuration/uptime-kuma.mdx).
 
 ## Métodos de implantação
 
 <Cards>
   <Card
-    title="Transportadora"
+    title="Vercel"
     description="Recomendado. Faça fork do repositório e importe-o no navegador. Você não precisa de um servidor."
     href="./vercel.mdx"
     icon={<Triangle />}
   />
   <Card
     title="Netlify"
-    description="Implantar com o botão Implantar ou importar seu fork."
+    description="Implante com o botão Deploy ou importando seu fork."
     href="./netlify.mdx"
     icon={<Globe />}
   />
   <Card
-    title="Páginas do EdgeOne"
+    title="EdgeOne Pages"
     description="Importe seu fork e selecione a predefinição do framework Next.js."
     href="./edgeone.mdx"
     icon={<Zap />}
@@ -39,14 +39,14 @@ Para o procedimento, consulte [Conectar a Uptime Kuma](../configuration/uptime-k
     icon={<Cloud />}
   />
   <Card
-    title="Atracador"
+    title="Docker"
     description="Beta. Execute a imagem GHCR no seu próprio servidor."
     href="./docker.mdx"
     icon={<Container />}
   />
   <Card
     title="Executar da fonte"
-    description="Inicie um servidor de desenvolvimento ou construa uma versão de produção com a Bun."
+    description="Inicie um servidor de desenvolvimento ou compile uma versão de produção com o Bun."
     href="./source.mdx"
     icon={<Terminal />}
   />
@@ -63,7 +63,7 @@ A aplicação web gera sua configuração com o script `generate`. O script lê 
 | Método de implantação          | Configuração gerada                                                    | Depois de alterar uma variável |
 | ------------------------------ | ---------------------------------------------------------------------- | ------------------------------ |
 | Vercel, Netlify, EdgeOne Pages | Durante a compilação da plataforma                                     | Reimplantar                    |
-| Atracador                      | Quando o contêiner começa                                              | Recriar o contêiner            |
+| Docker                         | Quando o contêiner inicia                                              | Recriar o contêiner            |
 | Executar da fonte              | Quando você executar `bun run dev`, `bun run build` ou `bun run start` | Executar o comando novamente   |
 
 Algumas variáveis se aplicam em um momento diferente. Ver [Variáveis de Ambiente](../configuration/environment.mdx).

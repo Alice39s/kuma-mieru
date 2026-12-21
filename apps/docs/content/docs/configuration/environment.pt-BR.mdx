@@ -6,7 +6,7 @@ icon: Settings2
 
 ## Configuração mínima
 
-Se a URL da sua página de status do Kuma Uptime for `https://example.kuma-mieru.invalid/status/test1`, você precisa apenas de uma variável:
+Se a URL da sua página de status do Uptime Kuma for `https://example.kuma-mieru.invalid/status/test1`, você precisa apenas de uma variável:
 
 ```ini title=".env"
 UPTIME_KUMA_URLS=https://example.kuma-mieru.invalid/status/test1
@@ -23,8 +23,8 @@ O template das variáveis é `apps/web/.env.example`. Onde você definir as vari
 | Método de implantação          | Onde definir                                                       |
 | ------------------------------ | ------------------------------------------------------------------ |
 | Vercel, Netlify, EdgeOne Pages | As configurações de variáveis de ambiente no console da plataforma |
-| Composição do Docker           | `.env` na raiz do repositório                                      |
-| docker executado               | `-e` opções, ou o arquivo fornecido com `--env-file`               |
+| Docker Compose                 | `.env` na raiz do repositório                                      |
+| `docker run`                   | Opções `-e`, ou o arquivo fornecido com `--env-file`               |
 | Executar da fonte              | `apps/web/.env`                                                    |
 
 ## Quando as variáveis se aplicam
@@ -35,34 +35,34 @@ O template das variáveis é `apps/web/.env.example`. Onde você definir as vari
 | `STRICT_IMAGE_REMOTE_PATTERNS`, `NEXT_PUBLIC_ERROR_PAGE_DEV_MODE`                  | Durante `next build`                                                                                                                                  |
 | `ALLOW_EMBEDDING`, `UPSTREAM_CACHE_TTL_MS`, `REQUEST_*`, `ALLOW_INSECURE_TLS`      | Enquanto o servidor roda                                                                                                                              |
 
-Plataformas de hospedagem executam o script `generate` durante o build. Um contêiner do Docker o executa toda vez que inicia. Este:
+Plataformas de hospedagem executam o script `generate` durante o build. Um contêiner Docker o executa toda vez que inicia. Portanto:
 
-- Depois que você alterar uma variável na página Vercel, Netlify ou EdgeOne Páginas, reimplantar.
-- Depois que você editar `.env` do Docker Compose, execute `docker compose up -d --force-recreate`. O recipiente então volta a ler as variáveis de ambiente.
+- Depois que você alterar uma variável na Vercel, Netlify ou EdgeOne Pages, reimplante o projeto.
+- Depois que você editar `.env` do Docker Compose, execute `docker compose up -d --force-recreate`. O contêiner então volta a ler as variáveis de ambiente.
 
 ## Lista de variáveis
 
-| Variável                          | Obrigatório | Padrão                        | Descrição:                                                                                                         |
-| --------------------------------- | ----------- | ----------------------------- | ------------------------------------------------------------------------------------------------------------------ |
-| `UPTIME_KUMA_URLS`                | Sim\*       | Nenhuma                       | Recomendado. Uma ou mais URLs de página de status completa. Eles podem vir de diferentes instâncias Uptime Kuma    |
-| `UPTIME_KUMA_BASE_URL`            | Sim\*       | Nenhuma                       | Legado. URL base da instância Uptime Kuma. Usado somente quando `UPTIME_KUMA_URLS` não está definido               |
-| `PAGE_ID`                         | Sim\*       | Nenhuma                       | Legado. IDs da página de status, separados por vírgulas. Usado somente quando `UPTIME_KUMA_URLS` não está definido |
-| `KUMA_MIERU_TITLE`                | Não         | Título da página de status    | Título da aba do navegador                                                                                         |
-| `KUMA_MIERU_DESCRIPTION`          | Não         | Descrição da página de status | Descrição dos metadados da página                                                                                  |
-| `KUMA_MIERU_ICON`                 | Não         | Ícone da página de status     | Ícone da Página. Deve vir da instância Uptime Kuma da página de status                                             |
-| `KUMA_MIERU_EDIT_THIS_PAGE`       | Não         | `false`                       | Mostrar o botão Editar esta Página                                                                                 |
-| `KUMA_MIERU_SHOW_STAR_BUTTON`     | Não         | `true`                        | Mostrar a estrela no botão do GitHub                                                                               |
-| `KUMA_MIERU_SHOW_NETLIFY_BADGE`   | Não         | `false`                       | Mostrar o link Netlify no rodapé da página de status                                                               |
-| `ALLOW_INSECURE_TLS`              | Não         | `false`                       | Pular validação de certificado HTTPS para solicitações do servidor Uptime Kuma                                     |
-| `REQUEST_TIMEOUT_MS`              | Não         | `8000`                        | Tempo limite de requisições do servidor em milissegundos                                                           |
-| `REQUEST_MAX_RESPONSE_BYTES`      | Não         | `0`                           | Tamanho máximo decodificado de cada página de status ou resposta pulsada em bytes. Zero desativa este limite.      |
-| `REQUEST_RETRY_MAX`               | Não         | `3`                           | Número máximo de tentativas para pedidos do servidor de tempo de execução                                          |
-| `REQUEST_RETRY_DELAY_MS`          | Não         | `500`                         | Intervalo entre tentativas de servidor de tempo de execução, em milissegundos                                      |
-| `UPSTREAM_CACHE_TTL_MS`           | Não         | `15000`                       | Quanto tempo o servidor trata a página de status em cache e dados de pulso como frescos, em milissegundos          |
-| `SSR_STRICT_MODE`                 | Não         | `false`                       | Somente o valor é validado. Isso não muda o comportamento da página                                                |
-| `NEXT_PUBLIC_ERROR_PAGE_DEV_MODE` | Não         | `false`                       | Mostrar a pilha completa na página de erros global. Escrito em tempo de construção                                 |
-| `ALLOW_EMBEDDING`                 | Não         | `false`                       | Permitir que outros sites incorporem o dashboard em um iframe                                                      |
-| `STRICT_IMAGE_REMOTE_PATTERNS`    | Não         | `false`                       | Permitir apenas domínios de imagem remota na lista permitida                                                       |
+| Variável                          | Obrigatório | Padrão                        | Descrição:                                                                                                          |
+| --------------------------------- | ----------- | ----------------------------- | ------------------------------------------------------------------------------------------------------------------- |
+| `UPTIME_KUMA_URLS`                | Sim\*       | Nenhuma                       | Recomendado. Uma ou mais URLs de página de status completa. Eles podem vir de diferentes instâncias Uptime Kuma     |
+| `UPTIME_KUMA_BASE_URL`            | Sim\*       | Nenhuma                       | Legado. URL base da instância Uptime Kuma. Usado somente quando `UPTIME_KUMA_URLS` não está definido                |
+| `PAGE_ID`                         | Sim\*       | Nenhuma                       | Legado. IDs da página de status, separados por vírgulas. Usado somente quando `UPTIME_KUMA_URLS` não está definido  |
+| `KUMA_MIERU_TITLE`                | Não         | Título da página de status    | Título da aba do navegador                                                                                          |
+| `KUMA_MIERU_DESCRIPTION`          | Não         | Descrição da página de status | Descrição dos metadados da página                                                                                   |
+| `KUMA_MIERU_ICON`                 | Não         | Ícone da página de status     | Ícone da Página. Deve vir da instância Uptime Kuma da página de status                                              |
+| `KUMA_MIERU_EDIT_THIS_PAGE`       | Não         | `false`                       | Mostrar o botão Editar esta Página                                                                                  |
+| `KUMA_MIERU_SHOW_STAR_BUTTON`     | Não         | `true`                        | Mostrar a estrela no botão do GitHub                                                                                |
+| `KUMA_MIERU_SHOW_NETLIFY_BADGE`   | Não         | `false`                       | Mostrar o link Netlify no rodapé da página de status                                                                |
+| `ALLOW_INSECURE_TLS`              | Não         | `false`                       | Pular validação de certificado HTTPS para solicitações do servidor Uptime Kuma                                      |
+| `REQUEST_TIMEOUT_MS`              | Não         | `8000`                        | Tempo limite de requisições do servidor em milissegundos                                                            |
+| `REQUEST_MAX_RESPONSE_BYTES`      | Não         | `0`                           | Tamanho máximo decodificado de cada página de status ou resposta de heartbeat, em bytes. Zero desativa este limite. |
+| `REQUEST_RETRY_MAX`               | Não         | `3`                           | Número máximo de tentativas para pedidos do servidor de tempo de execução                                           |
+| `REQUEST_RETRY_DELAY_MS`          | Não         | `500`                         | Intervalo entre tentativas de servidor de tempo de execução, em milissegundos                                       |
+| `UPSTREAM_CACHE_TTL_MS`           | Não         | `15000`                       | Quanto tempo o servidor trata a página de status e os dados de heartbeat em cache como frescos, em milissegundos    |
+| `SSR_STRICT_MODE`                 | Não         | `false`                       | Somente o valor é validado. Isso não muda o comportamento da página                                                 |
+| `NEXT_PUBLIC_ERROR_PAGE_DEV_MODE` | Não         | `false`                       | Mostrar a pilha completa na página de erros global. Escrito em tempo de construção                                  |
+| `ALLOW_EMBEDDING`                 | Não         | `false`                       | Permitir que outros sites incorporem o dashboard em um iframe                                                       |
+| `STRICT_IMAGE_REMOTE_PATTERNS`    | Não         | `false`                       | Permitir apenas domínios de imagem remota na lista permitida                                                        |
 
 \* Defina `UPTIME_KUMA_URLS` ou `UPTIME_KUMA_BASE_URL` com `PAGE_ID`. Se você definir ambos, o Kuma Mieru usa `UPTIME_KUMA_URLS`. Se você não definir nenhum, o script `generate` para com um erro.
 
@@ -74,16 +74,16 @@ Para os nomes legados que começam com `FEATURE_`, veja [nomes de variáveis leg
 
 Este é o formulário recomendado. O valor é uma ou mais páginas de status completas:
 
-- Cada URL tem o formato `https://\<host>/status/\<page ID>`. A parte antes de `/status/` é a URL base do Uptime Kuma, e pode incluir um prefixo de caminho. O segmento após `/status/` é a ID da página.
+- Cada URL tem o formato `https://<host>/status/<page ID>`. A parte antes de `/status/` é a URL base do Uptime Kuma, e pode incluir um prefixo de caminho. O segmento após `/status/` é a ID da página.
 - Separe as múltiplas URLs com `|`. As URLs podem vir de diferentes instâncias do Uptime Kuma. O primeiro URL é a página padrão.
 - Cada ID da página deve ser único em todas as instâncias. Se o mesmo ID de página aparecer sob dois URLs de base diferentes, a geração de configuração falhou.
 - Quando o `UPTIME_KUMA_URLS` está definido, o Kuma Mieru ignora `UPTIME_KUMA_BASE_URL` e `PAGE_ID`.
 
-Por exemplos de como a Kuma Mieru analisa uma URL, consulte [Connect Uptime Kuma](./uptime-kuma.mdx).
+Para exemplos de como o Kuma Mieru analisa uma URL, consulte [Conectar o Uptime Kuma](./uptime-kuma.mdx).
 
 ### UPTIME_KUMA_BASE_URL e PAGE_ID
 
-Esta é a forma antiga. Kuma Mieru só o usa quando `UPTIME_KUMA_URLS` não está definido. Todas as páginas de status vêm de uma instância Uptime Kum:
+Esta é a forma legada. O Kuma Mieru só a usa quando `UPTIME_KUMA_URLS` não está definido. Todas as páginas de status vêm de uma instância do Uptime Kuma:
 
 ```ini title=".env"
 UPTIME_KUMA_BASE_URL=https://example.kuma-mieru.invalid
@@ -112,28 +112,28 @@ Um valor vazio para uma dessas duas variáveis conta como definido. Então a con
 
 A barra de navegação mostra o ícone do site Na página do alternador, apenas as guias inativas mostram ícones personalizados. A aba do navegador mantém seu ícone personalizado enquanto a página é carregada e quando todos os monitores estão apagados. Durante uma interrupção, uma repetição, manutenção ou um estado desconhecido, um urso branco mostra o estado atual. Seu ícone personalizado retorna quando seus serviços são recuperados.
 
-A página de status favicon e o banner usam a batida de coração mais recente de cada monitor, contando um monitor apenas uma vez entre os grupos. Uma interrupção completa e uma interrupção parcial possuem ícones distintos. Se não houver qualquer monitor, a ordem de precedência está pendente, desconhecida, manutenção, nesse caso, está para cima. Uma lista vazia de monitor ou uma solicitação falhada dá um status desconhecido. Em uma página de detalhes do monitor, o favicon reflete apenas o monitor.
+A página de status, o favicon e o banner usam o heartbeat mais recente de cada monitor, contando um monitor apenas uma vez entre os grupos. Uma interrupção completa e uma interrupção parcial possuem ícones distintos. Se nenhum monitor estiver fora do ar, a ordem de precedência é pendente, desconhecida, manutenção e, por fim, operacional. Uma lista de monitores vazia ou uma solicitação com falha resulta em status desconhecido. Em uma página de detalhes do monitor, o favicon reflete apenas esse monitor.
 
 O script `generate` usa o primeiro valor não vazio nesta lista.
 
 1. O valor de `KUMA_MIERU_ICON`. Um valor vazio ignora este item.
-2. O ícone da página de status do Kuma Uptime
+2. O ícone da página de status do Uptime Kuma.
 3. O valor padrão `/icon.svg`, que seleciona os ícones de urso embutidos.
 
-Ícones personalizados dos proxies do Kuma Mieru através de `/api/icon?pageId=\<page ID>`. Aponte `KUMA_MIERU_ICON` para uma imagem na instância Uptime Kuma que hospeda a página de status.
+O Kuma Mieru faz proxy de ícones personalizados através de `/api/icon?pageId=<page ID>`. Aponte `KUMA_MIERU_ICON` para uma imagem na instância do Uptime Kuma que hospeda a página de status.
 
-| Valor                                                                             | Resultado                                                   |
-| --------------------------------------------------------------------------------- | ----------------------------------------------------------- |
-| Uma URL completa com a mesma origem que a URL de base do Kuma Uptime              | Kuma Mieru usa esta imagem                                  |
-| Um caminho relativo, por exemplo `/logo.png`                                      | O Kuma Mieru anexa a URL Base do Kuma Uptime                |
-| Uma URL em outro domínio, um endereço que começa com `//`, ou um endereço `data:` | Ignorado. O ícone padrão aparece                            |
-| `/icon.svg`                                                                       | Embutido ícones do urso, com `/kuma/up.svg` quando saudável |
+| Valor                                                                             | Resultado                                                    |
+| --------------------------------------------------------------------------------- | ------------------------------------------------------------ |
+| Uma URL completa com a mesma origem que a URL base do Uptime Kuma                 | O Kuma Mieru usa esta imagem                                 |
+| Um caminho relativo, por exemplo `/logo.png`                                      | O Kuma Mieru o anexa à URL base do Uptime Kuma               |
+| Uma URL em outro domínio, um endereço que começa com `//`, ou um endereço `data:` | Ignorado. O ícone padrão aparece                             |
+| `/icon.svg`                                                                       | Ícones de urso embutidos, com `/kuma/up.svg` quando saudável |
 
-Para um `pageId` desconhecido, o proxy retorna o ícone da página padrão com `no-store` para impedir o navegador e o cache de CDN. Se a solicitação de upstream falhar, o tipo de resposta está fora de `image/*` ou a imagem excede 2 MiB, o proxy retorna o ícone de urso embutido `/kuma/brand.svg`.
+Para um `pageId` desconhecido, o proxy retorna o ícone da página padrão com `no-store` para impedir o cache no navegador e na CDN. Se a solicitação de upstream falhar, o tipo de resposta estiver fora de `image/*` ou a imagem exceder 2 MiB, o proxy retorna o ícone de urso embutido `/kuma/brand.svg`.
 
-<Callout type="info" title="Título, descrição e ícone no template">
+<Callout type="info" title="Título, descrição e ícone no modelo">
   O modelo `apps/web/.env.example` contém as linhas `KUMA_MIERU_TITLE`, `KUMA_MIERU_DESCRIPTION` e
-  `KUMA_MIERU_ICON`. Eles substituem o título, a descrição e o ícone de da página de status. Para
+  `KUMA_MIERU_ICON`. Eles substituem o título, a descrição e o ícone da página de status. Para
   manter os valores da página de status, exclua estas três linhas. Para os valores no Docker, veja
   [Docker](../deploy/docker.mdx).
 </Callout>
@@ -177,7 +177,7 @@ Esta variável não afeta as solicitações do script `generate` que lêem o tí
 
 Essas variáveis se aplicam às solicitações que o servidor Kuma Mieru envia para Uptime Kuma em tempo de execução. Elas não afetam as solicitações do script `generate` que lêem os metadados da página de status. O proxy de ícone usa um tempo limite fixo de 10 segundos e não lê `REQUEST_TIMEOUT_MS`.
 
-| Variável                 | Padrão | Range        | Significado                                   |
+| Variável                 | Padrão | Intervalo    | Significado                                   |
 | ------------------------ | ------ | ------------ | --------------------------------------------- |
 | `REQUEST_TIMEOUT_MS`     | `8000` | 1000 a 60000 | Tempo limite da solicitação, em milissegundos |
 | `REQUEST_RETRY_MAX`      | `3`    | 0 a 10       | Número máximo de tentativas                   |
@@ -187,7 +187,7 @@ Cada valor deve ser um inteiro em seu intervalo. Caso contrário, o servidor fal
 
 ### Tamanho da resposta a montante
 
-O servidor aceita respostas não compactadas, gzip e Brotli para páginas de status e pulsos. Por padrão, se a decodificação exceder 16 MiB, o servidor interrompe a decodificação e solicita os dados mais uma vez com `Accept-Encoding: identity`. Esta solicitação também é executada quando `REQUEST_RETRY_MAX` é `0`. As tentativas de rede ainda são contadas para essa configuração.
+O servidor aceita respostas não compactadas, gzip e Brotli para páginas de status e heartbeats. Por padrão, se a decodificação exceder 16 MiB, o servidor interrompe a decodificação e solicita os dados mais uma vez com `Accept-Encoding: identity`. Esta solicitação também é executada quando `REQUEST_RETRY_MAX` é `0`. As tentativas de rede ainda são contadas para essa configuração.
 
 O limite de 16 MiB não se aplica a dados descompactados. Páginas grandes podem levar mais tempo para transferir e usar mais memória. Se um proxy reverso forçar a compressão e a segunda resposta exceder o limite de decodificação, a solicitação falhará. Configure o proxy para respeitar `Accept-Encoding` ou desabilite a compressão nessas rotas.
 
@@ -197,7 +197,7 @@ Em hosts com memória limitada, defina `REQUEST_MAX_RESPONSE_BYTES` como um inte
 
 Defina um número inteiro de `0` a `300000` milissegundos. O padrão é `15000`. Cada processo do servidor armazena em cache dados da página de status, heartbeats e respostas de `/api/config` e `/api/monitor`. Com os padrões, cada entrada permanece nova por 15 segundos. Nos próximos 60 segundos, o servidor pode retornar os dados em cache enquanto atualiza a entrada em segundo plano.
 
-Com `0`, solicitações simultâneas para a mesma partilha de dados. O servidor descarta o resultado quando a busca é completa. O cache de ícone usa 20 vezes a duração configurada, com um mínimo de 5 minutos. Cabeçalhos de resposta HTTP controlam o navegador e CDN armazenando em cache separadamente.
+Com `0`, solicitações simultâneas para os mesmos dados compartilham uma única busca. O servidor descarta o resultado quando a busca é concluída. O cache de ícone usa 20 vezes a duração configurada, com um mínimo de 5 minutos. Cabeçalhos de resposta HTTP controlam o cache do navegador e da CDN separadamente.
 
 ## Manipulação de erros
 
@@ -233,8 +233,8 @@ ALLOW_EMBEDDING=https://example.com
 ```
 
 <Callout type="warn">
-  Com `true`, qualquer site pode incorporar seu painel. Isso pode permitir ataques clickjacking
-  Quando possível, lista as origens permitidas.
+  Com `true`, qualquer site pode incorporar seu painel. Isso pode permitir ataques de clickjacking.
+  Quando possível, liste as origens permitidas.
 </Callout>
 
 ### STRICT_IMAGE_REMOTE_PATTERNS
@@ -247,8 +247,8 @@ Controla quais domínios de imagem remota `next/image` podem carregar. Aplica-se
 | `true`  | Permite apenas os domínios que o script `generate-image-domains` gera: os domínios das URLs do Uptime Kuma e o domínio do `KUMA_MIERU_ICON` |
 
 <Callout type="warn">
-  O padrão relaxa as restrições de domínio da imagem remota. Isto previne falhas de imagem quando o
-  Docker runtime endpoints muda. Em ambientes de alta segurança, defina
+  O padrão relaxa as restrições de domínio de imagem remota. Isso previne falhas de imagem quando
+  endpoints de execução do Docker mudam. Em ambientes de alta segurança, defina
   `STRICT_IMAGE_REMOTE_PATTERNS=true` quando você construir sua própria imagem. O passo de
-  compilação deve ser capaz de gerar a lista completa de permissão do domínio.
+  compilação deve ser capaz de gerar a lista completa de permissões de domínio.
 </Callout>

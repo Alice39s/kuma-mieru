@@ -1,6 +1,6 @@
 ---
-title: Transportadora
-description: Faça fork do repositório, importe-o na Vercel, adicione o URL da página de status e faça implantação. Este é o método recomendado.
+title: Vercel
+description: Faça fork do repositório, importe-o na Vercel, adicione a URL da página de status e faça a implantação. Este é o método recomendado.
 icon: Triangle
 ---
 
@@ -9,9 +9,9 @@ Vercel é o método de implantação recomendado. Você executa todas as etapas 
 <Steps>
 <Step>
 
-### Bifurcar o repositório
+### Fazer fork do repositório
 
-1. Abra o [fork page](https://github.com/Alice39s/kuma-mieru/fork) deste repositório.
+1. Abra a [página de fork](https://github.com/Alice39s/kuma-mieru/fork) deste repositório.
 2. Clique em `Create fork`.
 
 <Callout type="info">
@@ -41,13 +41,13 @@ Na página de configuração do projeto, defina `Root Directory` em `apps/web`. 
 
 ### Adicionar variáveis de ambiente
 
-Expanda `Variáveis de Ambiente` e adicione `UPTIME_KUMA_URLS`. Use o URL completo da página de status do Kuma Uptime como valor. Separe as múltiplas páginas de status com `|`.
+Expanda `Environment Variables` e adicione `UPTIME_KUMA_URLS`. Use a URL completa da página de status do Uptime Kuma como valor. Separe múltiplas páginas de status com `|`.
 
 ![Adicionar variáveis de ambiente](../../../../../docs/vercel-deploy.png)
 
 <Callout type="warn">
   Você deve definir `UPTIME_KUMA_URLS` (recomendado) ou o par legado `UPTIME_KUMA_BASE_URL` e
-  `PAGE_ID`. Se nenhuma das duas estiver definida, ou se uma URL não tiver a parte `/status/\<page ID>`, o script `generate` para com um erro e a compilação na Vercel falha. Para as outras variáveis, consulte
+  `PAGE_ID`. Se nenhuma das duas estiver definida, ou se uma URL não tiver a parte `/status/<page ID>`, o script `generate` para com um erro e a compilação na Vercel falha. Para as outras variáveis, consulte
   [Variáveis de ambiente](../configuration/environment.mdx).
 </Callout>
 
@@ -63,7 +63,7 @@ Clique em `Implantar`.
 
 ## Alterar variáveis de ambiente
 
-A Vercel executa o script `generate` durante o build. O script grava as variáveis de ambiente e os dados da página de status na configuração gerada. Após alterar uma variável de ambiente na Vercel, reinstale o projeto para aplicá-la.
+A Vercel executa o script `generate` durante o build. O script grava as variáveis de ambiente e os dados da página de status na configuração gerada. Após alterar uma variável de ambiente na Vercel, reimplante o projeto para aplicá-la.
 
 ## Sincronizar atualizações upstream
 

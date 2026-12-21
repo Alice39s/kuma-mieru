@@ -1,12 +1,12 @@
 ---
-title: Collaborateurs-trices de Fusée du nuage
+title: Cloudflare Workers
 description: Le déploiement de Cloudflare Workers n'est pas encore pris en charge. Cette page répertorie la configuration et les scripts de Cloudflare dans le référentiel.
 icon: Cloud
 ---
 
 <Callout type="warn" title="Pas encore pris en charge">
-  Le déploiement de Cloudflare Workers n'est pas encore pris en charge. Use [Vercel](./vercel.mdx)
-  or [Netlify](./netlify.mdx) instead. For the discussion, see
+  Le déploiement sur Cloudflare Workers n'est pas encore pris en charge. Utilisez
+  [Vercel](./vercel.mdx) ou [Netlify](./netlify.mdx) à la place. Pour suivre la discussion, voir
   [#88](https://github.com/Alice39s/kuma-mieru/issues/88#issuecomment-2919619066).
 </Callout>
 
@@ -14,10 +14,10 @@ icon: Cloud
 
 L'application web conserve une configuration de compilation Cloudflare basée sur OpenNext (`@opennextjs/cloudflare`). Les fichiers se trouvent dans le répertoire `apps/web`:
 
-| Fichier               | Contenus                                                                                                                                              |
-| --------------------- | ----------------------------------------------------------------------------------------------------------------------------------------------------- |
-| `wrangler.jsonc`      | Worker name `uptime-kuma-pages`, the `nodejs_compat`, the entry `.open-next/worker.js` and the asset directory `.open-next/assets` (binding `ASSETS`) |
-| `open-next.config.ts` | La configuration OpenNext pour Cloudflare                                                                                                             |
+| Fichier               | Contenu                                                                                                                                             |
+| --------------------- | --------------------------------------------------------------------------------------------------------------------------------------------------- |
+| `wrangler.jsonc`      | Nom du Worker `uptime-kuma-pages`, option `nodejs_compat`, point d'entrée `.open-next/worker.js` et dossier d'actifs `.open-next/assets` (`ASSETS`) |
+| `open-next.config.ts` | La configuration OpenNext pour Cloudflare                                                                                                           |
 
 ## Scripts
 

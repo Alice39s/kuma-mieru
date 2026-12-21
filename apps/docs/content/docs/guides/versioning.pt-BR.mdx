@@ -21,13 +21,13 @@ icon: Tags
 
 O fluxo de trabalho `Docker Build and Push to GHCR` atribui estas tags à imagem, com base na versão em `apps/web/package.json`:
 
-| Etiqueta        | Exemplo             | Pontos para                                  |
-| --------------- | ------------------- | -------------------------------------------- |
-| Versão maior    | `1`                 | A versão mais recente desta versão principal |
-| Versão menor    | `1.6`               | A versão mais recente desta versão menor     |
-| Versão completa | `1.6.2`             | A compilação desta versão                    |
-| `latest`        | `latest`            | A última compilação do branch padrão `main`  |
-| Comprometa-se   | `sha-\<short hash>` | A compilação de um commit                    |
+| Etiqueta        | Exemplo            | Pontos para                                  |
+| --------------- | ------------------ | -------------------------------------------- |
+| Versão maior    | `1`                | A versão mais recente desta versão principal |
+| Versão menor    | `1.6`              | A versão mais recente desta versão menor     |
+| Versão completa | `1.6.2`            | A compilação desta versão                    |
+| `latest`        | `latest`           | A última compilação do branch padrão `main`  |
+| Commit          | `sha-<short hash>` | A compilação de um commit                    |
 
 Cada tag contém as arquiteturas `linux/amd64` e `linux/arm64`. O fluxo de trabalho é executado nestas caixas:
 
@@ -49,15 +49,15 @@ flowchart LR
   D --> F["GHCR image"]
 ```
 
-1. Um mantenedor executa o fluxo de trabalho `Manual Version Bump` manualmente e seleciona `patch`, `minor` ou `major`. O fluxo de trabalho atualiza a versão em `apps/web/package.json`, faz commit de `chore(release): bump version to \<version>` e envia o commit. Então ele inicia diretamente a `Create Release` and `Docker Build and Push to GHCR`.
+1. Um mantenedor executa o fluxo de trabalho `Manual Version Bump` manualmente e seleciona `patch`, `minor` ou `major`. O fluxo de trabalho atualiza a versão em `apps/web/package.json`, faz commit de `chore(release): bump version to <version>` e envia o commit. Então ele inicia diretamente a `Create Release` and `Docker Build and Push to GHCR`.
 2. Um mantenedor também pode alterar a versão em `apps/web/package.json` e enviar o commit para `main`. Então o push inicia os dois fluxos de trabalho.
-3. `Create Release` lê a versão em `apps/web/package.json`. Se a versão atual for diferente da versão da versão mais recente, será criada a tag `v\<version>` e uma versão do GitHub Release. As notas de lançamento contêm um log de alterações construído a partir dos commits, uma lista de contribuidores e os procedimentos de atualização do Docker e Docker Compose.
+3. `Create Release` lê a versão em `apps/web/package.json`. Se a versão atual for diferente da versão da versão mais recente, será criada a tag `v<version>` e uma versão do GitHub Release. As notas de lançamento contêm um log de alterações construído a partir dos commits, uma lista de contribuidores e os procedimentos de atualização do Docker e Docker Compose.
 4. `Docker Build and Push to GHCR` constrói a imagem e empurra as tags na tabela acima.
 
-## PRO
+## Atualização
 
-| Método de implantação          | Como atualizar                                                                                                                                                             |
-| ------------------------------ | -------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
-| Atracador                      | Puxe a nova imagem e recrie o container. Ver [Docker](../deploy/docker.mdx)                                                                                                |
-| Vercel, Netlify, EdgeOne Pages | Sincronize seu fork no GitHub (`Sincronizar fork`, e depois `Atualizar o branch`). Ver [Vercel](../deploy/vercel.mdx)                                                      |
-| Executar da fonte              | Execute `git pull` para obter o código mais recente. Em seguida, instale as dependências e construa novamente conforme descrito em [Run from Source](../deploy/source.mdx) |
+| Método de implantação          | Como atualizar                                                                                                                                                               |
+| ------------------------------ | ---------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| Docker                         | Puxe a nova imagem e recrie o contêiner. Ver [Docker](../deploy/docker.mdx)                                                                                                  |
+| Vercel, Netlify, EdgeOne Pages | Sincronize seu fork no GitHub (`Sincronizar fork`, e depois `Atualizar o branch`). Ver [Vercel](../deploy/vercel.mdx)                                                        |
+| Executar da fonte              | Execute `git pull` para obter o código mais recente. Em seguida, instale as dependências e construa novamente conforme descrito em [Executar da fonte](../deploy/source.mdx) |

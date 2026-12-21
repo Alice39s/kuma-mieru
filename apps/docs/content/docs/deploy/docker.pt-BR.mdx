@@ -1,12 +1,12 @@
 ---
-title: Atracador
-description: Execute a imagem de Kuma Mieru GHCR em seu próprio servidor com Docker Compose ou docker executado.
+title: Docker
+description: Execute a imagem do Kuma Mieru GHCR em seu próprio servidor com Docker Compose ou `docker run`.
 icon: Container
 ---
 
-<Callout type="info">deploy Docker está na Beta.</Callout>
+<Callout type="info">A implantação com Docker está em Beta.</Callout>
 
-A imagem é `ghcr.io/alice39s/kuma-mieru:1`. Ele suporta `linux/amd64` e `linux/arm64`. O serviço do contentor escuta o porto 3000. Os exemplos abaixo mapeiam para a porta 3883 no host. Para o significado das etiquetas, consulte [Versioning](../guides/versioning.mdx).
+A imagem é `ghcr.io/alice39s/kuma-mieru:1`. Ela suporta `linux/amd64` e `linux/arm64`. O serviço no contêiner escuta na porta 3000. Os exemplos abaixo mapeiam para a porta 3883 no host. Para o significado das tags, consulte [Versionamento](../guides/versioning.mdx).
 
 ## Iniciar
 
@@ -109,7 +109,7 @@ Se o arquivo `UPTIME_KUMA_URLS` não estiver definido, o contêiner se conecta �
 </Step>
 </Steps>
 
-Se você tem muitas variáveis, escreva-as em um arquivo `.env`. Então use `--env-file .env` em vez de muitas opções `-e`. A opção `--env-file` do Docker CLI não remove as aspas em torno de um valor. Se você usar `apps/web/.env.example` do repositório como modelo, remova as cotações primeiro. Por exemplo, altere o `KUMA_MIERU_TITLE="Kuma Mieru"` para `KUMA_MIERU_TITLE=Kuma Mieru`.
+Se você tem muitas variáveis, escreva-as em um arquivo `.env`. Então use `--env-file .env` em vez de muitas opções `-e`. A opção `--env-file` do Docker CLI não remove as aspas em torno de um valor. Se você usar `apps/web/.env.example` do repositório como modelo, remova as aspas primeiro. Por exemplo, altere `KUMA_MIERU_TITLE="Kuma Mieru"` para `KUMA_MIERU_TITLE=Kuma Mieru`.
 
 </Tab>
 </Tabs>
@@ -179,7 +179,7 @@ Então execute `docker run` novamente com as mesmas opções de antes.
 </Tab>
 </Tabs>
 
-## Exame de saúde
+## Verificação de integridade
 
 A imagem tem um endpoint de verificação de saúde em `/api/health`. O arquivo Dockerfile e `docker-compose.yml` ambos usam `curl -f` para solicitar `http://localhost:3000/api/health` no contêiner a cada 30 segundos, com um tempo limite de 3 segundos. O arquivo `docker-compose.yml` marca o contêiner como insalubre após 3 falhas consecutivas.
 

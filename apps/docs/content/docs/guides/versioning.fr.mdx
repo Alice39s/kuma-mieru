@@ -6,10 +6,10 @@ icon: Tags
 
 ## Balise recommandée
 
-<Callout type="warn" title="Utiliser le canal de version principal">
-  Pour l'image Docker, utilisez `ghcr.io/alice39s/kuma-mieru:1` (le canal de version principal). Ne
-  brochez pas une version mineure ou corrective (par exemple `:1.6` ou `:1.6.2`) à moins que vous
-  ayez une stratégie d'annulation claire et .
+<Callout type="warn" title="Utiliser le canal de version principale">
+  Pour l'image Docker, utilisez `ghcr.io/alice39s/kuma-mieru:1` (le canal de version principale).
+  N'épinglez pas une version mineure ou corrective (par exemple `:1.6` ou `:1.6.2`) à moins d'avoir
+  une stratégie claire de retour en arrière.
 </Callout>
 
 ## Portée de compatibilité
@@ -21,13 +21,13 @@ icon: Tags
 
 Le workflow `Docker Build and Push to GHCR` donne l'image de ces tags, basé sur la version dans `apps/web/package.json`:
 
-| Étiquette        | Exemple             | Points vers                                         |
-| ---------------- | ------------------- | --------------------------------------------------- |
-| Version majeure  | `1`                 | La dernière version de cette version majeure        |
-| Version mineure  | `1.6`               | La dernière version de cette version mineure        |
-| Version complète | `1.6.2`             | La version de cette version                         |
-| `latest`         | `latest`            | La dernière version de la branche par défaut `main` |
-| Valider          | `sha-\<short hash>` | La construction d'un commit                         |
+| Étiquette        | Exemple            | Points vers                                         |
+| ---------------- | ------------------ | --------------------------------------------------- |
+| Version majeure  | `1`                | La dernière version de cette version majeure        |
+| Version mineure  | `1.6`              | La dernière version de cette version mineure        |
+| Version complète | `1.6.2`            | La version de cette version                         |
+| `latest`         | `latest`           | La dernière version de la branche par défaut `main` |
+| Commit           | `sha-<short hash>` | La construction d'un commit                         |
 
 Chaque tag contient les architectures `linux/amd64` et `linux/arm64`. Le workflow s'exécute dans ces cas:
 
@@ -49,9 +49,9 @@ flowchart LR
   D --> F["GHCR image"]
 ```
 
-1. Un mainteneur exécute manuellement le workflow `Manual Version Bump` et sélectionne `patch`, `minor` ou `major`. Le workflow met à jour la version dans `apps/web/package.json`, crée un commit `chore(release): bump version to \<version>` et le pousse. Puis il démarre `Create Release` et `Docker Build and Push to GHCR` directement.
+1. Un mainteneur exécute manuellement le workflow `Manual Version Bump` et sélectionne `patch`, `minor` ou `major`. Le workflow met à jour la version dans `apps/web/package.json`, crée un commit `chore(release): bump version to <version>` et le pousse. Puis il démarre `Create Release` et `Docker Build and Push to GHCR` directement.
 2. Un mainteneur peut également changer la version dans `apps/web/package.json` et pousser le commit vers `main`. Puis la poussée démarre les deux workflows.
-3. `Create Release` lit la version dans `apps/web/package.json`. Si la version actuelle est différente de la version de la dernière version, elle crée le tag `v\<version>` et une version GitHub. Les notes de publication contiennent un changelog construit à partir des livres, une liste des contributeurs, et les procédures de mise à jour pour Docker et Docker Compose.
+3. `Create Release` lit la version dans `apps/web/package.json`. Si la version actuelle est différente de la dernière version publiée, elle crée le tag `v<version>` et une release GitHub. Les notes de publication contiennent un changelog généré à partir des commits, la liste des contributeurs et les procédures de mise à jour pour Docker et Docker Compose.
 4. `Docker Build and Push to GHCR` construit l'image et empile les tags dans le tableau ci-dessus.
 
 ## Mise à jour

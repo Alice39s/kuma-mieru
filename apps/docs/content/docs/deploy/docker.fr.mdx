@@ -4,7 +4,7 @@ description: Exécutez l'image Kuma Mieru GHCR sur votre propre serveur avec Doc
 icon: Container
 ---
 
-<Callout type="info">Docker deployment is in Beta.</Callout>
+<Callout type="info">Le déploiement Docker est en bêta.</Callout>
 
 L'image est `ghcr.io/alice39s/kuma-mieru:1`. Il supporte `linux/amd64` et `linux/arm64`. Le service dans le conteneur écoute sur le port 3000. Les exemples ci-dessous le mappent au port 3883 sur l'hôte. Pour la signification des tags, voir [Versioning](../guides/versioning.mdx).
 
@@ -179,7 +179,7 @@ Puis exécutez à nouveau `docker run` avec les mêmes options qu'avant.
 </Tab>
 </Tabs>
 
-## Bilan de santé
+## Vérification de santé
 
 L'image a un point de terminaison de contrôle de santé à `/api/health`. Les fichiers Dockerfile et `docker-compose.yml` utilisent tous les deux `curl -f` pour demander `http://localhost:3000/api/health` dans le conteneur toutes les 30 secondes, avec un délai de 3 secondes. `docker-compose.yml` marque le conteneur comme malsain après 3 échecs consécutifs.
 

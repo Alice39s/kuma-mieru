@@ -5,7 +5,7 @@ icon: CircleHelp
 ---
 
 <Accordions type="single">
-<Accordion title="Почему время в Куме Миру отличается от времени в Уптайм Кума?">
+<Accordion title="Почему время в Kuma Mieru отличается от времени в Uptime Kuma?">
 
 Время, когда бэкэнд Uptime Kuma отправляется на фронтенд не несет никакой информации о часовом поясе. Чтобы упростить процесс разработки, Kuma Mieru постоянно показывает в UTC+0.
 
@@ -22,10 +22,10 @@ Kuma Mieru была разработана для устранения недо�
 Скрипт `generate` останавливается с ошибкой в этих случаях. Сборка платформы затем не удалась. В Docker команда запуска контейнера останавливается. С помощью `docker-compose.yml` хранилища контейнер снова и снова перезапускается из-за `restart: unless-stopped`.
 
 - Ни `UPTIME_KUMA_URLS` ни `UPTIME_KUMA_BASE_URL` с `PAGE_ID` не установлен. В журнале отображается `UPTIME_KUMA_BASE_URL is required (or set UPTIME_KUMA_URLS)` или `PAGE_ID is required (or set UPTIME_KUMA_URLS)`.
-- URL-адрес в `UPTIME_KUMA_URLS` не содержит `/status/\<page ID>`. Ошибка в журнале начинается с `Expected status page URL like`.
+- URL-адрес в `UPTIME_KUMA_URLS` не содержит `/status/<page ID>`. Ошибка в журнале начинается с `Expected status page URL like`.
 - Две статусные страницы из разных экземпляров используют один и тот же ID страницы. Посмотреть следующий элемент.
 
-Если вы запускаете контейнер с помощью `docker run` и не устанавливаете `UPTIME_KUMA_URLS`, контейнер соединяется со встроенной демо-страницей изображения. See [Docker](../deploy/docker.mdx). Формат адресов статусной страницы см. [Connect Uptime Kuma](../configuration/uptime-kuma.mdx).
+Если вы запускаете контейнер с помощью `docker run` и не задаёте `UPTIME_KUMA_URLS`, контейнер подключается к встроенной демо-странице образа. См. [Docker](../deploy/docker.mdx). Формат адресов страницы статуса см. в [Подключить Uptime Kuma](../configuration/uptime-kuma.mdx).
 
 </Accordion>
 <Accordion title="Генерация конфигурации не удалась с идентификатором дублируемой страницы">
@@ -38,36 +38,36 @@ Kuma Mieru была разработана для устранения недо�
 Конфигурация создается во время сборки или при запуске контейнера. После изменения переменной на Vercel, Netlify или EdgeOne страницы переразвертывания. Для Docker Compose, запустите `docker compose up -d --force-recreate`. Дополнительную информацию см. в [Переменные среды](../configuration/environment.mdx).
 
 </Accordion>
-<Accordion title="Могут ли мои форки утешить мою конфигурацию?">
+<Accordion title="Может ли мой форк раскрыть мою конфигурацию?">
 
-Нет. Все настройки находятся в переменных среды платформы установки, а не в репозитории. Держите ваш ответвление публичным. Частный форк может предотвратить быструю синхронизацию обновлений в исходном коде.
+Нет. Все настройки находятся в переменных окружения платформы развёртывания, а не в репозитории. Оставьте форк публичным. Приватный форк может мешать быстрой синхронизации обновлений из исходного репозитория.
 
 </Accordion>
-<Accordion title="Сборка Netlify не удалась с конфигурацией файла конфигурации функций">
+<Accordion title="Сборка Netlify завершается с ошибкой Could not patch functions config manifest file">
 
-адаптер Netlify Next.js `@netlify/plugin-nextjs` 5.16.4 может показать эту ошибку, пока он упаковывает прокси-сервер Node.js (`proxy.ts`). Подождите, пока адаптер не опубликует фиксированную версию, а затем переразвертывает.
+Адаптер Netlify Next.js `@netlify/plugin-nextjs` 5.16.4 может выдавать эту ошибку при упаковке Node.js Proxy (`proxy.ts`). Дождитесь выхода исправленной версии адаптера и повторно разверните проект.
 
 </Accordion>
 <Accordion title="Что делать, если Uptime Kuma использует самоподписанный сертификат?">
 
-В доверенной среде установите `ALLOW_INSECURE_TLS=true`. После этого сервер пропускает проверку сертификата HTTPS Uptime Kuma при запуске. Это представляет собой риск для безопасности.
+В доверенной среде установите `ALLOW_INSECURE_TLS=true`. После этого сервер пропускает проверку сертификата HTTPS Uptime Kuma во время работы. Это представляет собой риск для безопасности.
 
-Эта переменная не влияет на запросы скрипта `generate`, который читает метаданные статусной страницы. Эти запросы все еще проверяют сертификат, так что заголовок, описание и значок получены от переменных окружения или по умолчанию. Задайте заголовок и описание в `KUMA_MIERU_TITLE` и `KUMA_MIERU_DESCRIPTION` и поставьте `KUMA_MIERU_ICON` на иконку Uptime Kuma. For more information, see [ALLOW_INSECURE_TLS](../configuration/environment.mdx#allow_insecure_tls).
-
-</Accordion>
-<Accordion title="Могу ли я вставить панель управления в iframe на другой сайт?">
-
-Да. Встраивание заблокировано по умолчанию. Перечислите разрешенные места в `ALLOW_EMBEDDING`, например `ALLOW_EMBEDDING=example.com`. For more information, see [ALLOW_EMBEDDING](../configuration/environment.mdx#allow_embedding).
+Эта переменная не влияет на запросы скрипта `generate`, который читает метаданные страницы статуса. Эти запросы всё равно проверяют сертификат, поэтому заголовок, описание и значок берутся из переменных окружения или значений по умолчанию. Задайте заголовок и описание в `KUMA_MIERU_TITLE` и `KUMA_MIERU_DESCRIPTION`, а в `KUMA_MIERU_ICON` укажите значок на Uptime Kuma. Подробнее см. в [ALLOW_INSECURE_TLS](../configuration/environment.mdx#allow_insecure_tls).
 
 </Accordion>
-<Accordion title="Удаленные изображения не загружаются">
+<Accordion title="Могу ли я встроить панель управления в iframe на другой сайт?">
 
-По умолчанию `STRICT_IMAGE_REMOTE_PATTERNS=false` позволяет всем доменам удаленных изображений. С `true` список содержит только домены базы Uptime Kuma и `KUMA_MIERU_ICON`. Изображения из других доменов не загружаются. For more information, see [STRICT_IMAGE_REMOTE_PATTERNS](../configuration/environment.mdx#strict_image_remote_patterns).
+Да. Встраивание заблокировано по умолчанию. Перечислите разрешённые источники в `ALLOW_EMBEDDING`, например `ALLOW_EMBEDDING=example.com`. Подробнее см. в [ALLOW_EMBEDDING](../configuration/environment.mdx#allow_embedding).
 
 </Accordion>
-<Accordion title="Могу ли я развернуть в облачные рабочие места?">
+<Accordion title="Удалённые изображения не загружаются">
 
-Пока нет. Вместо этого используйте Vercel или Netlify . Для настройки Cloudflare в репозитории см. [Cloudflare Workers](../deploy/cloudflare.mdx).
+По умолчанию `STRICT_IMAGE_REMOTE_PATTERNS=false` разрешает все внешние домены изображений. При `true` список разрешений содержит только домены базовых URL Uptime Kuma и `KUMA_MIERU_ICON`. Изображения с других доменов не загружаются. Подробнее см. в [STRICT_IMAGE_REMOTE_PATTERNS](../configuration/environment.mdx#strict_image_remote_patterns).
+
+</Accordion>
+<Accordion title="Могу ли я развернуть на Cloudflare Workers?">
+
+Пока нет. Вместо этого используйте Vercel или Netlify. Настройки Cloudflare в репозитории см. в [Cloudflare Workers](../deploy/cloudflare.mdx).
 
 </Accordion>
 </Accordions>

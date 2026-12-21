@@ -17,7 +17,7 @@ icon: Link
 <Steps>
 <Step>
 
-### Установить обновление Kuma
+### Установить Uptime Kuma
 
 Установите и настройте Uptime Kuma.
 
@@ -62,7 +62,7 @@ Kuma Mieru разделяет URL на две части. Часть перед 
 | `https://example.kuma-mieru.invalid/status/test1`        | `https://example.kuma-mieru.invalid`      | `test1`     |
 | `https://example.kuma-mieru.invalid/kuma/status/default` | `https://example.kuma-mieru.invalid/kuma` | `default`   |
 
-Если URL не содержит части `/status/\<page ID>`, генерация конфигурации завершается ошибкой.
+Если URL не содержит части `/status/<page ID>`, генерация конфигурации завершается ошибкой.
 
 ## Несколько статусных страниц
 
@@ -75,7 +75,7 @@ UPTIME_KUMA_URLS=https://example.kuma-mieru.invalid/status/default|https://statu
 - Первый URL - это страница по умолчанию.
 - Идентификатор каждой страницы должен быть уникальным во всех экземплярах. Если два экземпляра имеют статусную страницу с ID страницы `default`, ошибка генерации конфигурации, которая начинается с `Duplicate page id "default"`. Дать статусную страницу в одной из экземпляров другого ID страницы.
 
-## Как Кума Миеру читает данные
+## Как Kuma Mieru читает данные
 
 ```mermaid
 sequenceDiagram

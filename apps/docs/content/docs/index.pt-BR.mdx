@@ -1,21 +1,21 @@
 ---
-title: Geral
-description: Aprenda o que Kuma Mieru faz e encontre por onde começar com sua implantação e configuração.
+title: Visão geral
+description: Aprenda o que o Kuma Mieru faz e encontre por onde começar com sua implantação e configuração.
 icon: BookOpen
 ---
 
-Kuma Mieru é um painel de monitoramento de terceiros para Uptime Kuma, construído com Next.js 16, TypeScript e Recharts. Lê os dados das páginas de estado público da Uptime Kuma e mostra a latência e o estado de cada monitor em gráficos interativos. A página de estado público do Uptime Kuma não possui gráficos de latência e é difícil de ler rapidamente. Kuma Mieru adiciona estes gráficos e um layout mais claro.
+O Kuma Mieru é um painel de monitoramento de terceiros para o Uptime Kuma, construído com Next.js 16, TypeScript e Recharts. Ele lê os dados das páginas de status públicas do Uptime Kuma e mostra a latência e o estado de cada monitor em gráficos interativos. A página de status pública do Uptime Kuma não possui gráficos de latência e é difícil de ler rapidamente. O Kuma Mieru adiciona esses gráficos e um layout mais claro.
 
-<Callout type="warn" title="Defina o fuso horário de exibição do Kuma para UTC+0">
-  A versão 1.1.4 e posteriores usam a nova lógica de manipulação de tempo. Nas configurações do Kuma
-  Uptime, defina `Display Timezone` para um fuso horário UTC+0. Pelo motivo, ver o
+<Callout type="warn" title="Defina o fuso horário de exibição do Uptime Kuma para UTC+0">
+  A versão 1.1.4 e posteriores usam a nova lógica de manipulação de tempo. Nas configurações do
+  Uptime Kuma, defina `Display Timezone` para um fuso horário UTC+0. Para ver o motivo, consulte o
   [FAQ](./guides/faq.mdx).
 </Callout>
 
 ## Funcionalidades
 
 - As atualizações de status em tempo real e a página atualiza automaticamente.
-- A interface usa componentes de Heróica e se encaixa em telas de tamanhos diferentes.
+- A interface usa componentes HeroUI e se adapta a telas de diferentes tamanhos.
 - Gráficos de Recharts interativos mostram a latência e o estado de cada nó.
 - Três temas estão disponíveis: escuro, claro e sistema.
 - O painel mostra as atualizações e eventos de status do incidente da página de status do Uptime Kuma.
@@ -41,8 +41,8 @@ Kuma Mieru é um painel de monitoramento de terceiros para Uptime Kuma, constru�
 | Objetivo               | Tecnologia              |
 | ---------------------- | ----------------------- |
 | Framework              | Next.js 16, React 19    |
-| IDIOMA                 | TypeScript              |
-| Listas                 | Recharts                |
+| Linguagem              | TypeScript              |
+| Gráficos               | Recharts                |
 | Componentes e estilos  | HeroUI, Tailwind CSS v4 |
 | Gerenciador de pacotes | Bun                     |
 
@@ -51,12 +51,12 @@ Kuma Mieru é um painel de monitoramento de terceiros para Uptime Kuma, constru�
 <Cards>
   <Card
     title="Escolha um método de implantação"
-    description="Compare Vercel, Netlify, EdgeOne Pages, Docker e funcionando desde a fonte."
+    description="Compare Vercel, Netlify, EdgeOne Pages, Docker e execução a partir das fontes."
     href="./deploy/index.mdx"
     icon={<Rocket />}
   />
   <Card
-    title="Conectar Kuma"
+    title="Conectar Uptime Kuma"
     description="Crie uma página de status, defina o fuso horário de exibição e obtenha a URL da página de status."
     href="./configuration/uptime-kuma.mdx"
     icon={<Link />}

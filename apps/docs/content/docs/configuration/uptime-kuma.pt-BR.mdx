@@ -1,6 +1,6 @@
 ---
-title: Conectar Kuma
-description: Crie uma página de status no Kuma Uptime, defina o fuso horário de exibição e forneça o URL da página de status para o Kuma Mieru.
+title: Conectar Uptime Kuma
+description: Crie uma página de status no Uptime Kuma, defina o fuso horário de exibição e forneça a URL da página de status para o Kuma Mieru.
 icon: Link
 ---
 
@@ -26,9 +26,9 @@ Instale e configure o Uptime Kuma.
 
 ### Defina o fuso horário de exibição
 
-Nas configurações do Kuma Uptime, defina `Display Timezone` para um fuso horário UTC+0.
+Nas configurações do Uptime Kuma, defina `Display Timezone` para um fuso horário UTC+0.
 
-Os horários que o backend do Uptime Kuma envia para o frontend não possuem nenhuma informação sobre o fuso horário. O Kuma Mieru mostra todas as vezes no UTC+0. Se o fuso horário de exibição não for UTC+0, os tempos no Kuma Mieru estão deslocados.
+Os horários que o backend do Uptime Kuma envia para o frontend não possuem nenhuma informação sobre o fuso horário. O Kuma Mieru mostra todos os horários em UTC+0. Se o fuso horário de exibição não for UTC+0, os horários no Kuma Mieru ficam deslocados.
 
 </Step>
 <Step>
@@ -62,11 +62,11 @@ O Kuma Mieru divide o URL em duas partes. A parte antes de `/status/` é a URL b
 | `https://example.kuma-mieru.invalid/status/test1`        | `https://example.kuma-mieru.invalid`      | `test1`      |
 | `https://example.kuma-mieru.invalid/kuma/status/default` | `https://example.kuma-mieru.invalid/kuma` | `default`    |
 
-Se uma URL não tiver a parte `/status/\<page ID>`, a geração da configuração falha.
+Se uma URL não tiver a parte `/status/<page ID>`, a geração da configuração falha.
 
 ## Várias páginas de status
 
-Separe as múltiplas URLs com `|`. As páginas de status podem vir de diferentes instâncias Uptime Kum:
+Separe múltiplas URLs com `|`. As páginas de status podem vir de diferentes instâncias do Uptime Kuma:
 
 ```ini title=".env"
 UPTIME_KUMA_URLS=https://example.kuma-mieru.invalid/status/default|https://status.kuma-mieru.invalid/status/secondary

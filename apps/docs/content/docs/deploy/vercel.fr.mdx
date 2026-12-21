@@ -1,15 +1,15 @@
 ---
-title: Collier
-description: Fork the repository, import it to Vercel, add the status page URL and deploy. C'est la méthode recommandée.
+title: Vercel
+description: Créez un fork du dépôt, importez-le dans Vercel, ajoutez l'URL de la page de statut et déployez. C'est la méthode recommandée.
 icon: Triangle
 ---
 
-Vercel est la méthode de déploiement recommandée. Vous faites toutes les étapes dans le navigateur et n'avez pas besoin de serveur.
+Vercel est la méthode de déploiement recommandée. Vous effectuez toutes les étapes dans le navigateur et n'avez pas besoin de serveur.
 
 <Steps>
 <Step>
 
-### Fork the repository
+### Créer un fork du dépôt
 
 1. Ouvrez la [page de fork](https://github.com/Alice39s/kuma-mieru/fork) de ce dépôt.
 2. Cliquez sur `Créer un fork`.
@@ -41,13 +41,13 @@ Sur la page de configuration du projet, définissez `Root Directory` à `apps/we
 
 ### Ajouter des variables d'environnement
 
-Développez les `Variables d'Environnement` et ajoutez `UPTIME_KUMA_URLS`. Utilisez comme valeur l'URL complète de la page d'état de la Kuma. Séparez plusieurs pages d'état par `|`.
+Développez `Environment Variables` et ajoutez `UPTIME_KUMA_URLS`. Utilisez comme valeur l'URL complète de la page de statut Uptime Kuma. Séparez plusieurs pages de statut par `|`.
 
 ![Ajouter des variables d'environnement](../../../../../docs/vercel-deploy.png)
 
 <Callout type="warn">
   Vous devez définir `UPTIME_KUMA_URLS` (recommandé) ou la paire ancienne `UPTIME_KUMA_BASE_URL` et
-  `PAGE_ID`. Si aucun n'est défini, ou une URL n'a pas de partie `/status/\<page ID>` le script `generate`
+  `PAGE_ID`. Si aucun n'est défini, ou une URL n'a pas de partie `/status/<page ID>` le script `generate`
   s'arrête avec une erreur et la compilation de Vercel échoue. Pour les autres variables, voir
   [Variables d'Environnement](../configuration/environment.mdx).
 </Callout>

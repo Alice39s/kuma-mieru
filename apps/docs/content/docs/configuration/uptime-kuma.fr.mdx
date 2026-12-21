@@ -1,5 +1,5 @@
 ---
-title: Connecter Kuma
+title: Connecter Uptime Kuma
 description: Créez une page de statut dans Uptime Kuma, définissez le fuseau horaire d’affichage et donnez l’URL de la page de statut à Kuma Mieru.
 icon: Link
 ---
@@ -17,7 +17,7 @@ icon: Link
 <Steps>
 <Step>
 
-### Installer Kuma Uptime
+### Installer Uptime Kuma
 
 Installez et configurez Uptime Kuma.
 
@@ -62,11 +62,11 @@ Kuma Mieru divise l'URL en deux parties. La partie avant `/status/` est l'URL de
 | `https://example.kuma-mieru.invalid/status/test1`        | `https://example.kuma-mieru.invalid`      | `test1`       |
 | `https://example.kuma-mieru.invalid/kuma/status/default` | `https://example.kuma-mieru.invalid/kuma` | `default`     |
 
-Si une URL n'a pas de partie `/status/\<page ID>`, la génération de la configuration échoue.
+Si une URL n'a pas de partie `/status/<page ID>`, la génération de la configuration échoue.
 
 ## Plusieurs pages de statut
 
-Séparez les URLs multiples par `|`. Les pages de statut peuvent provenir de différentes instances Kuma:
+Séparez plusieurs URL par `|`. Les pages de statut peuvent provenir de différentes instances Uptime Kuma :
 
 ```ini title=".env"
 UPTIME_KUMA_URLS=https://example.kuma-mieru.invalid/status/default|https://status.kuma-mieru.invalid/status/secondary

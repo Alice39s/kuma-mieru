@@ -48,10 +48,10 @@ Clique em `Implantar` para iniciar a implantação.
 
 Os deploys do Netlify usam as rotas API do Next.js. Para os endpoints GET públicos abaixo, o Kuma Mieru define a diretiva `durable` em `Netlify-CDN-Cache-Control` e envia `Netlify-Vary: query=pageId` para armazenar em cache cada página de status separadamente.
 
-| Endpoint                      | Fresco para  | Atrasada ao validar |
-| ----------------------------- | ------------ | ------------------- |
-| `/api/config`, `/api/monitor` | 60 segundos  | 30 segundos         |
-| `/api/icon`                   | 300 segundos | 600 segundos        |
+| Endpoint                      | Fresco por   | Obsoleto ao revalidar |
+| ----------------------------- | ------------ | --------------------- |
+| `/api/config`, `/api/monitor` | 60 segundos  | 30 segundos           |
+| `/api/icon`                   | 300 segundos | 600 segundos          |
 
 Verificações de saúde, solicitações de administração, redirecionamentos de página de gerenciamento e respostas de erros ignoram este cache durável. `UPSTREAM_CACHE_TTL_MS` controla o cache in-memory do processo do servidor. Mudando isto deixa as durações CDN acima inalteradas.
 
