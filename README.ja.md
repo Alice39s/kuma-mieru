@@ -18,7 +18,7 @@
   <a href="#クイックスタート">クイックスタート</a>　<a href="https://alice39s.github.io/kuma-mieru/ja/guides/faq/">よくある質問</a>　<strong><a href="https://alice39s.github.io/kuma-mieru/ja/">ドキュメント&nbsp;↗</a></strong>
 </p>
 
-## 目的別ガイド（英語）
+## 目的別ガイド
 
 <p align="center">
   <a href="https://alice39s.github.io/kuma-mieru/ja/configuration/uptime-kuma/"><img src="docs/readme/ja/connect.svg" width="268" alt="Uptime Kuma との連携。公開ステータスページの URL を取得します。"></a> 

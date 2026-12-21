@@ -15,7 +15,7 @@
 
 <p align="center">
   Consultez le taux de disponibilité et la latence de chaque moniteur sur vos pages de statut publiques Uptime Kuma.<br>
-  <a href="#démarrage-rapide">Démarrage rapide</a>　<a href="https://alice39s.github.io/kuma-mieru/fr/guides/faq/">FAQ</a>　<strong><a href="https://alice39s.github.io/kuma-mieru/fr/">Documentation en anglais&nbsp;↗</a></strong>
+  <a href="#démarrage-rapide">Démarrage rapide</a>　<a href="https://alice39s.github.io/kuma-mieru/fr/guides/faq/">FAQ</a>　<strong><a href="https://alice39s.github.io/kuma-mieru/fr/">Documentation&nbsp;↗</a></strong>
 </p>
 
 ## Pour aller plus loin
@@ -41,6 +41,6 @@ Ouvrez [localhost:3883](http://localhost:3883) pour vérifier l’état de vos m
 
 [Docker Compose](https://alice39s.github.io/kuma-mieru/fr/deploy/docker/) · [Tags des images Docker](https://alice39s.github.io/kuma-mieru/fr/guides/versioning/) · [Contribuer](https://github.com/Alice39s/kuma-mieru/blob/main/CONTRIBUTING.md) · [MPL-2.0](LICENSE)
 
-[![Consulter la documentation en anglais](docs/readme/fr/docs.svg)](https://alice39s.github.io/kuma-mieru/fr/)
+[![Consulter la documentation](docs/readme/fr/docs.svg)](https://alice39s.github.io/kuma-mieru/fr/)
 
 [![Progression des traductions sur Crowdin](https://raw.githubusercontent.com/Alice39s/kuma-mieru/badges/crowdin-fr.svg)](https://crowdin.com/project/kuma-mieru)

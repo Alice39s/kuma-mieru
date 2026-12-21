@@ -15,7 +15,7 @@
 
 <p align="center">
   Проверяйте доступность и задержку для каждого монитора на публичных страницах статуса Uptime Kuma.<br>
-  <a href="#быстрый-старт">Быстрый старт</a>　<a href="https://alice39s.github.io/kuma-mieru/ru/guides/faq/">Частые вопросы</a>　<strong><a href="https://alice39s.github.io/kuma-mieru/ru/">Документация на английском&nbsp;↗</a></strong>
+  <a href="#быстрый-старт">Быстрый старт</a>　<a href="https://alice39s.github.io/kuma-mieru/ru/guides/faq/">Частые вопросы</a>　<strong><a href="https://alice39s.github.io/kuma-mieru/ru/">Документация&nbsp;↗</a></strong>
 </p>
 
 ## Что дальше
@@ -41,6 +41,6 @@ docker run -d \
 
 [Docker Compose](https://alice39s.github.io/kuma-mieru/ru/deploy/docker/) · [Теги образов Docker](https://alice39s.github.io/kuma-mieru/ru/guides/versioning/) · [Участие в разработке](https://github.com/Alice39s/kuma-mieru/blob/main/CONTRIBUTING.md) · [MPL-2.0](LICENSE)
 
-[![Читать документацию на английском](docs/readme/ru/docs.svg)](https://alice39s.github.io/kuma-mieru/ru/)
+[![Читать документацию](docs/readme/ru/docs.svg)](https://alice39s.github.io/kuma-mieru/ru/)
 
 [![Прогресс перевода на Crowdin](https://raw.githubusercontent.com/Alice39s/kuma-mieru/badges/crowdin-ru.svg)](https://crowdin.com/project/kuma-mieru)
