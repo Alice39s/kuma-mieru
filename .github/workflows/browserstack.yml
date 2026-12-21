@@ -1,0 +1,442 @@
+name: BrowserStack & Percy
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+    branches: [main]
+    types: [opened, synchronize, reopened, closed]
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: browserstack-${{ github.workflow }}-${{ github.ref }}
+  cancel-in-progress: true
+
+env:
+  UPTIME_KUMA_URLS: https://alice39s.github.io/kuma-mieru-mock/status/default|https://alice39s.github.io/kuma-mieru-mock/status/infra
+  KUMA_MIERU_TITLE: Kuma Mieru
+  KUMA_MIERU_DESCRIPTION: BrowserStack E2E and Percy visual regression target
+  KUMA_MIERU_THEME_DEMO_MODE: true
+  CI_MODE: true
+
+jobs:
+  detect-scope:
+    name: Detect Visual & E2E Scope
+    if: github.event_name != 'pull_request' || github.event.action != 'closed'
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    outputs:
+      should_pr_diff: ${{ steps.scope.outputs.should_pr_diff }}
+      has_web_change: ${{ steps.scope.outputs.has_web_change }}
+      has_docs_change: ${{ steps.scope.outputs.has_docs_change }}
+      changed_scope: ${{ steps.scope.outputs.changed_scope }}
+      short_sha: ${{ steps.scope.outputs.short_sha }}
+
+    steps:
+      - name: Checkout repository history
+        if: github.event_name == 'pull_request'
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          fetch-depth: 0
+
+      - name: Evaluate changed paths
+        id: scope
+        run: |
+          short_sha="${GITHUB_SHA::7}"
+          echo "short_sha=$short_sha" >> "$GITHUB_OUTPUT"
+
+          if [ "${{ github.event_name }}" != "pull_request" ] || [ "${{ github.event.pull_request.head.repo.full_name }}" != "${{ github.repository }}" ]; then
+            echo "should_pr_diff=false" >> "$GITHUB_OUTPUT"
+            echo "has_web_change=true" >> "$GITHUB_OUTPUT"
+            echo "has_docs_change=true" >> "$GITHUB_OUTPUT"
+            echo "changed_scope=full" >> "$GITHUB_OUTPUT"
+            exit 0
+          fi
+
+          changed=$(git diff --name-only "${{ github.event.pull_request.base.sha }}" "${{ github.sha }}")
+          has_source=false
+          has_ui_or_e2e=false
+          has_web=false
+          has_docs=false
+          scopes=""
+
+          if echo "$changed" | grep -qE '^(apps/web|packages/theme|apps/docs)/'; then
+            has_source=true
+          fi
+          if echo "$changed" | grep -qE '^(apps/web/(app|components|styles|config|constants|messages)/|packages/theme/|apps/docs/(app|components|content)/|e2e/|\.percy\.yml|.*\.css$)'; then
+            has_ui_or_e2e=true
+          fi
+          if echo "$changed" | grep -qE '^(apps/web|packages/theme|e2e|\.percy\.yml)/|\.(css|ts|tsx)$'; then
+            has_web=true
+            scopes="web"
+          fi
+          if echo "$changed" | grep -qE '^apps/docs/'; then
+            has_docs=true
+            scopes="${scopes:+$scopes, }docs"
+          fi
+          if echo "$changed" | grep -qE '^e2e/'; then
+            scopes="${scopes:+$scopes, }e2e"
+          fi
+
+          if [ "$has_source" = "true" ] && [ "$has_ui_or_e2e" = "true" ]; then
+            echo "should_pr_diff=true" >> "$GITHUB_OUTPUT"
+          else
+            echo "should_pr_diff=false" >> "$GITHUB_OUTPUT"
+          fi
+          echo "has_web_change=$has_web" >> "$GITHUB_OUTPUT"
+          echo "has_docs_change=$has_docs" >> "$GITHUB_OUTPUT"
+          echo "changed_scope=${scopes:-ci}" >> "$GITHUB_OUTPUT"
+
+  playwright-and-percy:
+    name: Playwright E2E & Percy Visuals
+    needs: detect-scope
+    if: github.event_name != 'pull_request' || github.event.action != 'closed'
+    runs-on: ubuntu-latest
+    timeout-minutes: 25
+    outputs:
+      percy_url: ${{ steps.percy.outputs.percy_url }}
+
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          fetch-depth: 0
+
+      - name: Set up Node.js
+        uses: actions/setup-node@v4
+        with:
+          node-version-file: .nvmrc
+
+      - name: Setup Bun
+        uses: oven-sh/setup-bun@v2
+        with:
+          bun-version-file: package.json
+
+      - name: Install dependencies
+        run: bun install --frozen-lockfile
+
+      - name: Install Playwright Chromium
+        run: bunx playwright install --with-deps chromium
+
+      - name: Build web and docs apps
+        env:
+          DOCS_BASE_PATH: ''
+          SITE_ORIGIN: http://127.0.0.1:4173
+        run: |
+          bun run --cwd apps/web build
+          bun run --cwd apps/docs build
+
+      - name: Start web and docs servers
+        env:
+          NODE_ENV: production
+        run: |
+          bun run --cwd apps/web start &
+          bun e2e/serve-static.ts apps/docs/out 4173 &
+          for url in http://localhost:3000/api/health http://127.0.0.1:4173/zh/; do
+            ready=0
+            for _ in $(seq 1 30); do
+              if curl -fsS "$url" >/dev/null; then
+                ready=1
+                break
+              fi
+              sleep 2
+            done
+            if [ "$ready" -ne 1 ]; then
+              echo "Timed out waiting for $url"
+              exit 1
+            fi
+          done
+
+      - name: Run Playwright E2E and Percy snapshots
+        id: percy
+        if: github.event_name != 'pull_request' || github.event.pull_request.head.repo.full_name == github.repository
+        env:
+          PERCY_TOKEN: ${{ secrets.PERCY_TOKEN }}
+        run: |
+          set -o pipefail
+          bun run test:percy 2>&1 | tee "${{ runner.temp }}/percy.log"
+          percy_url=$(grep -oE 'https://percy\.io/[^[:space:]]+' "${{ runner.temp }}/percy.log" | tail -n 1 || true)
+          echo "percy_url=$percy_url" >> "$GITHUB_OUTPUT"
+
+      - name: Run Playwright E2E (fork fallback without Percy secret)
+        if: github.event_name == 'pull_request' && github.event.pull_request.head.repo.full_name != github.repository
+        run: |
+          bun run test:e2e
+          bun run test:e2e:docs
+
+      - name: Capture PR After screenshots
+        if: needs.detect-scope.outputs.should_pr_diff == 'true'
+        env:
+          WEB_PREVIEW_URL: ${{ needs.detect-scope.outputs.has_web_change == 'true' && 'http://localhost:3000' || '' }}
+          DOCS_PREVIEW_URL: ${{ needs.detect-scope.outputs.has_docs_change == 'true' && 'http://127.0.0.1:4173' || '' }}
+        run: bun e2e/capture-previews.ts .pr-visual/after
+
+      - name: Stop HEAD servers
+        if: always()
+        run: |
+          pkill -f 'apps/web/server.js' || true
+          pkill -f 'e2e/serve-static.ts' || true
+
+      - name: Capture PR Before screenshots from base commit
+        if: needs.detect-scope.outputs.should_pr_diff == 'true'
+        env:
+          DOCS_BASE_PATH: ''
+          SITE_ORIGIN: http://127.0.0.1:4173
+          NODE_ENV: production
+        run: |
+          BASE_DIR="${{ runner.temp }}/base-src"
+          git worktree add "$BASE_DIR" "${{ github.event.pull_request.base.sha }}"
+          trap 'git worktree remove --force "$BASE_DIR" || true' EXIT
+
+          bun install --cwd "$BASE_DIR" --frozen-lockfile
+          web_url=""
+          docs_url=""
+
+          if [ "${{ needs.detect-scope.outputs.has_web_change }}" = "true" ] && [ -f "$BASE_DIR/apps/web/package.json" ]; then
+            bun run --cwd "$BASE_DIR/apps/web" build
+            bun run --cwd "$BASE_DIR/apps/web" start &
+            for _ in $(seq 1 30); do
+              if curl -fsS http://localhost:3000/api/health >/dev/null; then
+                web_url="http://localhost:3000"
+                break
+              fi
+              sleep 2
+            done
+          fi
+
+          if [ "${{ needs.detect-scope.outputs.has_docs_change }}" = "true" ] && [ -f "$BASE_DIR/apps/docs/package.json" ]; then
+            bun run --cwd "$BASE_DIR/apps/docs" build
+            bun e2e/serve-static.ts "$BASE_DIR/apps/docs/out" 4173 &
+            for _ in $(seq 1 30); do
+              if curl -fsS http://127.0.0.1:4173/zh/ >/dev/null; then
+                docs_url="http://127.0.0.1:4173"
+                break
+              fi
+              sleep 2
+            done
+          fi
+
+          if [ -n "$web_url" ] || [ -n "$docs_url" ]; then
+            WEB_PREVIEW_URL="$web_url" DOCS_PREVIEW_URL="$docs_url" bun e2e/capture-previews.ts .pr-visual/before
+          fi
+
+          pkill -f 'apps/web/server.js' || true
+          pkill -f 'e2e/serve-static.ts' || true
+
+      - name: Upload PR Before/After previews
+        if: needs.detect-scope.outputs.should_pr_diff == 'true'
+        uses: actions/upload-artifact@043fb46d1a93c77aae656e7c1c64a875d1fc6a0a # v7.0.1
+        with:
+          name: pr-visual-previews-${{ github.run_id }}
+          path: .pr-visual/
+          retention-days: 7
+
+      - name: Upload Playwright report
+        if: failure()
+        uses: actions/upload-artifact@043fb46d1a93c77aae656e7c1c64a875d1fc6a0a # v7.0.1
+        with:
+          name: playwright-report-visual-${{ github.run_id }}
+          path: |
+            playwright-report/
+            test-results/
+          if-no-files-found: ignore
+          retention-days: 14
+
+  browserstack-mobile:
+    name: BrowserStack Automate Mobile (${{ matrix.target }})
+    if: (github.event_name != 'pull_request' || (github.event.action != 'closed' && github.event.pull_request.head.repo.full_name == github.repository))
+    runs-on: ubuntu-latest
+    timeout-minutes: 25
+    strategy:
+      fail-fast: false
+      max-parallel: 2
+      matrix:
+        target: [bs-android, bs-ios]
+
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+
+      - name: Set up Node.js
+        uses: actions/setup-node@v4
+        with:
+          node-version-file: .nvmrc
+
+      - name: Setup Bun
+        uses: oven-sh/setup-bun@v2
+        with:
+          bun-version-file: package.json
+
+      - name: Install dependencies
+        run: bun install --frozen-lockfile
+
+      - name: Build web app
+        run: bun run --cwd apps/web build
+
+      - name: Start web app
+        env:
+          NODE_ENV: production
+          HOSTNAME: 0.0.0.0
+          PORT: '3000'
+        run: |
+          bun run --cwd apps/web start &
+          for _ in $(seq 1 30); do
+            if curl -fsS http://127.0.0.1:3000/api/health >/dev/null; then
+              exit 0
+            fi
+            sleep 2
+          done
+          echo "Web server failed to start"
+          exit 1
+
+      - name: Setup BrowserStack environment
+        uses: browserstack/github-actions/setup-env@897d0f94b5182da92512f9eb5c6d357890354672
+        with:
+          username: ${{ secrets.BROWSERSTACK_USERNAME }}
+          access-key: ${{ secrets.BROWSERSTACK_ACCESS_KEY }}
+
+      - name: Start BrowserStack Local tunnel
+        uses: browserstack/github-actions/setup-local@897d0f94b5182da92512f9eb5c6d357890354672
+        with:
+          local-testing: start
+          local-identifier: github-${{ github.run_id }}-${{ matrix.target }}
+
+      - name: Run Playwright suite on real ${{ matrix.target }}
+        env:
+          BROWSERSTACK_PROJECT_NAME: kuma-mieru
+          BROWSERSTACK_BUILD_NAME: gh-${{ github.run_number }}-${{ github.sha }}
+          BROWSERSTACK_LOCAL: true
+          BROWSERSTACK_LOCAL_IDENTIFIER: github-${{ github.run_id }}-${{ matrix.target }}
+          E2E_BASE_URL: ${{ matrix.target == 'bs-ios' && 'http://bs-local.com:3000' || 'http://localhost:3000' }}
+        run: bunx playwright test --config=e2e/playwright.config.ts --project=${{ matrix.target }} --workers=2
+
+      - name: Stop BrowserStack Local tunnel
+        if: always()
+        uses: browserstack/github-actions/setup-local@897d0f94b5182da92512f9eb5c6d357890354672
+        with:
+          local-testing: stop
+
+      - name: Stop web server
+        if: always()
+        run: pkill -f 'apps/web/server.js' || true
+
+      - name: Upload Playwright report on failure
+        if: failure()
+        uses: actions/upload-artifact@043fb46d1a93c77aae656e7c1c64a875d1fc6a0a # v7.0.1
+        with:
+          name: playwright-report-${{ matrix.target }}-${{ github.run_id }}
+          path: |
+            playwright-report/
+            test-results/
+          if-no-files-found: ignore
+          retention-days: 14
+
+  pr-visual-comment:
+    name: Update PR Visual Diff Comment
+    needs: [detect-scope, playwright-and-percy, browserstack-mobile]
+    if: always() && github.event_name == 'pull_request' && github.event.action != 'closed' && github.event.pull_request.head.repo.full_name == github.repository && needs.detect-scope.outputs.should_pr_diff == 'true' && needs.playwright-and-percy.result == 'success'
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    permissions:
+      contents: write
+      pull-requests: write
+
+    steps:
+      - name: Checkout head scripts
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+
+      - name: Setup Bun
+        uses: oven-sh/setup-bun@v2
+        with:
+          bun-version-file: package.json
+
+      - name: Download PR preview captures
+        uses: actions/download-artifact@9000827ccba6bdab643e8b6fd33ac0654aef8333 # v8.0.2
+        with:
+          name: pr-visual-previews-${{ github.run_id }}
+          path: .pr-visual
+
+      - name: Publish preview images to visual-previews branch
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          PREVIEWS_DIR="${{ runner.temp }}/previews"
+          PR_NUM="${{ github.event.pull_request.number }}"
+          SHORT_SHA="${{ needs.detect-scope.outputs.short_sha }}"
+
+          if git ls-remote --exit-code --heads origin visual-previews >/dev/null 2>&1; then
+            git clone --depth 1 --branch visual-previews "https://x-access-token:${GH_TOKEN}@github.com/${{ github.repository }}.git" "$PREVIEWS_DIR"
+          else
+            mkdir -p "$PREVIEWS_DIR"
+            git -C "$PREVIEWS_DIR" init -b visual-previews
+            git -C "$PREVIEWS_DIR" remote add origin "https://x-access-token:${GH_TOKEN}@github.com/${{ github.repository }}.git"
+          fi
+
+          rm -rf "$PREVIEWS_DIR/pr-$PR_NUM"
+          mkdir -p "$PREVIEWS_DIR/pr-$PR_NUM/$SHORT_SHA"
+          cp -R .pr-visual/* "$PREVIEWS_DIR/pr-$PR_NUM/$SHORT_SHA/"
+
+          git -C "$PREVIEWS_DIR" config user.name "github-actions[bot]"
+          git -C "$PREVIEWS_DIR" config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git -C "$PREVIEWS_DIR" add -A
+          if ! git -C "$PREVIEWS_DIR" diff --cached --quiet; then
+            git -C "$PREVIEWS_DIR" commit -m "chore(visual): update PR #$PR_NUM previews ($SHORT_SHA)"
+            git -C "$PREVIEWS_DIR" push origin visual-previews || (git -C "$PREVIEWS_DIR" pull --rebase origin visual-previews && git -C "$PREVIEWS_DIR" push origin visual-previews)
+          fi
+
+      - name: Render and upsert sticky PR visual diff comment
+        env:
+          GH_TOKEN: ${{ github.token }}
+          GITHUB_REPOSITORY: ${{ github.repository }}
+          PR_NUMBER: ${{ github.event.pull_request.number }}
+          PR_SHORT_SHA: ${{ needs.detect-scope.outputs.short_sha }}
+          PR_BASE_REF: ${{ github.event.pull_request.base.ref }}
+          CHANGED_SCOPE: ${{ needs.detect-scope.outputs.changed_scope }}
+          PERCY_BUILD_URL: ${{ needs.playwright-and-percy.outputs.percy_url }}
+          MOBILE_JOB_RESULT: ${{ needs.browserstack-mobile.result }}
+          PREVIEWS_LOCAL_DIR: .pr-visual
+        run: |
+          bun e2e/pr-diff-comment.ts .pr-visual/comment.md
+          existing_id=$(gh api "repos/${{ github.repository }}/issues/${{ github.event.pull_request.number }}/comments" \
+            --jq '.[] | select(.body | contains("<!-- kuma-mieru-visual-diff -->")) | .id' | head -n 1 || true)
+          if [ -n "$existing_id" ]; then
+            gh api -X PATCH "repos/${{ github.repository }}/issues/comments/$existing_id" -F body=@.pr-visual/comment.md >/dev/null
+          else
+            gh pr comment "${{ github.event.pull_request.number }}" --repo "${{ github.repository }}" --body-file .pr-visual/comment.md
+          fi
+
+  pr-visual-cleanup:
+    name: Clean Up Closed PR Visual Previews
+    if: github.event_name == 'pull_request' && github.event.action == 'closed' && github.event.pull_request.head.repo.full_name == github.repository
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    permissions:
+      contents: write
+
+    steps:
+      - name: Remove closed PR previews from visual-previews branch
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          PREVIEWS_DIR="${{ runner.temp }}/previews"
+          PR_NUM="${{ github.event.pull_request.number }}"
+          if ! git ls-remote --exit-code --heads origin visual-previews >/dev/null 2>&1; then
+            exit 0
+          fi
+
+          git clone --depth 1 --branch visual-previews "https://x-access-token:${GH_TOKEN}@github.com/${{ github.repository }}.git" "$PREVIEWS_DIR"
+          if [ ! -d "$PREVIEWS_DIR/pr-$PR_NUM" ]; then
+            exit 0
+          fi
+
+          rm -rf "$PREVIEWS_DIR/pr-$PR_NUM"
+          git -C "$PREVIEWS_DIR" config user.name "github-actions[bot]"
+          git -C "$PREVIEWS_DIR" config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git -C "$PREVIEWS_DIR" add -A
+          if ! git -C "$PREVIEWS_DIR" diff --cached --quiet; then
+            git -C "$PREVIEWS_DIR" commit -m "chore(visual): prune closed PR #$PR_NUM previews"
+            git -C "$PREVIEWS_DIR" push origin visual-previews || (git -C "$PREVIEWS_DIR" pull --rebase origin visual-previews && git -C "$PREVIEWS_DIR" push origin visual-previews)
+          fi
