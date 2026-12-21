@@ -176,8 +176,8 @@ Never edit generated files (`apps/web/config/generated-config.json` and `apps/we
 
 Kuma Mieru maintains translations for both the web app and the documentation site, managed through [Crowdin](https://crowdin.com/project/kuma-mieru) (`crowdin.yml`).
 
-- `crowdin.yml` syncs `apps/web/messages/en-US.json` and the English docs sources under `apps/docs/content/docs/` (`*.en.mdx` and `meta.en.json`).
-- `.github/workflows/crowdin.yml` uses the `CROWDIN_PERSONAL_TOKEN` repository secret to upload updated English sources and open localization pull requests on the `l10n/crowdin` branch.
+- `crowdin.yml` uploads `apps/web/messages/en-US.json` and the English docs sources under `apps/docs/content/docs/` (`*.en.mdx` and `meta.en.json`), and scopes docs exports to Crowdin-managed docs locales (`fr`, `pt-BR`, `ru`) via `excluded_target_languages` so hand-written `zh`, `zh-HK`, `ja`, and `ko` docs stay intact.
+- `.github/workflows/crowdin.yml` uses the `CROWDIN_PERSONAL_TOKEN` repository secret to upload updated English sources, download translations, normalize inline code escapes with `scripts/crowdin-format.ts`, format everything with `bun run format`, and manage localization pull requests on the `l10n/crowdin` branch.
 - `README.md` and `README.<locale>.md` stay outside Crowdin because each file links to locale-specific SVG assets under `docs/readme/<locale>/`.
 
 ### Web App (`apps/web`)
