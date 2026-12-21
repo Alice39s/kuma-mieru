@@ -50,15 +50,15 @@ jobs:
             exit 0
           fi
 
-          git config user.name 'github-actions[bot]'
-          git config user.email '41898282+github-actions[bot]@users.noreply.github.com'
-
           WORK="${{ runner.temp }}/badges-repo"
           git clone --depth 1 --branch badges "https://x-access-token:${GITHUB_TOKEN}@github.com/${{ github.repository }}.git" "$WORK" 2>/dev/null || {
             git init "$WORK"
             git -C "$WORK" remote add origin "https://x-access-token:${GITHUB_TOKEN}@github.com/${{ github.repository }}.git"
             git -C "$WORK" checkout --orphan badges
           }
+
+          git -C "$WORK" config user.name 'github-actions[bot]'
+          git -C "$WORK" config user.email '41898282+github-actions[bot]@users.noreply.github.com'
 
           cp "${{ runner.temp }}/crowdin-badges/"*.svg "$WORK/"
           cd "$WORK"
