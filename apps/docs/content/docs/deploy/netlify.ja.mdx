@@ -11,24 +11,24 @@ icon: Globe
 
 次のいずれかの方法を使用します。
 
-- [Deploy to Netlify](https://app.netlify.com/start/deploy?repository=https://github.com/Alice39s/kuma-mieru) をクリックし、案内に従って GitHub を認可します。Netlify がアカウント内にリポジトリを作成します。
-- リポジトリを[フォーク](https://github.com/Alice39s/kuma-mieru/fork)し、[app.netlify.com/start](https://app.netlify.com/start) からインポートします。
+* [Deploy to Netlify](https://app.netlify.com/start/deploy?repository=https://github.com/Alice39s/kuma-mieru) をクリックし、案内に従って GitHub を認可します。Netlify がアカウント内にリポジトリを作成します。 Netlify creates a repository in your account.
+* リポジトリを[フォーク](https://github.com/Alice39s/kuma-mieru/fork)し、[app.netlify.com/start](https://app.netlify.com/start) からインポートします。
 
 </Step>
 <Step>
 
 ### パッケージディレクトリを設定する
 
-ビルド設定で `Package directory` を `apps/web` に設定し、`Base directory` は空のままにします。Netlify は `bun.lock` と `.nvmrc` があるリポジトリルートで依存関係をインストールし、`apps/web` から `netlify.toml` を読み込みます。インポート時に複数のサイトが表示された場合は `apps/web` を選択してください。
+In the build settings, set `Package directory` to `apps/web` and leave `Base directory` empty. ビルド設定で `Package directory` を `apps/web` に設定し、`Base directory` は空のままにします。Netlify は `bun.lock` と `.nvmrc` があるリポジトリルートで依存関係をインストールし、`apps/web` から `netlify.toml` を読み込みます。インポート時に複数のサイトが表示された場合は `apps/web` を選択してください。 If Netlify lists more than one site in the repository when you import it, select `apps/web`.
 
 </Step>
 <Step>
 
 ### 環境変数を追加する
 
-`UPTIME_KUMA_URLS` にステータスページの完全な URL を設定します。複数ある場合は `|` で区切ります。
+`UPTIME_KUMA_URLS` にステータスページの完全な URL を設定します。複数ある場合は `|` で区切ります。 Separate multiple URLs with `|`.
 
-ステータスページのフッターに「This site is powered by Netlify」を表示するには、`KUMA_MIERU_SHOW_NETLIFY_BADGE=true` を設定します。デフォルトでは非表示です。その他の設定は[環境変数](../configuration/environment.mdx)を参照してください。
+ステータスページのフッターに「This site is powered by Netlify」を表示するには、`KUMA_MIERU_SHOW_NETLIFY_BADGE=true` を設定します。デフォルトでは非表示です。その他の設定は[環境変数](../configuration/environment.mdx)を参照してください。 The link is hidden by default. For other settings, see [Environment Variables](../configuration/environment.mdx).
 
 </Step>
 <Step>
@@ -42,27 +42,28 @@ icon: Globe
 
 ## ビルド設定
 
-`apps/web/netlify.toml` では、ビルドコマンドに `bun run --cwd apps/web build`、公開ディレクトリに `apps/web/.next` を指定しています。いずれのパスもリポジトリルートからの相対パスです。Netlify は Next.js アダプターを自動で有効にするため、パッケージディレクトリ以外に手動での変更は不要です。
+`apps/web/netlify.toml` では、ビルドコマンドに `bun run --cwd apps/web build`、公開ディレクトリに `apps/web/.next` を指定しています。いずれのパスもリポジトリルートからの相対パスです。Netlify は Next.js アダプターを自動で有効にするため、パッケージディレクトリ以外に手動での変更は不要です。 Both paths are relative to the repository root. Netlify enables its Next.js adapter automatically. Apart from the package directory, the build settings need no manual changes.
 
 ## CDN キャッシュ
 
-Netlify デプロイでは Next.js の API ルートを使用します。以下の公開 GET エンドポイントについて、Kuma Mieru は `Netlify-CDN-Cache-Control` に `durable` ディレクティブを設定し、ステータスページごとに個別キャッシュされるよう `Netlify-Vary: query=pageId` を返します。
+Netlify deployments use the Next.js API routes. Netlify デプロイでは Next.js の API ルートを使用します。以下の公開 GET エンドポイントについて、Kuma Mieru は `Netlify-CDN-Cache-Control` に `durable` ディレクティブを設定し、ステータスページごとに個別キャッシュされるよう `Netlify-Vary: query=pageId` を返します。
 
-| エンドポイント                | 有効期間 | stale-while-revalidate |
-| ----------------------------- | -------- | ---------------------- |
-| `/api/config`, `/api/monitor` | 60 秒    | 30 秒                  |
-| `/api/icon`                   | 300 秒   | 600 秒                 |
+| エンドポイント                       | Fresh for | stale-while-revalidate |
+| ----------------------------- | --------- | ---------------------- |
+| `/api/config`, `/api/monitor` | 60 秒      | 30 秒                   |
+| `/api/icon`                   | 300 秒     | 600 秒                  |
 
-ヘルスチェック、管理リクエスト、管理ページのリダイレクト、エラーレスポンスはこの durable キャッシュの対象外です。`UPSTREAM_CACHE_TTL_MS` はサーバープロセス内のメモリキャッシュを制御するため、変更しても上記の CDN キャッシュ期間は変わりません。
+Health checks, admin requests, management page redirects and error responses bypass this durable cache. `UPSTREAM_CACHE_TTL_MS` controls the server process's in-memory cache. Changing it leaves the CDN durations above unchanged.
 
 ## 環境変数を変更する
 
-`UPTIME_KUMA_URLS` と関連設定はビルド出力に書き込まれます。環境変数を変更した後は、`Deploys` を開いて `Trigger deploy` をクリックし、新しい設定を反映してください。
+`UPTIME_KUMA_URLS` and the related settings are written into the build output. After you change an environment variable, open `Deploys` and click `Trigger deploy` to apply the new configuration.
 
 ## 既知の問題
 
 <Callout type="warn" title="ビルドエラー: Could not patch functions config manifest file">
   Netlify の Next.js アダプター `@netlify/plugin-nextjs` 5.16.4 では、Node.js
   Proxy（`proxy.ts`）のパッケージング時に `Could not patch functions config manifest file`
-  でビルドが失敗することがあります。このエラーが出た場合は、アダプターの修正版が公開されてから再デプロイしてください。
+  でビルドが失敗することがあります。このエラーが出た場合は、アダプターの修正版が公開されてから再デプロイしてください。 If the build
+  fails with this error, wait until the adapter publishes a fixed version. Then redeploy.
 </Callout>

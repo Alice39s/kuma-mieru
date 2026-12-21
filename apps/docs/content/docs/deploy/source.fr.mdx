@@ -6,10 +6,10 @@ icon: Terminal
 
 ## Exigences
 
-| Outil   | Version              | déclarée en                                                                         |
-| ------- | -------------------- | ----------------------------------------------------------------------------------- |
+| Outil   | Version              | déclarée en                                                                                          |
+| ------- | -------------------- | ---------------------------------------------------------------------------------------------------- |
 | Node.js | 26, au moins 26.15.1 | `.nvmrc` broches 26.15.1. Le champ `engines` de `package.json` est `>=26.15.1 \<27` |
-| Bun     | 1.5.0                | Le champ `packageManager` de la racine `package.json`                               |
+| Bun     | 1.5.0                | Le champ `packageManager` de la racine `package.json`                                                |
 
 La version et la version autonome de Node.js nécessitent Node.js 26, version 26.15.1 ou ultérieure. Le projet utilise Bun comme gestionnaire de paquets. Installez Bun avec l'une de ces méthodes :
 
@@ -119,8 +119,8 @@ bun run build
 bun run start
 ```
 
-- `bun run build` exécute `generate`, puis exécute `next build` pour créer la sortie autonome.
-- `bun run start` exécute `generate` à nouveau, copie les fichiers statiques dans le répertoire de sortie autonome, puis exécute `.next/standalone/apps/web/server.js` avec Bun.
-- Le serveur écoute sur le port 3000 par défaut.
+* `bun run build` exécute `generate`, puis exécute `next build` pour créer la sortie autonome.
+* `bun run start` exécute `generate` à nouveau, copie les fichiers statiques dans le répertoire de sortie autonome, puis exécute `.next/standalone/apps/web/server.js` avec Bun.
+* Le serveur écoute sur le port 3000 par défaut.
 
 Si vous exécutez `bun run build` à la racine du référentiel, Turborepo construit l'application web et le site docs ensemble.

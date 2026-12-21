@@ -6,7 +6,7 @@ icon: Container
 
 <Callout type="info">Docker デプロイは Beta 版です。</Callout>
 
-イメージは `ghcr.io/alice39s/kuma-mieru:1` で、`linux/amd64` と `linux/arm64` に対応しています。コンテナ内のサービスはポート 3000 で待ち受けます。以下の例ではホスト側のポート 3883 にマッピングしています。タグの意味については[バージョニング](../guides/versioning.mdx)を参照してください。
+The image is `ghcr.io/alice39s/kuma-mieru:1`. It supports `linux/amd64` and `linux/arm64`. The service in the container listens on port 3000. The examples below map it to port 3883 on the host. For the meaning of the tags, see [Versioning](../guides/versioning.mdx).
 
 ## 起動方法
 
@@ -28,7 +28,7 @@ cd kuma-mieru
 </Step>
 <Step>
 
-`docker-compose.yml` はリポジトリルートの `.env` ファイルを読み込みます。Web アプリケーションのテンプレートをコピーします。
+`docker-compose.yml` はリポジトリルートの `.env` ファイルを読み込みます。Web アプリケーションのテンプレートをコピーします。 Copy the template of the web application:
 
 ```bash
 cp apps/web/.env.example .env
@@ -37,13 +37,13 @@ cp apps/web/.env.example .env
 </Step>
 <Step>
 
-`.env` を編集し、最低でも `UPTIME_KUMA_URLS` を設定します。その他の変数は[環境変数](../configuration/environment.mdx)を参照してください。
+Edit `.env` and set at least `UPTIME_KUMA_URLS`. For the other variables, see [Environment Variables](../configuration/environment.mdx).
 
 ```ini title=".env"
 UPTIME_KUMA_URLS=https://example.kuma-mieru.invalid/status/your-status-page-id
 ```
 
-テンプレートの `KUMA_MIERU_TITLE`、`KUMA_MIERU_DESCRIPTION`、`KUMA_MIERU_ICON` はステータスページのタイトル・説明・アイコンを上書きします。タイトルと説明は必要に応じて変更し、ステータスページ側のアイコンをそのまま使う場合は `KUMA_MIERU_ICON` の行を削除してください。
+テンプレートの `KUMA_MIERU_TITLE`、`KUMA_MIERU_DESCRIPTION`、`KUMA_MIERU_ICON` はステータスページのタイトル・説明・アイコンを上書きします。タイトルと説明は必要に応じて変更し、ステータスページ側のアイコンをそのまま使う場合は `KUMA_MIERU_ICON` の行を削除してください。 Change the title and the description to the values that you need. To keep the icon of the status page, delete the `KUMA_MIERU_ICON` line.
 
 </Step>
 <Step>
@@ -59,7 +59,7 @@ docker compose up -d
 </Step>
 <Step>
 
-ログを確認します。
+Show the logs:
 
 ```bash
 docker compose logs -f
@@ -69,12 +69,12 @@ docker compose logs -f
 </Steps>
 
 <Callout type="warn" title=".env に記載のない変数は空値になります">
-`docker-compose.yml` の `environment` セクションにはステータスページのアドレスと `KUMA_MIERU_*` 変数が列挙されています。これらのうち `.env` に記載のないものは空値としてコンテナに渡され、イメージ組み込みのデフォルト値を上書きします。
+`docker-compose.yml` の `environment` セクションにはステータスページのアドレスと `KUMA_MIERU_*` 変数が列挙されています。これらのうち `.env` に記載のないものは空値としてコンテナに渡され、イメージ組み込みのデフォルト値を上書きします。 If one of them is missing from `.env`, it goes to the container as an empty value and replaces the built-in default of the image:
 
-- `UPTIME_KUMA_URLS` も、`UPTIME_KUMA_BASE_URL` と `PAGE_ID` の組も設定されていない場合、設定スクリプトがエラーで終了し、コンテナの起動が停止します。
-- `KUMA_MIERU_SHOW_STAR_BUTTON` がない場合、Star ボタンは非表示になります。表示するには `KUMA_MIERU_SHOW_STAR_BUTTON=true` と記載してください。
-- `KUMA_MIERU_TITLE` または `KUMA_MIERU_DESCRIPTION` がない場合、ブラウザのタブタイトルとページの説明には Kuma Mieru のデフォルト値が使われます。
-- `KUMA_MIERU_ICON` がない場合、ステータスページのアイコンが使われます。
+* `UPTIME_KUMA_URLS` も、`UPTIME_KUMA_BASE_URL` と `PAGE_ID` の組も設定されていない場合、設定スクリプトがエラーで終了し、コンテナの起動が停止します。
+* If `KUMA_MIERU_SHOW_STAR_BUTTON` is missing, the Star button is hidden. `KUMA_MIERU_SHOW_STAR_BUTTON` がない場合、Star ボタンは非表示になります。表示するには `KUMA_MIERU_SHOW_STAR_BUTTON=true` と記載してください。
+* `KUMA_MIERU_TITLE` または `KUMA_MIERU_DESCRIPTION` がない場合、ブラウザのタブタイトルとページの説明には Kuma Mieru のデフォルト値が使われます。
+* `KUMA_MIERU_ICON` がない場合、ステータスページのアイコンが使われます。
 
 </Callout>
 
@@ -93,7 +93,7 @@ docker pull ghcr.io/alice39s/kuma-mieru:1
 </Step>
 <Step>
 
-コンテナを起動します。環境変数は `-e` で渡し、まずは `UPTIME_KUMA_URLS` を設定します。
+Start the container. `.env` を編集し、最低でも `UPTIME_KUMA_URLS` を設定します。その他の変数は[環境変数](../configuration/environment.mdx)を参照してください。
 
 ```bash
 docker run -d \
@@ -104,46 +104,46 @@ docker run -d \
   ghcr.io/alice39s/kuma-mieru:1
 ```
 
-`UPTIME_KUMA_URLS` を設定しない場合、イメージ組み込みのデモステータスページに接続します。その他の組み込み値については[イメージの組み込みデフォルト値](#イメージの組み込みデフォルト値)を参照してください。
+`UPTIME_KUMA_URLS` を設定しない場合、イメージ組み込みのデモステータスページに接続します。その他の組み込み値については[イメージの組み込みデフォルト値](#イメージの組み込みデフォルト値)を参照してください。 For the other built-in values, see [Built-in defaults of the image](#built-in-defaults-of-the-image).
 
 </Step>
 </Steps>
 
-変数が多い場合は `.env` ファイルにまとめ、複数の `-e` の代わりに `--env-file .env` を使用できます。Docker CLI の `--env-file` は値を囲む引用符を削除しません。リポジトリの `apps/web/.env.example` をテンプレートとして使う場合は、先に引用符を取り除いてください（例: `KUMA_MIERU_TITLE="Kuma Mieru"` を `KUMA_MIERU_TITLE=Kuma Mieru` に変更）。
+If you have many variables, write them into a `.env` file. Then use `--env-file .env` instead of many `-e` options. The `--env-file` option of the Docker CLI does not remove the quotes around a value. If you use `apps/web/.env.example` from the repository as the template, remove the quotes first. For example, change `KUMA_MIERU_TITLE="Kuma Mieru"` to `KUMA_MIERU_TITLE=Kuma Mieru`.
 
 </Tab>
 </Tabs>
 
 ## イメージの組み込みデフォルト値
 
-イメージには以下の変数のデフォルト値が設定されています。`docker run` で起動する際、`-e` や `--env-file` で指定しなかった変数にはこの値が使われます。
+The image sets defaults for these variables. イメージには以下の変数のデフォルト値が設定されています。`docker run` で起動する際、`-e` や `--env-file` で指定しなかった変数にはこの値が使われます。
 
-| 変数名                        | デフォルト値                                         |
+| 変数名                           | デフォルト値                                               |
 | ----------------------------- | ---------------------------------------------------- |
-| `UPTIME_KUMA_URLS`            | 空                                                   |
+| `UPTIME_KUMA_URLS`            | 空                                                    |
 | `UPTIME_KUMA_BASE_URL`        | `https://alice39s.github.io/kuma-mieru-mock`         |
 | `PAGE_ID`                     | `default,infra`                                      |
 | `KUMA_MIERU_TITLE`            | `Uptime Kuma`                                        |
 | `KUMA_MIERU_DESCRIPTION`      | `A beautiful and modern uptime monitoring dashboard` |
-| `KUMA_MIERU_ICON`             | 空                                                   |
+| `KUMA_MIERU_ICON`             | 空                                                    |
 | `KUMA_MIERU_EDIT_THIS_PAGE`   | `false`                                              |
 | `KUMA_MIERU_SHOW_STAR_BUTTON` | `true`                                               |
 | `ALLOW_EMBEDDING`             | `false`                                              |
 
-- `UPTIME_KUMA_URLS` を設定しない場合、組み込みの `UPTIME_KUMA_BASE_URL` と `PAGE_ID` を使用してデモステータスページに接続します。
-- ブラウザのタブタイトルとページの説明には、ステータスページの値ではなく環境変数またはイメージ組み込みの値が使われます。必要に応じて `KUMA_MIERU_TITLE` と `KUMA_MIERU_DESCRIPTION` を設定してください。ナビゲーションバーと複数ページのタブには引き続き Uptime Kuma のリアルタイムなタイトルが優先表示されます（[環境変数](../configuration/environment.mdx)を参照）。
-- 組み込みの `KUMA_MIERU_ICON` は空のため、ステータスページのアイコンが使われます。
-- リポジトリの `docker-compose.yml` を使う場合、`environment` セクションに記載された変数がこれらのデフォルト値を上書きします。前述の Docker Compose の注意事項を確認してください。
+* `UPTIME_KUMA_URLS` を設定しない場合、組み込みの `UPTIME_KUMA_BASE_URL` と `PAGE_ID` を使用してデモステータスページに接続します。
+* The browser tab title and the page description use the environment variables or the built-in values of the image. They do not use the values of the status page. Set `KUMA_MIERU_TITLE` and `KUMA_MIERU_DESCRIPTION` to the values that you need. ブラウザのタブタイトルとページの説明には、ステータスページの値ではなく環境変数またはイメージ組み込みの値が使われます。必要に応じて `KUMA_MIERU_TITLE` と `KUMA_MIERU_DESCRIPTION` を設定してください。ナビゲーションバーと複数ページのタブには引き続き Uptime Kuma のリアルタイムなタイトルが優先表示されます（[環境変数](../configuration/environment.mdx)を参照）。 See [Environment Variables](../configuration/environment.mdx).
+* 組み込みの `KUMA_MIERU_ICON` は空のため、ステータスページのアイコンが使われます。
+* リポジトリの `docker-compose.yml` を使う場合、`environment` セクションに記載された変数がこれらのデフォルト値を上書きします。前述の Docker Compose の注意事項を確認してください。 See the Docker Compose notes above.
 
 ## 設定の変更
 
-コンテナは起動のたびに設定スクリプトを実行してからサービスを開始します。`.env` を編集した後はコンテナを再作成して新しい環境変数を反映します。
+Each time the container starts, it runs the configuration scripts first and then starts the service. コンテナは起動のたびに設定スクリプトを実行してからサービスを開始します。`.env` を編集した後はコンテナを再作成して新しい環境変数を反映します。
 
 ```bash
 docker compose up -d --force-recreate
 ```
 
-`docker run` の場合は古いコンテナを削除し、新しいオプションで `docker run` を実行し直します。
+`docker run` の場合は古いコンテナを削除し、新しいオプションで `docker run` を実行し直します。 Then run `docker run` again with the new options:
 
 ```bash
 docker stop kuma-mieru
@@ -155,7 +155,7 @@ docker rm kuma-mieru
 <Tabs items={['Docker Compose', 'docker run']}>
 <Tab value="Docker Compose">
 
-リポジトリのディレクトリで次のコマンドを実行します。`git pull` で最新の `docker-compose.yml` を取得します。
+Run these commands in the repository directory. リポジトリのディレクトリで次のコマンドを実行します。`git pull` で最新の `docker-compose.yml` を取得します。
 
 ```bash
 git pull
@@ -181,11 +181,11 @@ docker pull ghcr.io/alice39s/kuma-mieru:1
 
 ## ヘルスチェック
 
-イメージには `/api/health` のヘルスチェックエンドポイントがあります。Dockerfile と `docker-compose.yml` はどちらも 30 秒ごとに `curl -f` でコンテナ内の `http://localhost:3000/api/health` にアクセスし、タイムアウトは 3 秒です。`docker-compose.yml` では 3 回連続で失敗するとコンテナが unhealthy と判定されます。
+The image has a health check endpoint at `/api/health`. イメージには `/api/health` のヘルスチェックエンドポイントがあります。Dockerfile と `docker-compose.yml` はどちらも 30 秒ごとに `curl -f` でコンテナ内の `http://localhost:3000/api/health` にアクセスし、タイムアウトは 3 秒です。`docker-compose.yml` では 3 回連続で失敗するとコンテナが unhealthy と判定されます。 `docker-compose.yml` marks the container as unhealthy after 3 failures in a row.
 
 ## イメージを自分でビルドする
 
-取得したイメージで問題が発生する場合はローカルでビルドできます。`docker-compose.yml` の `image` 行をコメントアウトし、`build` 行のコメントを解除してください。
+If the pulled image has problems, build the image locally. 取得したイメージで問題が発生する場合はローカルでビルドできます。`docker-compose.yml` の `image` 行をコメントアウトし、`build` 行のコメントを解除してください。
 
 ```yaml title="docker-compose.yml"
 services:
@@ -202,9 +202,9 @@ docker compose up -d --build
 
 Dockerfile は 2 ステージ構成です。
 
-| ステージ | 内容                                                                                                                                                                                                |
-| -------- | --------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
-| Build    | `oven/bun:1-alpine` に同梱の Bun で `@kuma-mieru/web` とワークスペース依存関係をインストールし、`bun run --cwd apps/web build` を実行します                                                         |
-| Runtime  | `oven/bun:1-alpine` ベース。PID 1 に `dumb-init` を使い、非 root ユーザー `nextjs` で実行します。起動時に Bun が設定スクリプトを実行してから、スタンドアロンサーバーと Bun ゲートウェイを起動します |
+| ステージ    | 内容                                                                                                                                                                                              |
+| ------- | ----------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| Build   | `oven/bun:1-alpine` に同梱の Bun で `@kuma-mieru/web` とワークスペース依存関係をインストールし、`bun run --cwd apps/web build` を実行します                                                                                     |
+| Runtime | Based on `oven/bun:1-alpine`. Runs as the non-root user `nextjs` with `dumb-init` as PID 1. At start, Bun runs the configuration scripts, then starts the standalone server and the Bun gateway |
 
-`STRICT_IMAGE_REMOTE_PATTERNS` はイメージのビルド時のみ適用されます。[環境変数](../configuration/environment.mdx#strict_image_remote_patterns)を参照してください。
+`STRICT_IMAGE_REMOTE_PATTERNS` はイメージのビルド時のみ適用されます。[環境変数](../configuration/environment.mdx#strict_image_remote_patterns)を参照してください。 See [Environment Variables](../configuration/environment.mdx#strict_image_remote_patterns).

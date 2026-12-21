@@ -1,5 +1,5 @@
 ---
-title: バージョニング
+title: Versioning
 description: Docker イメージタグの意味、v1 の互換性範囲、およびリリースプロセスを説明します。
 icon: Tags
 ---
@@ -9,55 +9,57 @@ icon: Tags
 <Callout type="warn" title="メジャーバージョンチャネルを使用してください">
   Docker イメージには
   `ghcr.io/alice39s/kuma-mieru:1`（メジャーバージョンチャネル）の使用を推奨します。明確なカナリアおよびロールバック戦略がない限り、マイナーバージョンやパッチバージョン（例:
-  `:1.6` や `:1.6.2`）への固定は避けてください。
+  `:1.6` や `:1.6.2`）への固定は避けてください。 Do not pin
+  a minor or patch version (for example `:1.6` or `:1.6.2`) unless you have a clear canary and
+  rollback strategy.
 </Callout>
 
 ## 互換性の範囲
 
-- `v1` メジャーバージョン内では、可能な限り前方互換性を維持します。
-- `v2` には大きな破壊的変更が含まれる予定です。
+* `v1` メジャーバージョン内では、可能な限り前方互換性を維持します。
+* `v2` には大きな破壊的変更が含まれる予定です。
 
 ## イメージタグ
 
 `Docker Build and Push to GHCR` ワークフローは、`apps/web/package.json` のバージョンに基づいて次のタグを付与します。
 
-| タグ               | 例                   | 参照先                                 |
-| ------------------ | -------------------- | -------------------------------------- |
-| メジャーバージョン | `1`                  | このメジャーバージョンの最新ビルド     |
-| マイナーバージョン | `1.6`                | このマイナーバージョンの最新ビルド     |
-| フルバージョン     | `1.6.2`              | このバージョンのビルド                 |
-| `latest`           | `latest`             | デフォルトブランチ `main` の最新ビルド |
-| コミット           | `sha-<短縮ハッシュ>` | 特定コミットのビルド                   |
+| タグ        | 例                                | Points to               |
+| --------- | -------------------------------- | ----------------------- |
+| メジャーバージョン | `1`                              | このメジャーバージョンの最新ビルド       |
+| マイナーバージョン | `1.6`                            | このマイナーバージョンの最新ビルド       |
+| フルバージョン   | `1.6.2`                          | このバージョンのビルド             |
+| `latest`  | `latest`                         | デフォルトブランチ `main` の最新ビルド |
+| Commit    | `sha-\<短縮ハッシュ>` | The build of one commit |
 
-各タグは `linux/amd64` と `linux/arm64` の両アーキテクチャを含みます。ワークフローは次の条件で実行されます。
+各タグは `linux/amd64` と `linux/arm64` の両アーキテクチャを含みます。ワークフローは次の条件で実行されます。 The workflow runs in these cases:
 
-| トリガー                                                                                                              | イメージビルド | タグのプッシュ |
-| --------------------------------------------------------------------------------------------------------------------- | -------------- | -------------- |
-| `apps/web/package.json`、`Dockerfile`、`docker-compose.yml`、またはワークフローファイルを変更する `main` へのプッシュ | はい           | はい           |
-| 手動実行、または `Manual Version Bump` からの起動                                                                     | はい           | はい           |
-| `apps/web/package.json` または `Dockerfile` を変更する `main` へのプルリクエスト                                      | はい           | いいえ         |
+| トリガー                                                                                       | イメージビルド | タグのプッシュ |
+| ------------------------------------------------------------------------------------------ | ------- | ------- |
+| `apps/web/package.json`、`Dockerfile`、`docker-compose.yml`、またはワークフローファイルを変更する `main` へのプッシュ | はい      | はい      |
+| 手動実行、または `Manual Version Bump` からの起動                                                       | はい      | はい      |
+| `apps/web/package.json` または `Dockerfile` を変更する `main` へのプルリクエスト                            | はい      | いいえ     |
 
 ## リリースプロセス
 
 ```mermaid
 flowchart LR
-  A["Manual Version Bump: バージョンを更新・コミット・プッシュ"] -->|直接起動| C["Create Release"]
-  A -->|直接起動| D["Docker Build and Push to GHCR"]
-  M["メンテナーがバージョンコミットを main にプッシュ"] -->|プッシュで起動| C
-  M -->|プッシュで起動| D
-  C --> E["v タグと GitHub Release"]
-  D --> F["GHCR イメージ"]
+  A["Manual Version Bump: update, commit and push the version"] -->|starts directly| C["Create Release"]
+  A -->|starts directly| D["Docker Build and Push to GHCR"]
+  M["A maintainer pushes a version commit to main"] -->|push starts| C
+  M -->|push starts| D
+  C --> E["v tag and GitHub Release"]
+  D --> F["GHCR image"]
 ```
 
-1. メンテナーが `Manual Version Bump` ワークフローを手動実行し、`patch`、`minor`、`major` のいずれかを選択します。ワークフローは `apps/web/package.json` のバージョンを更新し、`chore(release): bump version to <version>` をコミットしてプッシュした後、`Create Release` と `Docker Build and Push to GHCR` を直接起動します。
-2. メンテナーが `apps/web/package.json` のバージョンを直接変更し、`main` へプッシュしても同様に 2 つのワークフローが起動します。
-3. `Create Release` は `apps/web/package.json` のバージョンを読み取り、最新リリースと異なっていれば `v<version>` タグと GitHub Release を作成します。リリースノートにはコミットから生成した変更履歴、コントリビューター一覧、Docker および Docker Compose の更新手順が含まれます。
+1. A maintainer runs the `Manual Version Bump` workflow manually and selects `patch`, `minor` or `major`. メンテナーが `apps/web/package.json` のバージョンを直接変更し、`main` へプッシュしても同様に 2 つのワークフローが起動します。 Then it starts `Create Release` and `Docker Build and Push to GHCR` directly.
+2. A maintainer can also change the version in `apps/web/package.json` and push the commit to `main`. Then the push starts the two workflows.
+3. `Create Release` reads the version in `apps/web/package.json`. If the current version is different from the version of the latest release, it creates the tag `v\<version>` and a GitHub Release. The release notes contain a changelog built from the commits, a list of contributors, and the update procedures for Docker and Docker Compose.
 4. `Docker Build and Push to GHCR` がイメージをビルドし、上記のタグをプッシュします。
 
 ## アップグレード
 
-| デプロイ方法                   | アップグレード手順                                                                                                        |
-| ------------------------------ | ------------------------------------------------------------------------------------------------------------------------- |
-| Docker                         | 新しいイメージを取得してコンテナを再作成します。[Docker](../deploy/docker.mdx) を参照してください                         |
-| Vercel, Netlify, EdgeOne Pages | GitHub 上でフォークを同期（`Sync fork` → `Update branch`）します。[Vercel](../deploy/vercel.mdx) を参照してください       |
-| ソースから実行                 | `git pull` で最新コードを取得し、[ソースから実行](../deploy/source.mdx)に従って依存関係のインストールと再ビルドを行います |
+| デプロイ方法                         | アップグレード手順                                                                                                                      |
+| ------------------------------ | ------------------------------------------------------------------------------------------------------------------------------ |
+| Docker                         | Pull the new image and recreate the container. 新しいイメージを取得してコンテナを再作成します。[Docker](../deploy/docker.mdx) を参照してください                |
+| Vercel, Netlify, EdgeOne Pages | GitHub 上でフォークを同期（`Sync fork` → `Update branch`）します。[Vercel](../deploy/vercel.mdx) を参照してください See [Vercel](../deploy/vercel.mdx) |
+| ソースから実行                        | Run `git pull` to get the latest code. `git pull` で最新コードを取得し、[ソースから実行](../deploy/source.mdx)に従って依存関係のインストールと再ビルドを行います          |

@@ -9,26 +9,26 @@ icon: Globe
 
 ### 建立站點
 
-任選一種方式：
+Use one of these methods:
 
-- 點擊 [Deploy to Netlify](https://app.netlify.com/start/deploy?repository=https://github.com/Alice39s/kuma-mieru)，按提示授權 GitHub，Netlify 會在你的帳號下建立儲存庫。
-- 先 [Fork](https://github.com/Alice39s/kuma-mieru/fork) 本儲存庫，再在 [app.netlify.com/start](https://app.netlify.com/start) 匯入。
+* 點擊 [Deploy to Netlify](https://app.netlify.com/start/deploy?repository=https://github.com/Alice39s/kuma-mieru)，按提示授權 GitHub，Netlify 會在你的帳號下建立儲存庫。 Netlify creates a repository in your account.
+* 先 [Fork](https://github.com/Alice39s/kuma-mieru/fork) 本儲存庫，再在 [app.netlify.com/start](https://app.netlify.com/start) 匯入。
 
 </Step>
 <Step>
 
 ### 設定 Package directory
 
-在建置設定中將 `Package directory` 設為 `apps/web`，`Base directory` 保持為空。Netlify 在儲存庫根目錄安裝相依套件（`bun.lock` 和 `.nvmrc` 都在根目錄），再從 `apps/web` 讀取建置設定檔 `netlify.toml`。匯入儲存庫時，如果 Netlify 列出了儲存庫中的多個站點，選擇 `apps/web` 即可。
+In the build settings, set `Package directory` to `apps/web` and leave `Base directory` empty. 在建置設定中將 `Package directory` 設為 `apps/web`，`Base directory` 保持為空。Netlify 在儲存庫根目錄安裝相依套件（`bun.lock` 和 `.nvmrc` 都在根目錄），再從 `apps/web` 讀取建置設定檔 `netlify.toml`。匯入儲存庫時，如果 Netlify 列出了儲存庫中的多個站點，選擇 `apps/web` 即可。 If Netlify lists more than one site in the repository when you import it, select `apps/web`.
 
 </Step>
 <Step>
 
-### 填寫環境變數
+### Add environment variables
 
-填寫 `UPTIME_KUMA_URLS`，值為狀態頁面的完整網址，多個網址用 `|` 分隔。
+填寫 `UPTIME_KUMA_URLS`，值為狀態頁面的完整網址，多個網址用 `|` 分隔。 Separate multiple URLs with `|`.
 
-如需在狀態頁面頁尾顯示「This site is powered by Netlify」連結，設定 `KUMA_MIERU_SHOW_NETLIFY_BADGE=true`。預設隱藏。其他變數見[環境變數](../configuration/environment.mdx)。
+如需在狀態頁面頁尾顯示「This site is powered by Netlify」連結，設定 `KUMA_MIERU_SHOW_NETLIFY_BADGE=true`。預設隱藏。其他變數見[環境變數](../configuration/environment.mdx)。 The link is hidden by default. For other settings, see [Environment Variables](../configuration/environment.mdx).
 
 </Step>
 <Step>
@@ -42,27 +42,28 @@ icon: Globe
 
 ## 建置設定
 
-`apps/web/netlify.toml` 設定了建置指令 `bun run --cwd apps/web build` 和發佈目錄 `apps/web/.next`，路徑都相對於儲存庫根目錄。Netlify 會自動啟用 Next.js 轉接器。除 Package directory 外，其他建置設定不需要手動修改。
+`apps/web/netlify.toml` sets the build command `bun run --cwd apps/web build` and the publish directory `apps/web/.next`. Both paths are relative to the repository root. Netlify enables its Next.js adapter automatically. Apart from the package directory, the build settings need no manual changes.
 
 ## CDN 快取
 
-Netlify 部署沿用 Next.js 的 API 路由。Kuma Mieru 為以下公開 GET 介面設定 `Netlify-CDN-Cache-Control` 的 `durable` 指令，並透過 `Netlify-Vary: query=pageId` 分別快取各狀態頁面的資料。
+Netlify deployments use the Next.js API routes. For the public GET endpoints below, Kuma Mieru sets the `durable` directive in `Netlify-CDN-Cache-Control` and sends `Netlify-Vary: query=pageId` to cache each status page separately.
 
-| 介面                          | 快取有效期 | 背景重新整理時可繼續使用舊資料的時長 |
-| ----------------------------- | ---------- | ------------------------------------ |
-| `/api/config`、`/api/monitor` | 60 秒      | 30 秒                                |
-| `/api/icon`                   | 300 秒     | 600 秒                               |
+| Endpoint                     | Fresh for | Stale while revalidating |
+| ---------------------------- | --------- | ------------------------ |
+| `/api/config`、`/api/monitor` | 60 秒      | 30 秒                     |
+| `/api/icon`                  | 300 秒     | 600 秒                    |
 
-健康檢查、管理介面、管理頁面跳轉和失敗回應均不使用這項持久快取。`UPSTREAM_CACHE_TTL_MS` 控制服務行程內的快取，調整它不會改變上表中的 CDN 快取時間。
+Health checks, admin requests, management page redirects and error responses bypass this durable cache. `UPSTREAM_CACHE_TTL_MS` controls the server process's in-memory cache. Changing it leaves the CDN durations above unchanged.
 
 ## 修改環境變數
 
-`UPTIME_KUMA_URLS` 等設定在建置時寫入產物。修改環境變數後，在 `Deploys` 頁面點擊 `Trigger deploy` 重新部署，新設定才會生效。
+`UPTIME_KUMA_URLS` and the related settings are written into the build output. After you change an environment variable, open `Deploys` and click `Trigger deploy` to apply the new configuration.
 
 ## 已知問題
 
 <Callout type="warn" title="建置報錯 Could not patch functions config manifest file">
   Netlify 的 Next.js 轉接器 `@netlify/plugin-nextjs` 5.16.4 在打包 Node.js
   Proxy（`proxy.ts`）時，可能報出 `Could not patch functions config manifest file`
-  建置錯誤。遇到這個錯誤時，請等待轉接器發佈修復版本，再重新部署。
+  建置錯誤。遇到這個錯誤時，請等待轉接器發佈修復版本，再重新部署。 If the build
+  fails with this error, wait until the adapter publishes a fixed version. Then redeploy.
 </Callout>

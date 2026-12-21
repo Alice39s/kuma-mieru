@@ -6,12 +6,12 @@ icon: Terminal
 
 ## 動作要件
 
-| ツール  | バージョン         | 指定箇所                                                                   |
-| ------- | ------------------ | -------------------------------------------------------------------------- |
-| Node.js | 26（26.15.1 以上） | `.nvmrc` で 26.15.1 を固定。`package.json` の `engines` は `>=26.15.1 <27` |
-| Bun     | 1.5.0              | ルート `package.json` の `packageManager` フィールド                       |
+| ツール     | バージョン          | Declared in                                                                                                  |
+| ------- | -------------- | ------------------------------------------------------------------------------------------------------------ |
+| Node.js | 26（26.15.1 以上） | `.nvmrc` pins 26.15.1. `.nvmrc` で 26.15.1 を固定。`package.json` の `engines` は `>=26.15.1 \<27` |
+| Bun     | 1.5.0          | ルート `package.json` の `packageManager` フィールド                                                                  |
 
-ビルドおよび Node.js スタンドアロンランタイムには Node.js 26（26.15.1 以上）が必要です。パッケージマネージャーには Bun を使用します。次のいずれかの方法で Bun をインストールしてください。
+The build and the Node.js standalone runtime need Node.js 26, version 26.15.1 or later. The project uses Bun as its package manager. Install Bun with one of these methods:
 
 <Tabs items={['Linux / macOS', 'Windows', 'npm']}>
 <Tab value="Linux / macOS">
@@ -54,7 +54,7 @@ cd kuma-mieru
 
 ### 依存関係をインストールする
 
-リポジトリルートで次のコマンドを実行し、すべてのワークスペースの依存関係をインストールします。
+Run this command in the repository root. リポジトリルートで次のコマンドを実行し、すべてのワークスペースの依存関係をインストールします。
 
 ```bash
 bun install
@@ -65,7 +65,7 @@ bun install
 
 ### 環境変数を設定する
 
-Web アプリケーションは `apps/web` ディレクトリの `.env` を読み込みます。テンプレートをコピーします。
+Web アプリケーションは `apps/web` ディレクトリの `.env` を読み込みます。テンプレートをコピーします。 Copy the template:
 
 ```bash
 cp apps/web/.env.example apps/web/.env
@@ -83,7 +83,7 @@ UPTIME_KUMA_URLS=https://example.kuma-mieru.invalid/status/your-status-page-id
 UPTIME_KUMA_URLS=https://status.kuma-mieru.invalid/status/prod|https://status.kuma-mieru.invalid/status/staging
 ```
 
-テンプレートの `KUMA_MIERU_TITLE`、`KUMA_MIERU_DESCRIPTION`、`KUMA_MIERU_ICON` はステータスページのタイトル・説明・アイコンを上書きします。ステータスページ側の値をそのまま使う場合は、これら 3 行を削除してください。
+テンプレートの `KUMA_MIERU_TITLE`、`KUMA_MIERU_DESCRIPTION`、`KUMA_MIERU_ICON` はステータスページのタイトル・説明・アイコンを上書きします。ステータスページ側の値をそのまま使う場合は、これら 3 行を削除してください。 To keep the values of the status page, delete these three lines.
 
 必須変数やその他の変数については[環境変数](../configuration/environment.mdx)を参照してください。
 
@@ -96,7 +96,7 @@ UPTIME_KUMA_URLS=https://status.kuma-mieru.invalid/status/prod|https://status.ku
 bun run dev
 ```
 
-Turborepo が Web アプリケーションとドキュメントサイトを同時に起動します。ダッシュボードは [http://localhost:3881](http://localhost:3881)、ドキュメントサイトは [http://localhost:3882](http://localhost:3882) で開けます。
+Turborepo が Web アプリケーションとドキュメントサイトを同時に起動します。ダッシュボードは [http://localhost:3881](http://localhost:3881)、ドキュメントサイトは [http://localhost:3882](http://localhost:3882) で開けます。 Open [http://localhost:3881](http://localhost:3881) to see the dashboard. The docs site runs at [http://localhost:3882](http://localhost:3882).
 
 Web アプリケーションのみを起動する場合は次のコマンドを実行します。
 
@@ -119,8 +119,8 @@ bun run build
 bun run start
 ```
 
-- `bun run build` は `generate` を実行してから `next build` でスタンドアロン出力を生成します。
-- `bun run start` は再度 `generate` を実行し、静的ファイルをスタンドアロン出力ディレクトリへコピーした後、Bun で `.next/standalone/apps/web/server.js` を起動します。
-- サーバーはデフォルトでポート 3000 で待ち受けます。
+* `bun run build` は `generate` を実行してから `next build` でスタンドアロン出力を生成します。
+* `bun run start` は再度 `generate` を実行し、静的ファイルをスタンドアロン出力ディレクトリへコピーした後、Bun で `.next/standalone/apps/web/server.js` を起動します。
+* サーバーはデフォルトでポート 3000 で待ち受けます。
 
 リポジトリルートで `bun run build` を実行すると、Turborepo が Web アプリケーションとドキュメントサイトをまとめてビルドします。

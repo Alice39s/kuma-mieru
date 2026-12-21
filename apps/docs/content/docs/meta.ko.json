@@ -1,4 +1,10 @@
 {
   "title": "Kuma Mieru 문서",
-  "pages": ["index", "deploy", "configuration", "guides", "development"]
+  "pages": [
+    "index",
+    "deploy",
+    "configuration",
+    "guides",
+    "development"
+  ]
 }

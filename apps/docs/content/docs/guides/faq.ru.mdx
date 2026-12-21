@@ -21,9 +21,9 @@ Kuma Mieru была разработана для устранения недо�
 
 Скрипт `generate` останавливается с ошибкой в этих случаях. Сборка платформы затем не удалась. В Docker команда запуска контейнера останавливается. С помощью `docker-compose.yml` хранилища контейнер снова и снова перезапускается из-за `restart: unless-stopped`.
 
-- Ни `UPTIME_KUMA_URLS` ни `UPTIME_KUMA_BASE_URL` с `PAGE_ID` не установлен. В журнале отображается `UPTIME_KUMA_BASE_URL is required (or set UPTIME_KUMA_URLS)` или `PAGE_ID is required (or set UPTIME_KUMA_URLS)`.
-- URL-адрес в `UPTIME_KUMA_URLS` не содержит `/status/\<page ID>`. Ошибка в журнале начинается с `Expected status page URL like`.
-- Две статусные страницы из разных экземпляров используют один и тот же ID страницы. Посмотреть следующий элемент.
+* Ни `UPTIME_KUMA_URLS` ни `UPTIME_KUMA_BASE_URL` с `PAGE_ID` не установлен. В журнале отображается `UPTIME_KUMA_BASE_URL is required (or set UPTIME_KUMA_URLS)` или `PAGE_ID is required (or set UPTIME_KUMA_URLS)`.
+* URL-адрес в `UPTIME_KUMA_URLS` не содержит `/status/\<page ID>`. Ошибка в журнале начинается с `Expected status page URL like`.
+* Две статусные страницы из разных экземпляров используют один и тот же ID страницы. Посмотреть следующий элемент.
 
 Если вы запускаете контейнер с помощью `docker run` и не устанавливаете `UPTIME_KUMA_URLS`, контейнер соединяется со встроенной демо-страницей изображения. See [Docker](../deploy/docker.mdx). Формат адресов статусной страницы см. [Connect Uptime Kuma](../configuration/uptime-kuma.mdx).
 

@@ -37,8 +37,8 @@ O template das variáveis é `apps/web/.env.example`. Onde você definir as vari
 
 Plataformas de hospedagem executam o script `generate` durante o build. Um contêiner do Docker o executa toda vez que inicia. Este:
 
-- Depois que você alterar uma variável na página Vercel, Netlify ou EdgeOne Páginas, reimplantar.
-- Depois que você editar `.env` do Docker Compose, execute `docker compose up -d --force-recreate`. O recipiente então volta a ler as variáveis de ambiente.
+* Depois que você alterar uma variável na página Vercel, Netlify ou EdgeOne Páginas, reimplantar.
+* Depois que você editar `.env` do Docker Compose, execute `docker compose up -d --force-recreate`. O recipiente então volta a ler as variáveis de ambiente.
 
 ## Lista de variáveis
 
@@ -74,10 +74,10 @@ Para os nomes legados que começam com `FEATURE_`, veja [nomes de variáveis leg
 
 Este é o formulário recomendado. O valor é uma ou mais páginas de status completas:
 
-- Cada URL tem o formato `https://\<host>/status/\<page ID>`. A parte antes de `/status/` é a URL base do Uptime Kuma, e pode incluir um prefixo de caminho. O segmento após `/status/` é a ID da página.
-- Separe as múltiplas URLs com `|`. As URLs podem vir de diferentes instâncias do Uptime Kuma. O primeiro URL é a página padrão.
-- Cada ID da página deve ser único em todas as instâncias. Se o mesmo ID de página aparecer sob dois URLs de base diferentes, a geração de configuração falhou.
-- Quando o `UPTIME_KUMA_URLS` está definido, o Kuma Mieru ignora `UPTIME_KUMA_BASE_URL` e `PAGE_ID`.
+* Cada URL tem o formato `https://\<host>/status/\<page ID>`. A parte antes de `/status/` é a URL base do Uptime Kuma, e pode incluir um prefixo de caminho. O segmento após `/status/` é a ID da página.
+* Separe as múltiplas URLs com `|`. As URLs podem vir de diferentes instâncias do Uptime Kuma. O primeiro URL é a página padrão.
+* Cada ID da página deve ser único em todas as instâncias. Se o mesmo ID de página aparecer sob dois URLs de base diferentes, a geração de configuração falhou.
+* Quando o `UPTIME_KUMA_URLS` está definido, o Kuma Mieru ignora `UPTIME_KUMA_BASE_URL` e `PAGE_ID`.
 
 Por exemplos de como a Kuma Mieru analisa uma URL, consulte [Connect Uptime Kuma](./uptime-kuma.mdx).
 
@@ -132,10 +132,10 @@ O script `generate` usa o primeiro valor não vazio nesta lista.
 Para um `pageId` desconhecido, o proxy retorna o ícone da página padrão com `no-store` para impedir o navegador e o cache de CDN. Se a solicitação de upstream falhar, o tipo de resposta está fora de `image/*` ou a imagem excede 2 MiB, o proxy retorna o ícone de urso embutido `/kuma/brand.svg`.
 
 <Callout type="info" title="Título, descrição e ícone no template">
-  O modelo `apps/web/.env.example` contém as linhas `KUMA_MIERU_TITLE`, `KUMA_MIERU_DESCRIPTION` e
-  `KUMA_MIERU_ICON`. Eles substituem o título, a descrição e o ícone de da página de status. Para
-  manter os valores da página de status, exclua estas três linhas. Para os valores no Docker, veja
-  [Docker](../deploy/docker.mdx).
+  O modelo `apps/web/.env.example` contém as linhas `KUMA_MIERU_TITLE`,
+  `KUMA_MIERU_DESCRIPTION` e `KUMA_MIERU_ICON`. Eles substituem o título, a descrição e o ícone de
+  da página de status. Para manter os valores da página de status, exclua estas três linhas. Para os valores
+  no Docker, veja [Docker](../deploy/docker.mdx).
 </Callout>
 
 ### Botões
@@ -233,8 +233,8 @@ ALLOW_EMBEDDING=https://example.com
 ```
 
 <Callout type="warn">
-  Com `true`, qualquer site pode incorporar seu painel. Isso pode permitir ataques clickjacking
-  Quando possível, lista as origens permitidas.
+  Com `true`, qualquer site pode incorporar seu painel. Isso pode permitir ataques clickjacking Quando
+  possível, lista as origens permitidas.
 </Callout>
 
 ### STRICT_IMAGE_REMOTE_PATTERNS
@@ -249,6 +249,6 @@ Controla quais domínios de imagem remota `next/image` podem carregar. Aplica-se
 <Callout type="warn">
   O padrão relaxa as restrições de domínio da imagem remota. Isto previne falhas de imagem quando o
   Docker runtime endpoints muda. Em ambientes de alta segurança, defina
-  `STRICT_IMAGE_REMOTE_PATTERNS=true` quando você construir sua própria imagem. O passo de
-  compilação deve ser capaz de gerar a lista completa de permissão do domínio.
+  `STRICT_IMAGE_REMOTE_PATTERNS=true` quando você construir sua própria imagem. O passo de compilação deve ser capaz de gerar
+  a lista completa de permissão do domínio.
 </Callout>

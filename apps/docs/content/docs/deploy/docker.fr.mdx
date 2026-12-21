@@ -71,10 +71,10 @@ docker compose logs -f
 <Callout type="warn" title="Les variables manquantes dans le .env deviennent des valeurs vides">
 La section `environment` de `docker-compose.yml` liste les adresses de la page d'état et les variables `KUMA_MIERU_*`. Si l'un d'eux est absent de `.env`, il va dans le conteneur comme une valeur vide et remplace la valeur par défaut de l'image :
 
-- Si ni `UPTIME_KUMA_URLS` ni `UPTIME_KUMA_BASE_URL` avec `PAGE_ID` n'est défini, le script de configuration s'arrête avec une erreur et le début du conteneur s'arrête.
-- Si `KUMA_MIERU_SHOW_STAR_BUTTON` est manquant, le bouton Star est caché. Pour le montrer, écrivez `KUMA_MIERU_SHOW_STAR_BUTTON=true`.
-- Si `KUMA_MIERU_TITLE` ou `KUMA_MIERU_DESCRIPTION` est manquant, le titre de l'onglet du navigateur et la description de la page utilisent les valeurs par défaut de Kuma Mieru.
-- Si `KUMA_MIERU_ICON` est manquant, l'icône de la page de statut est utilisée.
+* Si ni `UPTIME_KUMA_URLS` ni `UPTIME_KUMA_BASE_URL` avec `PAGE_ID` n'est défini, le script de configuration s'arrête avec une erreur et le début du conteneur s'arrête.
+* Si `KUMA_MIERU_SHOW_STAR_BUTTON` est manquant, le bouton Star est caché. Pour le montrer, écrivez `KUMA_MIERU_SHOW_STAR_BUTTON=true`.
+* Si `KUMA_MIERU_TITLE` ou `KUMA_MIERU_DESCRIPTION` est manquant, le titre de l'onglet du navigateur et la description de la page utilisent les valeurs par défaut de Kuma Mieru.
+* Si `KUMA_MIERU_ICON` est manquant, l'icône de la page de statut est utilisée.
 
 </Callout>
 
@@ -130,10 +130,10 @@ L'image définit par défaut pour ces variables. Lorsque vous démarrez le conte
 | `KUMA_MIERU_SHOW_STAR_BUTTON` | `true`                                               |
 | `ALLOW_EMBEDDING`             | `false`                                              |
 
-- Si `UPTIME_KUMA_URLS` n'est pas défini, le conteneur utilise les `UPTIME_KUMA_BASE_URL` et `PAGE_ID` intégrés et se connecte à la page d'état de la démo.
-- Le titre de l'onglet du navigateur et la description de la page utilisent les variables d'environnement ou les valeurs intégrées de l'image. Ils n'utilisent pas les valeurs de la page d'état. Réglez `KUMA_MIERU_TITLE` et `KUMA_MIERU_DESCRIPTION` sur les valeurs dont vous avez besoin. La barre de navigation et les onglets multi-pages affichent toujours le titre en direct de la page d'état Uptime Kuma en premier. Voir [Variables d'environnement](../configuration/environment.mdx).
-- Le `KUMA_MIERU_ICON` intégré est vide, donc l'icône de la page de statut est utilisée.
-- Avec le `docker-compose.yml` du dépôt, les variables de sa section `environment` remplacent ces valeurs par défaut. Voir les notes de Docker Compose ci-dessus.
+* Si `UPTIME_KUMA_URLS` n'est pas défini, le conteneur utilise les `UPTIME_KUMA_BASE_URL` et `PAGE_ID` intégrés et se connecte à la page d'état de la démo.
+* Le titre de l'onglet du navigateur et la description de la page utilisent les variables d'environnement ou les valeurs intégrées de l'image. Ils n'utilisent pas les valeurs de la page d'état. Réglez `KUMA_MIERU_TITLE` et `KUMA_MIERU_DESCRIPTION` sur les valeurs dont vous avez besoin. La barre de navigation et les onglets multi-pages affichent toujours le titre en direct de la page d'état Uptime Kuma en premier. Voir [Variables d'environnement](../configuration/environment.mdx).
+* Le `KUMA_MIERU_ICON` intégré est vide, donc l'icône de la page de statut est utilisée.
+* Avec le `docker-compose.yml` du dépôt, les variables de sa section `environment` remplacent ces valeurs par défaut. Voir les notes de Docker Compose ci-dessus.
 
 ## Modifier la configuration
 

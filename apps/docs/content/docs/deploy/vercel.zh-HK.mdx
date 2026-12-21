@@ -1,10 +1,10 @@
 ---
 title: Vercel
-description: Fork 儲存庫，匯入 Vercel，填寫狀態頁面網址後部署。這是推薦的部署方式。
+description: Fork the repository, import it to Vercel, add the status page URL and deploy. This is the recommended method.
 icon: Triangle
 ---
 
-Vercel 是推薦的部署方式。整個流程在網頁上完成，不需要自己的伺服器。
+Vercel is the recommended deployment method. You do all steps in the browser and need no server.
 
 <Steps>
 <Step>
@@ -15,9 +15,8 @@ Vercel 是推薦的部署方式。整個流程在網頁上完成，不需要自�
 2. 點擊 `Create fork`。
 
 <Callout type="info">
-  請保持 Fork
-  的儲存庫為公開儲存庫，否則後續可能無法快速同步上游的更新。所有設定都透過環境變數設定，Fork
-  的儲存庫中不會包含你的任何設定資訊。
+  Keep your fork public. A private fork can prevent a quick sync of upstream updates. All
+  configuration is in environment variables, so your fork contains none of your configuration.
 </Callout>
 
 </Step>
@@ -34,19 +33,21 @@ Vercel 是推薦的部署方式。整個流程在網頁上完成，不需要自�
 
 ### 設定根目錄
 
-在專案設定頁將 `Root Directory` 設為 `apps/web`。Web 應用程式和它的 `vercel.json` 都在這個目錄中。
+On the project configuration page, set `Root Directory` to `apps/web`. 在專案設定頁將 `Root Directory` 設為 `apps/web`。Web 應用程式和它的 `vercel.json` 都在這個目錄中。
 
 </Step>
 <Step>
 
-### 新增環境變數
+### Add environment variables
 
-展開 `Environment Variables`，新增 `UPTIME_KUMA_URLS`，值為 Uptime Kuma 狀態頁面的完整網址。多個狀態頁面用 `|` 分隔。
+展開 `Environment Variables`，新增 `UPTIME_KUMA_URLS`，值為 Uptime Kuma 狀態頁面的完整網址。多個狀態頁面用 `|` 分隔。 Use the full URL of the Uptime Kuma status page as the value. Separate multiple status pages with `|`.
 
 ![新增環境變數](../../../../../docs/vercel-deploy.png)
 
 <Callout type="warn">
-  必須設定 `UPTIME_KUMA_URLS`（推薦）或舊版的 `UPTIME_KUMA_BASE_URL` 加 `PAGE_ID`。兩者都沒有設定，或者網址中沒有 `/status/<頁面 ID>` 時，`generate` 指令碼報錯退出，Vercel 建置失敗。其他變數見[環境變數](../configuration/environment.mdx)。
+  必須設定 `UPTIME_KUMA_URLS`（推薦）或舊版的 `UPTIME_KUMA_BASE_URL` 加 `PAGE_ID`。兩者都沒有設定，或者網址中沒有 `/status/\<頁面 ID>` 時，`generate` 指令碼報錯退出，Vercel 建置失敗。其他變數見[環境變數](../configuration/environment.mdx)。 If neither is set, or a URL has no `/status/\<page ID>` part, the `generate` script
+  stops with an error and the Vercel build fails. For the other variables, see
+  [Environment Variables](../configuration/environment.mdx).
 </Callout>
 
 </Step>
@@ -54,14 +55,14 @@ Vercel 是推薦的部署方式。整個流程在網頁上完成，不需要自�
 
 ### 部署
 
-點擊 `Deploy`。
+Click `Deploy`.
 
 </Step>
 </Steps>
 
 ## 修改環境變數
 
-Vercel 在建置時執行 `generate` 指令碼，將環境變數和狀態頁面資訊寫入產生的設定。在 Vercel 修改環境變數後，重新部署專案才會生效。
+Vercel runs the `generate` script during the build. The script writes the environment variables and the status page data into the generated configuration. After you change an environment variable on Vercel, redeploy the project to apply it.
 
 ## 同步上游更新
 
@@ -72,7 +73,7 @@ Vercel 在建置時執行 `generate` 指令碼，將環境變數和狀態頁面�
 
 `apps/web/vercel.json` 為首頁 `/` 設定以下回應標頭：
 
-| 回應標頭                 | 值                                                |
+| Header                   | 值                                                 |
 | ------------------------ | ------------------------------------------------- |
 | `Cache-Control`          | `public, max-age=300, stale-while-revalidate=300` |
 | `X-XSS-Protection`       | `1; mode=block`                                   |

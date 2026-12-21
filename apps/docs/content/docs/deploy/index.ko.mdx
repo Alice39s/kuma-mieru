@@ -4,52 +4,22 @@ description: 각 배포 방식의 지원 상태와 설정 적용 시점을 비�
 icon: Rocket
 ---
 
-## 배포 전 준비
+## Before you deploy
 
-- Uptime Kuma 상태 페이지의 전체 URL을 준비합니다. 예시: `https://example.kuma-mieru.invalid/status/default`.
-- Uptime Kuma의 표시 시간대를 UTC+0으로 설정합니다.
+* Uptime Kuma 상태 페이지의 전체 URL을 준비합니다. 예시: `https://example.kuma-mieru.invalid/status/default`.
+* Uptime Kuma의 표시 시간대를 UTC+0으로 설정합니다.
 
 절차는 [Uptime Kuma 연결](../configuration/uptime-kuma.mdx)을 참고하세요.
 
 ## 배포 방식
 
 <Cards>
-  <Card
-    title="Vercel"
-    description="권장. 저장소를 포크해 브라우저에서 가져옵니다. 별도 서버가 필요하지 않습니다."
-    href="./vercel.mdx"
-    icon={<Triangle />}
-  />
-  <Card
-    title="Netlify"
-    description="Deploy 버튼으로 배포하거나 포크한 저장소를 가져옵니다."
-    href="./netlify.mdx"
-    icon={<Globe />}
-  />
-  <Card
-    title="EdgeOne Pages"
-    description="포크한 저장소를 가져오고 Next.js 프레임워크 프리셋을 선택합니다."
-    href="./edgeone.mdx"
-    icon={<Zap />}
-  />
-  <Card
-    title="Cloudflare Workers"
-    description="아직 지원하지 않습니다. 저장소에 포함된 Cloudflare 설정을 안내합니다."
-    href="./cloudflare.mdx"
-    icon={<Cloud />}
-  />
-  <Card
-    title="Docker"
-    description="베타. 자체 서버에서 GHCR 이미지를 실행합니다."
-    href="./docker.mdx"
-    icon={<Container />}
-  />
-  <Card
-    title="소스 직접 실행"
-    description="Bun으로 개발 서버를 띄우거나 프로덕션 버전을 빌드합니다."
-    href="./source.mdx"
-    icon={<Terminal />}
-  />
+  <Card title="Vercel" description="권장. 저장소를 포크해 브라우저에서 가져옵니다. 별도 서버가 필요하지 않습니다." href="./vercel.mdx" icon={<Triangle />} />
+  <Card title="Netlify" description="Deploy 버튼으로 배포하거나 포크한 저장소를 가져옵니다." href="./netlify.mdx" icon={<Globe />} />
+  <Card title="EdgeOne Pages" description="포크한 저장소를 가져오고 Next.js 프레임워크 프리셋을 선택합니다." href="./edgeone.mdx" icon={<Zap />} />
+  <Card title="Cloudflare Workers" description="아직 지원하지 않습니다. 저장소에 포함된 Cloudflare 설정을 안내합니다." href="./cloudflare.mdx" icon={<Cloud />} />
+  <Card title="Docker" description="베타. 자체 서버에서 GHCR 이미지를 실행합니다." href="./docker.mdx" icon={<Container />} />
+  <Card title="소스 직접 실행" description="Bun으로 개발 서버를 띄우거나 프로덕션 버전을 빌드합니다." href="./source.mdx" icon={<Terminal />} />
 </Cards>
 
 ## 플랫폼 루트 디렉터리
@@ -58,12 +28,12 @@ icon: Rocket
 
 ## 설정이 적용되는 시점
 
-웹 애플리케이션은 `generate` 스크립트로 설정을 생성합니다. 이 스크립트는 환경 변수를 읽고 각 상태 페이지에 요청해 제목, 설명, 아이콘을 가져온 뒤 `apps/web/config/generated-config.json`에 저장합니다. 배포 방식마다 이 스크립트가 실행되는 시점이 다르므로 환경 변수를 변경한 뒤 해야 하는 작업도 다릅니다.
+웹 애플리케이션은 `generate` 스크립트로 설정을 생성합니다. 이 스크립트는 환경 변수를 읽고 각 상태 페이지에 요청해 제목, 설명, 아이콘을 가져온 뒤 `apps/web/config/generated-config.json`에 저장합니다. Each deployment method runs this script at a different time. 배포 방식마다 이 스크립트가 실행되는 시점이 다르므로 환경 변수를 변경한 뒤 해야 하는 작업도 다릅니다.
 
-| 배포 방식                      | 설정 생성 시점                                          | 변수 변경 후 조치 |
-| ------------------------------ | ------------------------------------------------------- | ----------------- |
-| Vercel, Netlify, EdgeOne Pages | 플랫폼 빌드 중                                          | 다시 배포         |
-| Docker                         | 컨테이너 시작 시                                        | 컨테이너 재생성   |
-| 소스 직접 실행                 | `bun run dev`, `bun run build`, `bun run start` 실행 시 | 명령 다시 실행    |
+| 배포 방식                          | 설정 생성 시점                                             | 변수 변경 후 조치 |
+| ------------------------------ | ---------------------------------------------------- | ---------- |
+| Vercel, Netlify, EdgeOne Pages | 플랫폼 빌드 중                                             | 다시 배포      |
+| Docker                         | 컨테이너 시작 시                                            | 컨테이너 재생성   |
+| 소스 직접 실행                       | `bun run dev`, `bun run build`, `bun run start` 실행 시 | 명령 다시 실행   |
 
 일부 변수는 다른 시점에 적용됩니다. 자세한 내용은 [환경 변수](../configuration/environment.mdx)를 참고하세요.

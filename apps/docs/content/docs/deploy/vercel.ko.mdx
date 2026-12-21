@@ -40,13 +40,13 @@ Vercel은 가장 권장하는 배포 방식입니다. 모든 과정을 브라우
 
 ### 환경 변수 추가
 
-`Environment Variables`를 펼쳐 `UPTIME_KUMA_URLS`를 추가합니다. 값으로 Uptime Kuma 상태 페이지의 전체 URL을 입력하며, 여러 상태 페이지는 `|`로 구분합니다.
+`Environment Variables`를 펼쳐 `UPTIME_KUMA_URLS`를 추가합니다. 값으로 Uptime Kuma 상태 페이지의 전체 URL을 입력하며, 여러 상태 페이지는 `|`로 구분합니다. Separate multiple status pages with `|`.
 
 ![환경 변수 추가](../../../../../docs/vercel-deploy.png)
 
 <Callout type="warn">
   `UPTIME_KUMA_URLS`(권장) 또는 이전 방식의 `UPTIME_KUMA_BASE_URL`과 `PAGE_ID` 조합 중 하나를
-  반드시 설정해야 합니다. 둘 다 없거나 URL에 `/status/<page ID>` 부분이 없으면 `generate` 스크립트가
+  반드시 설정해야 합니다. 둘 다 없거나 URL에 `/status/\<page ID>` 부분이 없으면 `generate` 스크립트가
   오류를 내며 Vercel 빌드가 실패합니다. 다른 변수는
   [환경 변수](../configuration/environment.mdx)를 참고하세요.
 </Callout>
@@ -63,7 +63,7 @@ Vercel은 가장 권장하는 배포 방식입니다. 모든 과정을 브라우
 
 ## 환경 변수 변경
 
-Vercel은 빌드 중에 `generate` 스크립트를 실행해 환경 변수와 상태 페이지 데이터를 생성된 설정 파일에 기록합니다. Vercel에서 환경 변수를 바꾼 뒤에는 프로젝트를 다시 배포해야 적용됩니다.
+Vercel runs the `generate` script during the build. Vercel은 빌드 중에 `generate` 스크립트를 실행해 환경 변수와 상태 페이지 데이터를 생성된 설정 파일에 기록합니다. Vercel에서 환경 변수를 바꾼 뒤에는 프로젝트를 다시 배포해야 적용됩니다.
 
 ## 업스트림 업데이트 동기화
 
@@ -74,7 +74,7 @@ Vercel은 빌드 중에 `generate` 스크립트를 실행해 환경 변수와 �
 
 `apps/web/vercel.json`은 홈 페이지 `/`에 다음 응답 헤더를 설정합니다.
 
-| 헤더                     | 값                                                |
+| 헤더                       | 값                                                 |
 | ------------------------ | ------------------------------------------------- |
 | `Cache-Control`          | `public, max-age=300, stale-while-revalidate=300` |
 | `X-XSS-Protection`       | `1; mode=block`                                   |

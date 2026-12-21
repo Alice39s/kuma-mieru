@@ -13,12 +13,12 @@ Kuma Mieru는 Next.js 16, TypeScript, Recharts로 만든 Uptime Kuma용 서드�
 
 ## 주요 기능
 
-- 상태가 실시간으로 갱신되며 페이지가 자동으로 새로고침됩니다.
-- HeroUI 컴포넌트를 사용해 다양한 화면 크기에 맞게 표시됩니다.
-- Recharts 기반의 대화형 그래프로 각 노드의 응답 시간과 상태를 보여줍니다.
-- 다크, 라이트, 시스템의 세 가지 테마를 지원합니다.
-- Uptime Kuma 상태 페이지의 장애 공지와 상태 이벤트를 함께 표시합니다.
-- 하나의 Kuma Mieru 인스턴스에 여러 상태 페이지를 표시할 수 있으며, 각 페이지는 서로 다른 Uptime Kuma 인스턴스에 있어도 됩니다.
+* 상태가 실시간으로 갱신되며 페이지가 자동으로 새로고침됩니다.
+* HeroUI 컴포넌트를 사용해 다양한 화면 크기에 맞게 표시됩니다.
+* Recharts 기반의 대화형 그래프로 각 노드의 응답 시간과 상태를 보여줍니다.
+* 다크, 라이트, 시스템의 세 가지 테마를 지원합니다.
+* Uptime Kuma 상태 페이지의 장애 공지와 상태 이벤트를 함께 표시합니다.
+* One Kuma Mieru instance can show multiple status pages. 하나의 Kuma Mieru 인스턴스에 여러 상태 페이지를 표시할 수 있으며, 각 페이지는 서로 다른 Uptime Kuma 인스턴스에 있어도 됩니다.
 
 ## 스크린샷
 
@@ -37,39 +37,19 @@ Kuma Mieru는 Next.js 16, TypeScript, Recharts로 만든 Uptime Kuma용 서드�
 
 ## 기술 스택
 
-| 용도            | 기술                    |
-| --------------- | ----------------------- |
-| 프레임워크      | Next.js 16, React 19    |
-| 언어            | TypeScript              |
-| 그래프          | Recharts                |
-| 컴포넌트/스타일 | HeroUI, Tailwind CSS v4 |
-| 패키지 매니저   | Bun                     |
+| Purpose               | 기술                      |
+| --------------------- | ----------------------- |
+| 프레임워크                 | Next.js 16, React 19    |
+| 언어                    | TypeScript              |
+| 그래프                   | Recharts                |
+| Components and styles | HeroUI, Tailwind CSS v4 |
+| 패키지 매니저               | Bun                     |
 
 ## 다음 단계
 
 <Cards>
-  <Card
-    title="배포 방식 선택"
-    description="Vercel, Netlify, EdgeOne Pages, Docker, 소스 직접 실행을 비교합니다."
-    href="./deploy/index.mdx"
-    icon={<Rocket />}
-  />
-  <Card
-    title="Uptime Kuma 연결"
-    description="상태 페이지를 만들고 표시 시간대를 설정한 뒤 상태 페이지 URL을 확인합니다."
-    href="./configuration/uptime-kuma.mdx"
-    icon={<Link />}
-  />
-  <Card
-    title="환경 변수"
-    description="전체 환경 변수와 기본값, 변경 사항이 적용되는 시점을 확인합니다."
-    href="./configuration/environment.mdx"
-    icon={<Settings2 />}
-  />
-  <Card
-    title="자주 묻는 질문"
-    description="시간 오차, 설정 미적용, iframe 임베드 등의 해결 방법을 확인합니다."
-    href="./guides/faq.mdx"
-    icon={<CircleHelp />}
-  />
+  <Card title="배포 방식 선택" description="Vercel, Netlify, EdgeOne Pages, Docker, 소스 직접 실행을 비교합니다." href="./deploy/index.mdx" icon={<Rocket />} />
+  <Card title="Uptime Kuma 연결" description="상태 페이지를 만들고 표시 시간대를 설정한 뒤 상태 페이지 URL을 확인합니다." href="./configuration/uptime-kuma.mdx" icon={<Link />} />
+  <Card title="환경 변수" description="전체 환경 변수와 기본값, 변경 사항이 적용되는 시점을 확인합니다." href="./configuration/environment.mdx" icon={<Settings2 />} />
+  <Card title="자주 묻는 질문" description="Fix time offsets, configuration changes that do not apply, iframe embedding and more." href="./guides/faq.mdx" icon={<CircleHelp />} />
 </Cards>

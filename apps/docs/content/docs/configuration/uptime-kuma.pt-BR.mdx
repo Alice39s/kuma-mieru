@@ -6,9 +6,7 @@ icon: Link
 
 <Callout type="info" title="Requisito da versão">
   Kuma Mieru é testado e compatível com a última versão estável do Uptime Kuma (v1.23.0 e
-  posterior). Se sua versão for mais antiga, atualize para v1.23.0 ou posterior conforme descrito no
-  [guia de atualização do Uptime
-  Kuma](https://github.com/louislam/uptime-kuma/wiki/%F0%9F%86%99-How-to-Update). Faça o backup de
+  posterior). Se sua versão for mais antiga, atualize para v1.23.0 ou posterior conforme descrito no [guia de atualização do Uptime Kuma](https://github.com/louislam/uptime-kuma/wiki/%F0%9F%86%99-How-to-Update). Faça o backup de
   seus dados antes de atualizar.
 </Callout>
 
@@ -72,8 +70,8 @@ Separe as múltiplas URLs com `|`. As páginas de status podem vir de diferentes
 UPTIME_KUMA_URLS=https://example.kuma-mieru.invalid/status/default|https://status.kuma-mieru.invalid/status/secondary
 ```
 
-- O primeiro URL é a página padrão.
-- Cada ID da página deve ser único em todas as instâncias. Se duas instâncias tiverem uma página de status com a página ID `default`, A geração de configuração falhou com um erro que começa com `Duplicate page id "default"`. Dê à página de status em uma das instâncias um ID de página diferente.
+* O primeiro URL é a página padrão.
+* Cada ID da página deve ser único em todas as instâncias. Se duas instâncias tiverem uma página de status com a página ID `default`, A geração de configuração falhou com um erro que começa com `Duplicate page id "default"`. Dê à página de status em uma das instâncias um ID de página diferente.
 
 ## Como o Kuma Mieru lê os dados
 
@@ -92,7 +90,7 @@ sequenceDiagram
   S-->>B: Page
 ```
 
-- O script `generate` é executado durante o build ou quando o contêiner inicia. Para os detalhes, consulte [Escolher um método de implantação](../deploy/index.mdx). Se o script não puder alcançar Uptime Kuma, o título, a descrição e o ícone vêm das variáveis de ambiente ou dos padrões.
-- O servidor Kuma Mieru solicita os dados de monitoramento do Uptime Kuma em tempo de execução. Assim, o ambiente que roda o Kuma Mieru deve ser capaz de alcançar a URL da página de status.
-- Se Uptime Kuma utiliza um certificado auto-assinado, consulte [ALLOW_INSECURE_TLS](./environment.mdx#allow_insecure_tls). Essa variável se aplica aos pedidos de execução do servidor. Isso não se aplica às solicitações do script `generate` que lêem os metadados da página de status. Com um certificado auto-assinado, essa etapa falha e o título, descrição e ícone vem das variáveis de ambiente ou dos padrões.
-- Você também definiu o tempo limite e a contagem de tentativas dos pedidos do servidor de tempo de execução em [Variáveis de ambiente](./environment.mdx).
+* O script `generate` é executado durante o build ou quando o contêiner inicia. Para os detalhes, consulte [Escolher um método de implantação](../deploy/index.mdx). Se o script não puder alcançar Uptime Kuma, o título, a descrição e o ícone vêm das variáveis de ambiente ou dos padrões.
+* O servidor Kuma Mieru solicita os dados de monitoramento do Uptime Kuma em tempo de execução. Assim, o ambiente que roda o Kuma Mieru deve ser capaz de alcançar a URL da página de status.
+* Se Uptime Kuma utiliza um certificado auto-assinado, consulte [ALLOW_INSECURE_TLS](./environment.mdx#allow_insecure_tls). Essa variável se aplica aos pedidos de execução do servidor. Isso não se aplica às solicitações do script `generate` que lêem os metadados da página de status. Com um certificado auto-assinado, essa etapa falha e o título, descrição e ícone vem das variáveis de ambiente ou dos padrões.
+* Você também definiu o tempo limite e a contagem de tentativas dos pedidos do servidor de tempo de execução em [Variáveis de ambiente](./environment.mdx).

@@ -37,8 +37,8 @@ Le modèle des variables est `apps/web/.env.example`. Lorsque vous définissez l
 
 Les plates-formes d'hébergement exécutent le script `generate` pendant la compilation. Un conteneur Docker l'exécute chaque fois qu'il démarre. Ceci :
 
-- Après avoir modifié une variable sur les pages Vercel, Netlify ou EdgeOne , redéployer.
-- Après avoir édité `.env` pour Docker Compose, exécutez `docker compose up -d --force-recreate`. Le conteneur lit ensuite à nouveau les variables d'environnement.
+* Après avoir modifié une variable sur les pages Vercel, Netlify ou EdgeOne , redéployer.
+* Après avoir édité `.env` pour Docker Compose, exécutez `docker compose up -d --force-recreate`. Le conteneur lit ensuite à nouveau les variables d'environnement.
 
 ## Liste des variables
 
@@ -74,10 +74,10 @@ Pour les noms hérités qui commencent par `FEATURE_`, voir [Noms de variables h
 
 Ceci est le formulaire recommandé. La valeur est une ou plusieurs URL de la page de statut complet :
 
-- Chaque URL a le format `https://\<host>/status/\<page ID>`. La partie avant `/status/` est l'URL de base de Uptime Kuma, et peut inclure un préfixe de chemin. Le segment après `/status/` est l'ID de la page.
-- Séparez les URLs multiples par `|`. Les URLs peuvent provenir de différentes instances Kuma de Uptime. La première URL est la page par défaut.
-- Chaque identifiant de page doit être unique dans toutes les instances. Si le même identifiant de page apparaît sous deux URL de base différentes, la génération de la configuration échoue.
-- Lorsque `UPTIME_KUMA_URLS` est défini, Kuma Mieru ignore `UPTIME_KUMA_BASE_URL` et `PAGE_ID`.
+* Chaque URL a le format `https://\<host>/status/\<page ID>`. La partie avant `/status/` est l'URL de base de Uptime Kuma, et peut inclure un préfixe de chemin. Le segment après `/status/` est l'ID de la page.
+* Séparez les URLs multiples par `|`. Les URLs peuvent provenir de différentes instances Kuma de Uptime. La première URL est la page par défaut.
+* Chaque identifiant de page doit être unique dans toutes les instances. Si le même identifiant de page apparaît sous deux URL de base différentes, la génération de la configuration échoue.
+* Lorsque `UPTIME_KUMA_URLS` est défini, Kuma Mieru ignore `UPTIME_KUMA_BASE_URL` et `PAGE_ID`.
 
 Pour des exemples de la façon dont Kuma Mieru analyse une URL, voir [Connect Uptime Kuma](./uptime-kuma.mdx).
 
@@ -132,10 +132,10 @@ Kuma Mieru proxies icônes personnalisées via `/api/icon?pageId=\<page ID>`. Po
 Pour un `pageId` inconnu, le proxy renvoie l'icône de la page par défaut avec `no-store` pour empêcher le navigateur et la mise en cache CDN. Si la requête amont échoue, le type de réponse est en dehors de `image/*` ou si l'image dépasse 2 Mio, le proxy retourne l'icône d'ours intégrée `/kuma/brand.svg`.
 
 <Callout type="info" title="Titre, description et icône dans le modèle">
-  Le modèle `apps/web/.env.example` contient les lignes `KUMA_MIERU_TITLE`, `KUMA_MIERU_DESCRIPTION`
-  et `KUMA_MIERU_ICON`. Ils remplacent le titre, la description et l'icône de la page d'état. Pour
-  conserver les valeurs de la page d'état, supprimez ces trois lignes. Pour les valeurs dans Docker,
-  voir [Docker](../deploy/docker.mdx).
+  Le modèle `apps/web/.env.example` contient les lignes `KUMA_MIERU_TITLE`,
+  `KUMA_MIERU_DESCRIPTION` et `KUMA_MIERU_ICON`. Ils remplacent le titre, la description et l'icône de
+  la page d'état. Pour conserver les valeurs de la page d'état, supprimez ces trois lignes. Pour les valeurs
+  dans Docker, voir [Docker](../deploy/docker.mdx).
 </Callout>
 
 ### Boutons
@@ -233,8 +233,8 @@ ALLOW_EMBEDDING=https://example.com
 ```
 
 <Callout type="warn">
-  Avec `true`, n'importe quel site peut intégrer votre tableau de bord. Ceci peut permettre des
-  attaques de coup de clic. When possible, list the allowed origins.
+  Avec `true`, n'importe quel site peut intégrer votre tableau de bord. Ceci peut permettre des attaques de coup de clic. When
+  possible, list the allowed origins.
 </Callout>
 
 ### STRICT_IMAGE_REMOTE_PATTERNS
@@ -247,9 +247,8 @@ Contrôle les domaines d'image distants que `next/image` peut charger. Elle s'ap
 | `true`  | Permet uniquement les domaines générés par le script `generate-image-domains` : les domaines des URL de base de Uptime Kuma et le domaine de `KUMA_MIERU_ICON` |
 
 <Callout type="warn">
-  La valeur par défaut relâche les restrictions de domaine d'images distantes. Cela empêche les
-  échecs d'image lorsque les points de terminaison d'exécution Docker changent. Dans les
-  environnements à haute sécurité, définissez `STRICT_IMAGE_REMOTE_PATTERNS=true` lorsque vous
-  construisez votre propre image. L'étape de construction doit être en mesure de générer la liste
-  complète des autorisations de domaine.
+  La valeur par défaut relâche les restrictions de domaine d'images distantes. Cela empêche les échecs d'image lorsque les points de terminaison d'exécution
+  Docker changent. Dans les environnements à haute sécurité, définissez
+  `STRICT_IMAGE_REMOTE_PATTERNS=true` lorsque vous construisez votre propre image. L'étape de construction doit être en mesure de
+  générer la liste complète des autorisations de domaine.
 </Callout>

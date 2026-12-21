@@ -2,5 +2,8 @@
   "title": "Configuration",
   "icon": "Settings2",
   "defaultOpen": true,
-  "pages": ["environment", "uptime-kuma"]
+  "pages": [
+    "environment",
+    "uptime-kuma"
+  ]
 }

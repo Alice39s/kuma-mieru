@@ -18,145 +18,146 @@ UPTIME_KUMA_URLS=https://example.kuma-mieru.invalid/status/test1
 UPTIME_KUMA_URLS=https://example.kuma-mieru.invalid/status/test1|https://example.kuma-mieru.invalid/status/test2
 ```
 
-變數範本是 `apps/web/.env.example`。各部署方式的設定位置：
+變數範本是 `apps/web/.env.example`。各部署方式的設定位置： Where you set the variables depends on the deployment method:
 
-| 部署方式                       | 設定位置                              |
-| ------------------------------ | ------------------------------------- |
-| Vercel、Netlify、EdgeOne Pages | 平台控制台中的環境變數設定            |
-| Docker Compose                 | 儲存庫根目錄的 `.env`                 |
-| docker run                     | `-e` 參數，或 `--env-file` 指定的檔案 |
-| 從原始碼執行                   | `apps/web/.env`                       |
+| 部署方式                         | 設定位置                          |
+| ---------------------------- | ----------------------------- |
+| Vercel、Netlify、EdgeOne Pages | 平台控制台中的環境變數設定                 |
+| Docker Compose               | `.env` in the repository root |
+| docker run                   | `-e` 參數，或 `--env-file` 指定的檔案  |
+| Run from source              | `apps/web/.env`               |
 
-## 生效時機
+## When variables apply
 
-| 變數                                                                               | 讀取時機                                                                                                                    |
-| ---------------------------------------------------------------------------------- | --------------------------------------------------------------------------------------------------------------------------- |
-| `UPTIME_KUMA_URLS`、`UPTIME_KUMA_BASE_URL`、`PAGE_ID`、`KUMA_MIERU_*`、`FEATURE_*` | `generate` 指令碼執行時。結果寫入 `apps/web/config/generated-config.json` 和 `apps/web/config/generated/image-domains.json` |
-| `STRICT_IMAGE_REMOTE_PATTERNS`、`NEXT_PUBLIC_ERROR_PAGE_DEV_MODE`                  | `next build` 建置時                                                                                                         |
-| `ALLOW_EMBEDDING`、`UPSTREAM_CACHE_TTL_MS`、`REQUEST_*`、`ALLOW_INSECURE_TLS`      | 服務執行時                                                                                                                  |
+| 變數                                                                             | Read                                                                                                                                             |
+| ------------------------------------------------------------------------------ | ------------------------------------------------------------------------------------------------------------------------------------------------ |
+| `UPTIME_KUMA_URLS`、`UPTIME_KUMA_BASE_URL`、`PAGE_ID`、`KUMA_MIERU_*`、`FEATURE_*` | When the `generate` script runs. `generate` 指令碼執行時。結果寫入 `apps/web/config/generated-config.json` 和 `apps/web/config/generated/image-domains.json` |
+| `STRICT_IMAGE_REMOTE_PATTERNS`、`NEXT_PUBLIC_ERROR_PAGE_DEV_MODE`               | `next build` 建置時                                                                                                                                 |
+| `ALLOW_EMBEDDING`、`UPSTREAM_CACHE_TTL_MS`、`REQUEST_*`、`ALLOW_INSECURE_TLS`     | While the server runs                                                                                                                            |
 
-`generate` 指令碼在託管平台的建置階段執行，在 Docker 容器中每次啟動時執行。所以：
+Hosting platforms run the `generate` script during the build. A Docker container runs it each time it starts. Thus:
 
-- 在 Vercel、Netlify 或 EdgeOne Pages 修改任何變數後，需要重新部署。
-- 在 Docker Compose 中修改 `.env` 後，執行 `docker compose up -d --force-recreate`，讓容器重新讀取環境變數。
+* 在 Vercel、Netlify 或 EdgeOne Pages 修改任何變數後，需要重新部署。
+* 在 Docker Compose 中修改 `.env` 後，執行 `docker compose up -d --force-recreate`，讓容器重新讀取環境變數。 The container then reads the environment variables again.
 
-## 變數一覽
+## Variable list
 
-| 變數                              | 必填 | 預設值         | 說明                                                                            |
-| --------------------------------- | ---- | -------------- | ------------------------------------------------------------------------------- |
-| `UPTIME_KUMA_URLS`                | 是\* | 無             | 推薦。一個或多個完整的狀態頁面網址，可以來自不同的 Uptime Kuma 執行個體         |
-| `UPTIME_KUMA_BASE_URL`            | 是\* | 無             | 相容舊版。Uptime Kuma 執行個體的基礎網址，只在未設定 `UPTIME_KUMA_URLS` 時使用  |
-| `PAGE_ID`                         | 是\* | 無             | 相容舊版。狀態頁面 ID，多個 ID 用逗號分隔，只在未設定 `UPTIME_KUMA_URLS` 時使用 |
-| `KUMA_MIERU_TITLE`                | 否   | 狀態頁面的標題 | 瀏覽器分頁的標題                                                                |
-| `KUMA_MIERU_DESCRIPTION`          | 否   | 狀態頁面的描述 | 頁面的描述中繼資料                                                              |
-| `KUMA_MIERU_ICON`                 | 否   | 狀態頁面的圖示 | 頁面圖示，必須來自狀態頁面所在的 Uptime Kuma 執行個體                           |
-| `KUMA_MIERU_EDIT_THIS_PAGE`       | 否   | `false`        | 是否顯示 Edit This Page 按鈕                                                    |
-| `KUMA_MIERU_SHOW_STAR_BUTTON`     | 否   | `true`         | 是否顯示 Star on GitHub 按鈕                                                    |
-| `KUMA_MIERU_SHOW_NETLIFY_BADGE`   | 否   | `false`        | 是否在狀態頁面頁尾顯示 Netlify 連結                                             |
-| `ALLOW_INSECURE_TLS`              | 否   | `false`        | 伺服器端執行時請求 Uptime Kuma 是否略過 HTTPS 憑證驗證                          |
-| `REQUEST_TIMEOUT_MS`              | 否   | `8000`         | 伺服器端執行時請求的逾時時間，單位毫秒                                          |
-| `REQUEST_MAX_RESPONSE_BYTES`      | 否   | `0`            | 狀態頁面或心跳資料的單次回應上限，按解壓後的位元組數計算，0 表示不設上限        |
-| `REQUEST_RETRY_MAX`               | 否   | `3`            | 伺服器端執行時請求的最大重試次數                                                |
-| `REQUEST_RETRY_DELAY_MS`          | 否   | `500`          | 伺服器端執行時請求重試的基礎間隔，單位毫秒                                      |
-| `UPSTREAM_CACHE_TTL_MS`           | 否   | `15000`        | 伺服器端快取狀態頁面和心跳資料的有效期，單位毫秒                                |
-| `SSR_STRICT_MODE`                 | 否   | `false`        | 只驗證取值，不改變頁面行為                                                      |
-| `NEXT_PUBLIC_ERROR_PAGE_DEV_MODE` | 否   | `false`        | 是否在全域錯誤頁顯示完整堆疊，建置時寫入                                        |
-| `ALLOW_EMBEDDING`                 | 否   | `false`        | 是否允許其他網站用 iframe 嵌入                                                  |
-| `STRICT_IMAGE_REMOTE_PATTERNS`    | 否   | `false`        | 是否只允許白名單中的遠端圖片網域                                                |
+| 變數                                | 必填  | Default                  | Description                                                                                                  |
+| --------------------------------- | --- | ------------------------ | ------------------------------------------------------------------------------------------------------------ |
+| `UPTIME_KUMA_URLS`                | 是\* | 無                        | Recommended. One or more full status page URLs. They can come from different Uptime Kuma instances           |
+| `UPTIME_KUMA_BASE_URL`            | 是\* | 無                        | Legacy. 相容舊版。Uptime Kuma 執行個體的基礎網址，只在未設定 `UPTIME_KUMA_URLS` 時使用 Used only when `UPTIME_KUMA_URLS` is not set |
+| `PAGE_ID`                         | 是\* | 無                        | Legacy. Status page IDs, separated by commas. Used only when `UPTIME_KUMA_URLS` is not set                   |
+| `KUMA_MIERU_TITLE`                | 否   | Title of the status page | Title of the browser tab                                                                                     |
+| `KUMA_MIERU_DESCRIPTION`          | 否   | 狀態頁面的描述                  | 頁面的描述中繼資料                                                                                                    |
+| `KUMA_MIERU_ICON`                 | 否   | Icon of the status page  | Page icon. 頁面圖示，必須來自狀態頁面所在的 Uptime Kuma 執行個體                                                                 |
+| `KUMA_MIERU_EDIT_THIS_PAGE`       | 否   | `false`                  | 是否顯示 Edit This Page 按鈕                                                                                       |
+| `KUMA_MIERU_SHOW_STAR_BUTTON`     | 否   | `true`                   | 是否顯示 Star on GitHub 按鈕                                                                                       |
+| `KUMA_MIERU_SHOW_NETLIFY_BADGE`   | 否   | `false`                  | 是否在狀態頁面頁尾顯示 Netlify 連結                                                                                       |
+| `ALLOW_INSECURE_TLS`              | 否   | `false`                  | 伺服器端執行時請求 Uptime Kuma 是否略過 HTTPS 憑證驗證                                                                        |
+| `REQUEST_TIMEOUT_MS`              | 否   | `8000`                   | 伺服器端執行時請求的逾時時間，單位毫秒                                                                                          |
+| `REQUEST_MAX_RESPONSE_BYTES`      | 否   | `0`                      | Maximum decoded size of each status page or heartbeat response in bytes. Zero disables this limit.           |
+| `REQUEST_RETRY_MAX`               | 否   | `3`                      | 伺服器端執行時請求的最大重試次數                                                                                             |
+| `REQUEST_RETRY_DELAY_MS`          | 否   | `500`                    | 伺服器端執行時請求重試的基礎間隔，單位毫秒                                                                                        |
+| `UPSTREAM_CACHE_TTL_MS`           | 否   | `15000`                  | 伺服器端快取狀態頁面和心跳資料的有效期，單位毫秒                                                                                     |
+| `SSR_STRICT_MODE`                 | 否   | `false`                  | Only the value is validated. It does not change the page behavior                                            |
+| `NEXT_PUBLIC_ERROR_PAGE_DEV_MODE` | 否   | `false`                  | Show the full stack trace on the global error page. Written at build time                                    |
+| `ALLOW_EMBEDDING`                 | 否   | `false`                  | 是否允許其他網站用 iframe 嵌入                                                                                          |
+| `STRICT_IMAGE_REMOTE_PATTERNS`    | 否   | `false`                  | 是否只允許白名單中的遠端圖片網域                                                                                             |
 
-\* `UPTIME_KUMA_URLS` 與 `UPTIME_KUMA_BASE_URL` 加 `PAGE_ID` 二選一。兩者都設定時，使用 `UPTIME_KUMA_URLS`。兩者都沒有設定時，`generate` 指令碼報錯退出。
+\* `UPTIME_KUMA_URLS` 與 `UPTIME_KUMA_BASE_URL` 加 `PAGE_ID` 二選一。兩者都設定時，使用 `UPTIME_KUMA_URLS`。兩者都沒有設定時，`generate` 指令碼報錯退出。 If you set both, Kuma Mieru uses `UPTIME_KUMA_URLS`. If you set neither, the `generate` script stops with an error.
 
-`FEATURE_*` 開頭的舊變數名稱見[舊變數名稱](#舊變數名稱)。Docker 映像檔為部分變數內建了預設值，使用儲存庫的 `docker-compose.yml` 時 `.env` 中缺少的變數會以空值傳入，見 [Docker](../deploy/docker.mdx)。
+For the legacy names that start with `FEATURE_`, see [Legacy variable names](#legacy-variable-names). The Docker image has built-in defaults for some variables. With the `docker-compose.yml` of the repository, variables that are missing from `.env` go to the container as empty values. See [Docker](../deploy/docker.mdx).
 
 ## 狀態頁面位址
 
 ### UPTIME_KUMA_URLS
 
-推薦的寫法，值是一個或多個完整的狀態頁面網址：
+This is the recommended form. The value is one or more full status page URLs:
 
-- 每個網址的格式是 `https://<主機>/status/<頁面 ID>`。`/status/` 前面的部分是 Uptime Kuma 的基礎網址，可以帶路徑前置詞。後面的一段是頁面 ID。
-- 多個網址用 `|` 分隔，可以來自不同的 Uptime Kuma 執行個體。第一個網址是預設頁面。
-- 頁面 ID 在所有執行個體之間必須唯一。同一個頁面 ID 出現在兩個不同的基礎網址下時，設定產生失敗。
-- 設定了 `UPTIME_KUMA_URLS` 後，`UPTIME_KUMA_BASE_URL` 和 `PAGE_ID` 會被忽略。
+* Each URL has the format `https://\<host>/status/\<page ID>`. 每個網址的格式是 `https://\<主機>/status/\<頁面 ID>`。`/status/` 前面的部分是 Uptime Kuma 的基礎網址，可以帶路徑前置詞。後面的一段是頁面 ID。 The segment after `/status/` is the page ID.
+* Separate multiple URLs with `|`. 多個網址用 `|` 分隔，可以來自不同的 Uptime Kuma 執行個體。第一個網址是預設頁面。 The first URL is the default page.
+* Each page ID must be unique across all instances. If the same page ID appears under two different base URLs, configuration generation fails.
+* 設定了 `UPTIME_KUMA_URLS` 後，`UPTIME_KUMA_BASE_URL` 和 `PAGE_ID` 會被忽略。
 
 網址的解析範例見[連接 Uptime Kuma](./uptime-kuma.mdx)。
 
 ### UPTIME_KUMA_BASE_URL 和 PAGE_ID
 
-相容舊版的寫法，只在沒有設定 `UPTIME_KUMA_URLS` 時使用。所有狀態頁面都來自同一個 Uptime Kuma 執行個體：
+This is the legacy form. 相容舊版的寫法，只在沒有設定 `UPTIME_KUMA_URLS` 時使用。所有狀態頁面都來自同一個 Uptime Kuma 執行個體： All status pages come from one Uptime Kuma instance:
 
 ```ini title=".env"
 UPTIME_KUMA_BASE_URL=https://example.kuma-mieru.invalid
 PAGE_ID=default,status-asia
 ```
 
-`PAGE_ID` 中的多個 ID 用逗號分隔，第一個 ID 是預設頁面。
+`PAGE_ID` 中的多個 ID 用逗號分隔，第一個 ID 是預設頁面。 The first ID is the default page.
 
 ## 頁面外觀
 
 ### 標題和描述
 
-`KUMA_MIERU_TITLE` 和 `KUMA_MIERU_DESCRIPTION` 決定瀏覽器分頁的標題和頁面的描述中繼資料（`<meta name="description">`）。`generate` 指令碼按以下順序取值：
+`KUMA_MIERU_TITLE` 和 `KUMA_MIERU_DESCRIPTION` 決定瀏覽器分頁的標題和頁面的描述中繼資料（`<meta name="description">`）。`generate` 指令碼按以下順序取值： The `generate` script selects the values in this order:
 
-1. 環境變數的值。設定後對所有狀態頁面生效。
+1. The value of the environment variable. It applies to all status pages.
 2. Uptime Kuma 狀態頁面自身的標題和描述。
 3. 預設值：標題 `Kuma Mieru`，描述 `A beautiful and modern uptime monitoring dashboard`。
 
-請求狀態頁面失敗時，未設定的項目使用預設值。
+If the request to the status page fails, each item that is not set uses its default.
 
-導覽列的標題和多頁面標籤優先顯示 Uptime Kuma 狀態頁面的即時標題和描述。即時的值為空或請求失敗時，才使用上面取到的值。
+The navigation bar title and the multi-page tabs show the live title and description of the Uptime Kuma status page first. They use the values above only when the live value is empty or the request fails.
 
-把這兩個變數設為空值也算已設定。這時產生的設定不再使用狀態頁面自身的標題或描述：瀏覽器分頁的標題顯示 `Kuma Mieru`，描述使用預設描述，導覽列仍顯示 Uptime Kuma 的即時標題。
+An empty value for one of these two variables counts as set. Then the generated configuration does not use the title or description of the status page. The browser tab shows the title `Kuma Mieru`, the description is the default description, and the navigation bar still shows the live title from Uptime Kuma.
 
-### 圖示
+### Icon
 
-導覽列顯示網站圖示。切換狀態頁面時，只有未選取的標籤會顯示自訂圖示。瀏覽器分頁在載入期間和執行正常時保留自訂圖示。發生故障、等待重試、維護中或狀態未知時，分頁會換成對應的白熊圖示。恢復正常後，自訂圖示會重新出現。
+The navigation bar shows the site icon. In the page switcher, only inactive tabs show custom icons. The browser tab keeps your custom icon while the page loads and when all monitors are up. During an outage, a retry, maintenance or an unknown state, a white bear shows the current status. Your custom icon returns when service recovers.
 
-瀏覽器分頁和狀態橫幅使用同一份彙總結果。狀態頁面讀取各監控項目的最新心跳，跨組重複的監控項目只計算一次。全部離線和部分離線對應兩種不同的白熊圖示。沒有離線項目時，狀態優先順序由高至低為等待重試、未知、維護中、正常。監控清單為空或請求失敗時，狀態為未知。監控詳情頁的圖示只反映目前監控項目的狀態。
+The status page favicon and banner use the latest heartbeat from each monitor, counting a monitor only once across groups. A full outage and a partial outage have distinct icons. If no monitors are down, the order of precedence is pending, unknown, maintenance, then up. An empty monitor list or a failed request gives an unknown status. On a monitor detail page, the favicon reflects only that monitor.
 
-`generate` 指令碼按以下順序選擇網站圖示，取第一個非空值。
+The `generate` script uses the first nonempty value in this list.
 
-1. `KUMA_MIERU_ICON` 的值。值為空時略過這一項。
-2. Uptime Kuma 狀態頁面自身的圖示。
+1. `KUMA_MIERU_ICON` 的值。值為空時略過這一項。 An empty value skips this item.
+2. The icon of the Uptime Kuma status page.
 3. 預設值 `/icon.svg`，表示使用內建白熊圖示。
 
-Kuma Mieru 透過 `/api/icon?pageId=<頁面 ID>` 代理自訂圖示。`KUMA_MIERU_ICON` 必須指向該狀態頁面所在 Uptime Kuma 執行個體上的圖片。
+Kuma Mieru 透過 `/api/icon?pageId=\<頁面 ID>` 代理自訂圖示。`KUMA_MIERU_ICON` 必須指向該狀態頁面所在 Uptime Kuma 執行個體上的圖片。 Point `KUMA_MIERU_ICON` to an image on the Uptime Kuma instance that hosts the status page.
 
-| 寫法                                             | 結果                                        |
-| ------------------------------------------------ | ------------------------------------------- |
-| 與 Uptime Kuma 基礎網址同源的完整網址            | 使用這張圖片                                |
-| 相對路徑，例如 `/logo.png`                       | 拼接到 Uptime Kuma 基礎網址後面             |
-| 其他網域的網址、以 `//` 開頭的位址、`data:` 位址 | 忽略，顯示預設圖示                          |
-| `/icon.svg`                                      | 使用內建白熊，正常時分頁顯示 `/kuma/up.svg` |
+| 取值範圍                            | 結果                                                    |
+| ------------------------------- | ----------------------------------------------------- |
+| 與 Uptime Kuma 基礎網址同源的完整網址       | Kuma Mieru uses this image                            |
+| 相對路徑，例如 `/logo.png`             | 拼接到 Uptime Kuma 基礎網址後面                                |
+| 其他網域的網址、以 `//` 開頭的位址、`data:` 位址 | Ignored. The default icon appears                     |
+| `/icon.svg`                     | Built-in bear icons, with `/kuma/up.svg` when healthy |
 
-如果 `pageId` 不存在，代理會回傳預設狀態頁面的圖示，並透過 `no-store` 禁止瀏覽器和 CDN 快取該回應。代理請求失敗、回應類型不屬於 `image/*` 或圖片超過 2 MiB 時，代理回傳內建白熊圖示 `/kuma/brand.svg`。
+For an unknown `pageId`, the proxy returns the default page's icon with `no-store` to prevent browser and CDN caching. If the upstream request fails, the response type is outside `image/*` or the image exceeds 2 MiB, the proxy returns the built-in bear icon `/kuma/brand.svg`.
 
-<Callout type="info" title="範本中的標題、描述和圖示">
-  `apps/web/.env.example` 範本寫入了 `KUMA_MIERU_TITLE`、`KUMA_MIERU_DESCRIPTION` 和
-  `KUMA_MIERU_ICON` 三行，會覆蓋狀態頁面自身的標題、描述和圖示。想沿用狀態頁面的值時，刪掉這三行。在
-  Docker 中的取值見 [Docker](../deploy/docker.mdx)。
+<Callout type="info" title="Title, description and icon in the template">
+  The `apps/web/.env.example` template contains the lines `KUMA_MIERU_TITLE`,
+  `KUMA_MIERU_DESCRIPTION` and `KUMA_MIERU_ICON`. They replace the title, description and icon of
+  the status page. To keep the values of the status page, delete these three lines. For the values
+  in Docker, see [Docker](../deploy/docker.mdx).
 </Callout>
 
 ### 按鈕
 
-| 變數                          | 預設值  | 作用                     |
-| ----------------------------- | ------- | ------------------------ |
+| 變數                            | Default | 作用                   |
+| ----------------------------- | ------- | -------------------- |
 | `KUMA_MIERU_EDIT_THIS_PAGE`   | `false` | 顯示 Edit This Page 按鈕 |
 | `KUMA_MIERU_SHOW_STAR_BUTTON` | `true`  | 顯示 Star on GitHub 按鈕 |
 
-值為 `true`（不分大小寫）時開啟，其他值都視為關閉，空值也視為關閉。
+The value `true` (in any letter case) turns a button on. All other values, including an empty value, turn it off.
 
-使用儲存庫的 `docker-compose.yml` 時，`.env` 中缺少 `KUMA_MIERU_SHOW_STAR_BUTTON` 會以空值傳入容器，Star 按鈕因此隱藏。需要顯示時，在 `.env` 中寫上 `KUMA_MIERU_SHOW_STAR_BUTTON=true`。
+使用儲存庫的 `docker-compose.yml` 時，`.env` 中缺少 `KUMA_MIERU_SHOW_STAR_BUTTON` 會以空值傳入容器，Star 按鈕因此隱藏。需要顯示時，在 `.env` 中寫上 `KUMA_MIERU_SHOW_STAR_BUTTON=true`。 The Star button is then hidden. To show it, write `KUMA_MIERU_SHOW_STAR_BUTTON=true` in `.env`.
 
 ### Netlify 頁尾連結
 
-設定 `KUMA_MIERU_SHOW_NETLIFY_BADGE=true` 後，狀態頁面頁尾會顯示「This site is powered by Netlify」連結。預設隱藏。此選項只控制連結的顯示，[Netlify 的 CDN 快取](../deploy/netlify.mdx) 獨立生效。
+設定 `KUMA_MIERU_SHOW_NETLIFY_BADGE=true` 後，狀態頁面頁尾會顯示「This site is powered by Netlify」連結。預設隱藏。此選項只控制連結的顯示，[Netlify 的 CDN 快取](../deploy/netlify.mdx) 獨立生效。 The link is hidden by default. [Netlify CDN caching](../deploy/netlify.mdx) works independently of this setting.
 
-### 舊變數名稱
+### Legacy variable names
 
-`KUMA_MIERU_*` 沒有設定時，Kuma Mieru 讀取對應的 `FEATURE_*` 變數。兩者都設定時，使用 `KUMA_MIERU_*`。
+`KUMA_MIERU_*` 沒有設定時，Kuma Mieru 讀取對應的 `FEATURE_*` 變數。兩者都設定時，使用 `KUMA_MIERU_*`。 If both are set, Kuma Mieru uses `KUMA_MIERU_*`.
 
-| 變數                          | 舊變數名稱                 |
+| 變數                            | Legacy name                |
 | ----------------------------- | -------------------------- |
 | `KUMA_MIERU_TITLE`            | `FEATURE_TITLE`            |
 | `KUMA_MIERU_DESCRIPTION`      | `FEATURE_DESCRIPTION`      |
@@ -164,88 +165,90 @@ Kuma Mieru 透過 `/api/icon?pageId=<頁面 ID>` 代理自訂圖示。`KUMA_MIER
 | `KUMA_MIERU_EDIT_THIS_PAGE`   | `FEATURE_EDIT_THIS_PAGE`   |
 | `KUMA_MIERU_SHOW_STAR_BUTTON` | `FEATURE_SHOW_STAR_BUTTON` |
 
-## 上游請求
+## Upstream requests
 
 ### ALLOW_INSECURE_TLS
 
-控制 Kuma Mieru 的伺服器端在執行時請求 Uptime Kuma（監控資料、狀態頁面資料和圖示）時是否驗證 HTTPS 憑證。預設值 `false`，嚴格驗證憑證。設為 `true` 會略過憑證驗證，存在安全風險，只在受信任的自簽憑證環境中使用。取值必須是 `true` 或 `false`（不分大小寫），其他值會讓伺服器端載入時報錯。
+Controls whether the Kuma Mieru server validates the HTTPS certificate when it requests Uptime Kuma at runtime (monitoring data, status page data and icons). The default is `false`, which validates the certificate strictly. The value `true` skips certificate validation and is a security risk. Use it only in a trusted environment with a self-signed certificate. The value must be `true` or `false` (in any letter case). Any other value makes the server fail when it loads.
 
-`generate` 指令碼讀取狀態頁面標題、描述和圖示的請求不受這個變數影響，仍然驗證憑證。在自簽憑證環境中，這一步請求失敗，標題、描述和圖示使用環境變數的值或預設值。
+This variable does not affect the requests of the `generate` script that read the title, description and icon of the status page. These requests always validate the certificate. With a self-signed certificate, this step fails, and the title, description and icon come from the environment variables or the defaults.
 
-### 逾時與重試
+### Timeout and retries
 
-以下變數作用於 Kuma Mieru 的伺服器端在執行時向 Uptime Kuma 發出的請求。`generate` 指令碼讀取狀態頁面中繼資料的請求不受影響。圖示代理的逾時時間固定為 10 秒，不讀取 `REQUEST_TIMEOUT_MS`。
+These variables apply to the requests that the Kuma Mieru server sends to Uptime Kuma at runtime. They do not affect the requests of the `generate` script that read the status page metadata. The icon proxy uses a fixed timeout of 10 seconds and does not read `REQUEST_TIMEOUT_MS`.
 
-| 變數                     | 預設值 | 取值範圍      | 含義                     |
-| ------------------------ | ------ | ------------- | ------------------------ |
-| `REQUEST_TIMEOUT_MS`     | `8000` | 1000 到 60000 | 請求逾時時間，單位毫秒   |
-| `REQUEST_RETRY_MAX`      | `3`    | 0 到 10       | 最大重試次數             |
-| `REQUEST_RETRY_DELAY_MS` | `500`  | 100 到 10000  | 重試的基礎間隔，單位毫秒 |
+| 變數                       | Default | Range        | Meaning      |
+| ------------------------ | ------- | ------------ | ------------ |
+| `REQUEST_TIMEOUT_MS`     | `8000`  | 1000 到 60000 | 請求逾時時間，單位毫秒  |
+| `REQUEST_RETRY_MAX`      | `3`     | 0 到 10       | 最大重試次數       |
+| `REQUEST_RETRY_DELAY_MS` | `500`   | 100 到 10000  | 重試的基礎間隔，單位毫秒 |
 
-取值必須是範圍內的整數，否則伺服器端載入時報錯。
+Each value must be an integer in its range. Otherwise the server fails when it loads.
 
 ### 上游回應大小
 
-讀取狀態頁面和心跳資料時，伺服器端接受未壓縮的本文，也支援 gzip 和 Brotli。預設情況下，解壓超過 16 MiB 時，伺服器端會停止解壓，帶上 `Accept-Encoding: identity` 再請求一次。即使將 `REQUEST_RETRY_MAX` 設為 `0`，也會發出這次請求。網路中斷後的重試仍受該變數限制。
+The server accepts uncompressed, gzip and Brotli responses for status pages and heartbeats. By default, if decoding exceeds 16 MiB, the server stops decoding and requests the data once more with `Accept-Encoding: identity`. This request also runs when `REQUEST_RETRY_MAX` is `0`. Network retries still count toward that setting.
 
-未壓縮的本文沒有 16 MiB 限制。大型頁面會增加傳輸時間和記憶體佔用。如果反向代理仍強制壓縮，解壓再次超限時請求會失敗。請讓代理遵守 `Accept-Encoding`，或為這些路徑關閉壓縮。
+The 16 MiB limit does not apply to uncompressed data. Large pages can take longer to transfer and use more memory. If a reverse proxy forces compression and the second response exceeds the decoding limit, the request fails. Configure the proxy to honor `Accept-Encoding` or disable compression on these routes.
 
-記憶體有限時，可將 `REQUEST_MAX_RESPONSE_BYTES` 設為正整數，限制單次回應的位元組數。例如，`33554432` 表示 32 MiB。解壓後的本文和未壓縮的本文都受這個上限約束，超過時請求失敗。預設值 `0` 表示不設此上限。圖示單獨限制為 2 MiB。
+On hosts with limited memory, set `REQUEST_MAX_RESPONSE_BYTES` to a positive integer, for example `33554432` for 32 MiB. Both decoded and uncompressed responses fail if they exceed this size. The default of `0` disables this limit. Icons retain their separate 2 MiB limit.
 
 ### UPSTREAM_CACHE_TTL_MS
 
-取值為 `0` 到 `300000` 的整數，單位毫秒，預設 `15000`。同一服務行程會快取狀態頁面資料、心跳資料以及 `/api/config` 和 `/api/monitor` 的回應。按預設設定，快取項目在前 15 秒內直接重複使用。接下來 60 秒內有請求時，伺服器端可以先回傳舊資料，同時在背景重新整理。
+Set an integer from `0` to `300000` milliseconds. The default is `15000`. Each server process caches status page data, heartbeats and responses from `/api/config` and `/api/monitor`. With the defaults, each entry stays fresh for 15 seconds. For the next 60 seconds, the server can return the cached data while it refreshes the entry in the background.
 
-設為 `0` 時，伺服器端只合併同時進行的相同請求，請求結束後便丟棄結果。圖示另有快取，時長取此設定的 20 倍和 5 分鐘中的較大值。瀏覽器和 CDN 的快取時間由回應標頭控制。
+With `0`, concurrent requests for the same data share one fetch. The server discards the result when the fetch completes. The icon cache uses 20 times the configured duration, with a minimum of 5 minutes. HTTP response headers control browser and CDN caching separately.
 
 ## 錯誤處理
 
 ### SSR_STRICT_MODE
 
-Kuma Mieru 只驗證這個變數的取值：必須是 `true` 或 `false`（不分大小寫），預設值 `false`，其他值會讓伺服器端載入時報錯。它不改變頁面行為。
+Kuma Mieru only validates the value of this variable. The value must be `true` or `false` (in any letter case), and the default is `false`. Any other value makes the server fail when it loads. The variable does not change the page behavior.
 
 ### NEXT_PUBLIC_ERROR_PAGE_DEV_MODE
 
-控制全域錯誤頁是否顯示完整的錯誤堆疊，預設值 `false`。根版面配置出錯時，頁面顯示全域錯誤頁。這個變數的值為 `true` 時，全域錯誤頁顯示堆疊。`NODE_ENV=development` 時，全域錯誤頁總會顯示堆疊。普通錯誤頁不讀取這個變數，錯誤帶有堆疊資訊時就會顯示。
+Controls whether the global error page shows the full stack trace. The default is `false`. The global error page appears when the root layout fails. When this variable is `true`, the global error page shows the stack trace. With `NODE_ENV=development`, the global error page always shows the stack trace. The regular error page does not read this variable. It shows the stack trace whenever the error has one.
 
-這個變數對用戶端可見，它的值在 `next build` 時寫入用戶端程式碼，修改後需要重新建置。Docker 映像檔的建置階段沒有傳入這個變數，所以不能透過容器的環境變數開啟。
+The client can read this variable. Its value is written into the client code during `next build`, so a change needs a new build. The build stage of the Docker image does not set this variable, so you cannot turn it on with a container environment variable.
 
 ## 安全性
 
 ### ALLOW_EMBEDDING
 
-控制其他網站能否用 iframe 嵌入儀表板。這個變數在執行時讀取，修改後不需要重新建置映像檔。
+控制其他網站能否用 iframe 嵌入儀表板。這個變數在執行時讀取，修改後不需要重新建置映像檔。 Kuma Mieru reads this variable at runtime, so a change needs no image rebuild.
 
-| 值               | 效果                         |
-| ---------------- | ---------------------------- |
-| `false` 或不設定 | 預設只允許同源頁面嵌入       |
-| `true`           | 允許任何網站嵌入，不推薦     |
-| 逗號分隔的源清單 | 只允許同源頁面和列出的源嵌入 |
+| 值            | 效果                                                      |
+| ------------ | ------------------------------------------------------- |
+| `false` 或不設定 | Allows only same-origin embedding by default            |
+| `true`       | Allows any site to embed the dashboard. Not recommended |
+| 逗號分隔的源清單     | Allows only the same origin and the listed origins      |
 
 ```ini
-# 允許同源頁面和 example.com
+# Allow the same origin and example.com
 ALLOW_EMBEDDING=example.com
-# 允許同源頁面和多個源
+# Allow the same origin and multiple origins
 ALLOW_EMBEDDING=example.com,app.example.com
-# 源可以帶通訊協定
+# An origin can include the protocol
 ALLOW_EMBEDDING=https://example.com
 ```
 
 <Callout type="warn">
-  設為 `true` 後，任何網站都能嵌入你的儀表板，可能導致點擊劫持攻擊。請盡量列出允許的源。
+  With `true`, any site can embed your dashboard. This can allow clickjacking attacks. When
+  possible, list the allowed origins.
 </Callout>
 
 ### STRICT_IMAGE_REMOTE_PATTERNS
 
-控制 `next/image` 允許載入的遠端圖片網域，在 `next build` 建置時生效。
+Controls which remote image domains `next/image` can load. It applies during `next build`.
 
-| 值      | 效果                                                                                                       |
-| ------- | ---------------------------------------------------------------------------------------------------------- |
-| `false` | 預設值。允許所有遠端圖片網域                                                                               |
+| 值       | 效果                                                                                 |
+| ------- | ---------------------------------------------------------------------------------- |
+| `false` | Default. 預設值。允許所有遠端圖片網域                                                            |
 | `true`  | 只允許 `generate-image-domains` 指令碼產生的網域：各 Uptime Kuma 基礎網址的網域和 `KUMA_MIERU_ICON` 的網域 |
 
 <Callout type="warn">
-  預設放開遠端圖片網域限制，是為了避免 Docker
-  執行時網域變化導致圖片載入失敗。執行在高安全性要求的環境時，建議在自建映像檔時設定
-  `STRICT_IMAGE_REMOTE_PATTERNS=true`，並讓建置階段能產生完整的網域白名單。
+  The default relaxes the remote image domain restrictions. This prevents image failures when the
+  Docker runtime endpoints change. In high-security environments, set
+  `STRICT_IMAGE_REMOTE_PATTERNS=true` when you build your own image. The build step must be able to
+  generate the complete domain allowlist.
 </Callout>

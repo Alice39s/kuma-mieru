@@ -1,63 +1,63 @@
 ---
 title: 版本策略
-description: 說明 Docker 映像檔標籤的含義、v1 的相容範圍和發佈流程，幫你選擇要使用的標籤。
+description: Explains the Docker image tags, the compatibility scope of v1 and the release process, so you can select a tag.
 icon: Tags
 ---
 
 ## 推薦的標籤
 
 <Callout type="warn" title="使用主版本通道">
-  Docker 映像檔推薦使用
-  `ghcr.io/alice39s/kuma-mieru:1`（主版本通道）。不推薦固定到次版本或修補版本（例如 `:1.6` 或
-  `:1.6.2`），除非你有明確的灰度發佈與回復策略。
+  For the Docker image, use `ghcr.io/alice39s/kuma-mieru:1` (the major version channel). Do not pin
+  a minor or patch version (for example `:1.6` or `:1.6.2`) unless you have a clear canary and
+  rollback strategy.
 </Callout>
 
 ## 相容範圍
 
-- `v1` 主版本內盡可能保持向前相容。
-- `v2` 將包含重大的 Breaking Changes。
+* `v1` 主版本內盡可能保持向前相容。
+* `v2` 將包含重大的 Breaking Changes。
 
-## 映像檔標籤
+## Image tags
 
 `Docker Build and Push to GHCR` 工作流程按 `apps/web/package.json` 中的版本號為映像檔加上以下標籤：
 
-| 標籤     | 範例           | 指向                       |
-| -------- | -------------- | -------------------------- |
-| 主版本   | `1`            | 這個主版本的最新建置       |
-| 次版本   | `1.6`          | 這個次版本的最新建置       |
-| 完整版本 | `1.6.2`        | 這個版本號的建置           |
-| `latest` | `latest`       | 預設分支 `main` 的最新建置 |
-| 提交     | `sha-<短雜湊>` | 某一次提交的建置           |
+| Tag      | 範例                            | Points to         |
+| -------- | ----------------------------- | ----------------- |
+| 主版本      | `1`                           | 這個主版本的最新建置        |
+| 次版本      | `1.6`                         | 這個次版本的最新建置        |
+| 完整版本     | `1.6.2`                       | 這個版本號的建置          |
+| `latest` | `latest`                      | 預設分支 `main` 的最新建置 |
+| 提交       | `sha-\<短雜湊>` | 某一次提交的建置          |
 
-每個標籤都包含 `linux/amd64` 和 `linux/arm64` 兩種架構。工作流程在以下情況執行：
+每個標籤都包含 `linux/amd64` 和 `linux/arm64` 兩種架構。工作流程在以下情況執行： The workflow runs in these cases:
 
-| 觸發方式                                                                                             | 建置映像檔 | 推送標籤 |
-| ---------------------------------------------------------------------------------------------------- | ---------- | -------- |
-| 推送到 `main`，並且改動了 `apps/web/package.json`、`Dockerfile`、`docker-compose.yml` 或工作流程檔案 | 是         | 是       |
-| 手動執行，或由 `Manual Version Bump` 啟動                                                            | 是         | 是       |
-| 指向 `main` 的 Pull Request 改動了 `apps/web/package.json` 或 `Dockerfile`                           | 是         | 否       |
+| Trigger                                                                            | Builds the image | Pushes the tags |
+| ---------------------------------------------------------------------------------- | ---------------- | --------------- |
+| 推送到 `main`，並且改動了 `apps/web/package.json`、`Dockerfile`、`docker-compose.yml` 或工作流程檔案 | 是                | 是               |
+| 手動執行，或由 `Manual Version Bump` 啟動                                                   | 是                | 是               |
+| 指向 `main` 的 Pull Request 改動了 `apps/web/package.json` 或 `Dockerfile`                | 是                | 否               |
 
-## 發佈流程
+## Release process
 
 ```mermaid
 flowchart LR
-  A["Manual Version Bump：更新版本號、提交並推送"] -->|直接啟動| C["Create Release"]
-  A -->|直接啟動| D["Docker Build and Push to GHCR"]
-  M["維護者將版本號提交推送到 main"] -->|push 啟動| C
-  M -->|push 啟動| D
-  C --> E["v 標籤與 GitHub Release"]
-  D --> F["GHCR 映像檔"]
+  A["Manual Version Bump: update, commit and push the version"] -->|starts directly| C["Create Release"]
+  A -->|starts directly| D["Docker Build and Push to GHCR"]
+  M["A maintainer pushes a version commit to main"] -->|push starts| C
+  M -->|push starts| D
+  C --> E["v tag and GitHub Release"]
+  D --> F["GHCR image"]
 ```
 
-1. 維護者手動執行 `Manual Version Bump` 工作流程，選擇 `patch`、`minor` 或 `major`。工作流程更新 `apps/web/package.json` 的版本號，提交 `chore(release): bump version to <版本號>` 並推送，然後直接啟動 `Create Release` 和 `Docker Build and Push to GHCR`。
-2. 維護者也可以自行修改 `apps/web/package.json` 的版本號，將提交推送到 `main`。這時兩個工作流程由 push 啟動。
-3. `Create Release` 讀取 `apps/web/package.json` 的版本號。目前版本號與最新一個 Release 的版本不同時，它建立標籤 `v<版本號>` 和對應的 GitHub Release。Release 說明包含按提交產生的更新日誌、貢獻者清單，以及 Docker 和 Docker Compose 的更新方法。
+1. A maintainer runs the `Manual Version Bump` workflow manually and selects `patch`, `minor` or `major`. The workflow updates the version in `apps/web/package.json`, commits `chore(release): bump version to \<version>` and pushes the commit. Then it starts `Create Release` and `Docker Build and Push to GHCR` directly.
+2. 維護者也可以自行修改 `apps/web/package.json` 的版本號，將提交推送到 `main`。這時兩個工作流程由 push 啟動。 Then the push starts the two workflows.
+3. `Create Release` 讀取 `apps/web/package.json` 的版本號。目前版本號與最新一個 Release 的版本不同時，它建立標籤 `v\<版本號>` 和對應的 GitHub Release。Release 說明包含按提交產生的更新日誌、貢獻者清單，以及 Docker 和 Docker Compose 的更新方法。 If the current version is different from the version of the latest release, it creates the tag `v\<version>` and a GitHub Release. The release notes contain a changelog built from the commits, a list of contributors, and the update procedures for Docker and Docker Compose.
 4. `Docker Build and Push to GHCR` 建置映像檔，並按上表推送標籤。
 
 ## 升級
 
-| 部署方式                       | 升級方法                                                                                        |
-| ------------------------------ | ----------------------------------------------------------------------------------------------- |
-| Docker                         | 拉取新映像檔並重新建立容器，見 [Docker](../deploy/docker.mdx)                                   |
-| Vercel、Netlify、EdgeOne Pages | 在 GitHub 上同步 Fork（`Sync fork`，再點擊 `Update branch`），見 [Vercel](../deploy/vercel.mdx) |
-| 從原始碼執行                   | 執行 `git pull` 取得最新程式碼，再按[從原始碼執行](../deploy/source.mdx)重新安裝相依套件並建置  |
+| 部署方式                         | 升級方法                                                                                                                                                                    |
+| ---------------------------- | ----------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| Docker                       | Pull the new image and recreate the container. 拉取新映像檔並重新建立容器，見 [Docker](../deploy/docker.mdx)                                                                           |
+| Vercel、Netlify、EdgeOne Pages | 在 GitHub 上同步 Fork（`Sync fork`，再點擊 `Update branch`），見 [Vercel](../deploy/vercel.mdx) See [Vercel](../deploy/vercel.mdx)                                                  |
+| Run from source              | 執行 `git pull` 取得最新程式碼，再按[從原始碼執行](../deploy/source.mdx)重新安裝相依套件並建置 Then install the dependencies and build again as described in [Run from Source](../deploy/source.mdx) |

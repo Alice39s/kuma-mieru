@@ -1,69 +1,39 @@
 ---
 title: 選擇部署方式
-description: 比較各部署方式的支援狀態和設定生效方式，選出適合你的一種。
+description: Compare the support status of each deployment method and how configuration changes apply, then select one.
 icon: Rocket
 ---
 
 ## 部署前準備
 
-- 一個 Uptime Kuma 狀態頁面的完整網址，例如 `https://example.kuma-mieru.invalid/status/default`。
-- Uptime Kuma 的顯示時區已設為 UTC+0。
+* 一個 Uptime Kuma 狀態頁面的完整網址，例如 `https://example.kuma-mieru.invalid/status/default`。
+* Uptime Kuma 的顯示時區已設為 UTC+0。
 
 這兩項的操作步驟見[連接 Uptime Kuma](../configuration/uptime-kuma.mdx)。
 
 ## 部署方式
 
 <Cards>
-  <Card
-    title="Vercel"
-    description="推薦。Fork 儲存庫後在網頁上匯入，不需要自己的伺服器。"
-    href="./vercel.mdx"
-    icon={<Triangle />}
-  />
-  <Card
-    title="Netlify"
-    description="使用 Deploy 按鈕或匯入 Fork 的儲存庫部署。"
-    href="./netlify.mdx"
-    icon={<Globe />}
-  />
-  <Card
-    title="EdgeOne Pages"
-    description="匯入 Fork 的儲存庫，選擇 Next.js 框架預設。"
-    href="./edgeone.mdx"
-    icon={<Zap />}
-  />
-  <Card
-    title="Cloudflare Workers"
-    description="暫不支援。說明儲存庫中保留的 Cloudflare 設定。"
-    href="./cloudflare.mdx"
-    icon={<Cloud />}
-  />
-  <Card
-    title="Docker"
-    description="Beta。在自己的伺服器上執行 GHCR 映像檔。"
-    href="./docker.mdx"
-    icon={<Container />}
-  />
-  <Card
-    title="從原始碼執行"
-    description="在本機使用 Bun 啟動開發伺服器或建置正式版本。"
-    href="./source.mdx"
-    icon={<Terminal />}
-  />
+  <Card title="Vercel" description="Recommended. Fork the repository and import it in the browser. You need no server." href="./vercel.mdx" icon={<Triangle />} />
+  <Card title="Netlify" description="Deploy with the Deploy button or import your fork." href="./netlify.mdx" icon={<Globe />} />
+  <Card title="EdgeOne Pages" description="匯入 Fork 的儲存庫，選擇 Next.js 框架預設。" href="./edgeone.mdx" icon={<Zap />} />
+  <Card title="Cloudflare Workers" description="Not supported yet. Describes the Cloudflare configuration in the repository." href="./cloudflare.mdx" icon={<Cloud />} />
+  <Card title="Docker" description="Beta. Beta。在自己的伺服器上執行 GHCR 映像檔。" href="./docker.mdx" icon={<Container />} />
+  <Card title="Run from source" description="在本機使用 Bun 啟動開發伺服器或建置正式版本。" href="./source.mdx" icon={<Terminal />} />
 </Cards>
 
 ## 平台根目錄
 
-儲存庫是 monorepo，Web 應用程式位於 `apps/web`。在 Vercel、EdgeOne Pages 或 Cloudflare 匯入儲存庫時，將專案根目錄（Root Directory）設為 `apps/web`；在 Netlify 匯入時，將 Package directory 設為 `apps/web`，見 [Netlify](./netlify.mdx)。各平台的設定檔 `vercel.json`、`netlify.toml`、`edgeone.json` 和 `wrangler.jsonc` 都在這個目錄中。
+The repository is a monorepo, and the web application is in `apps/web`. When you import the repository on Vercel, EdgeOne Pages or Cloudflare, set the project root directory (Root Directory) to `apps/web`. On Netlify, set Package directory to `apps/web`; see [Netlify](./netlify.mdx). The platform configuration files `vercel.json`, `netlify.toml`, `edgeone.json` and `wrangler.jsonc` are in this directory.
 
-## 設定何時生效
+## When the configuration applies
 
-Web 應用程式使用 `generate` 指令碼產生設定：讀取環境變數，請求每個狀態頁面取得標題、描述和圖示，再將結果寫入 `apps/web/config/generated-config.json`。各部署方式執行這個指令碼的時機不同，修改環境變數後的操作也不同。
+The web application generates its configuration with the `generate` script. The script reads the environment variables, requests each status page to get its title, description and icon, and writes the result to `apps/web/config/generated-config.json`. Each deployment method runs this script at a different time. Thus the action after you change an environment variable is also different.
 
-| 部署方式                       | 產生設定的時機                                            | 修改環境變數後     |
-| ------------------------------ | --------------------------------------------------------- | ------------------ |
-| Vercel、Netlify、EdgeOne Pages | 平台建置時                                                | 重新部署           |
-| Docker                         | 容器啟動時                                                | 重新建立容器       |
-| 從原始碼執行                   | 執行 `bun run dev`、`bun run build` 或 `bun run start` 時 | 重新執行對應的指令 |
+| 部署方式                         | Configuration is generated                           | After you change a variable |
+| ---------------------------- | ---------------------------------------------------- | --------------------------- |
+| Vercel、Netlify、EdgeOne Pages | 平台建置時                                                | 重新部署                        |
+| Docker                       | 容器啟動時                                                | 重新建立容器                      |
+| Run from source              | 執行 `bun run dev`、`bun run build` 或 `bun run start` 時 | 重新執行對應的指令                   |
 
-個別變數的生效時機與上表不同，見[環境變數](../configuration/environment.mdx)。
+Some variables apply at a different time. See [Environment Variables](../configuration/environment.mdx).

@@ -6,7 +6,7 @@ icon: Container
 
 <Callout type="info">Docker 部署目前處於 Beta 階段。</Callout>
 
-映像檔位址是 `ghcr.io/alice39s/kuma-mieru:1`，支援 `linux/amd64` 和 `linux/arm64`。容器內的服務監聽 3000 連接埠，下面的範例將它對應到主機的 3883 連接埠。標籤的含義見[版本策略](../guides/versioning.mdx)。
+The image is `ghcr.io/alice39s/kuma-mieru:1`. It supports `linux/amd64` and `linux/arm64`. The service in the container listens on port 3000. The examples below map it to port 3883 on the host. For the meaning of the tags, see [Versioning](../guides/versioning.mdx).
 
 ## 啟動
 
@@ -28,7 +28,7 @@ cd kuma-mieru
 </Step>
 <Step>
 
-`docker-compose.yml` 讀取儲存庫根目錄的 `.env`。從 Web 應用程式的範本複製一份：
+`docker-compose.yml` 讀取儲存庫根目錄的 `.env`。從 Web 應用程式的範本複製一份： Copy the template of the web application:
 
 ```bash
 cp apps/web/.env.example .env
@@ -37,13 +37,13 @@ cp apps/web/.env.example .env
 </Step>
 <Step>
 
-編輯 `.env`，至少設定 `UPTIME_KUMA_URLS`。其他變數見[環境變數](../configuration/environment.mdx)。
+編輯 `.env`，至少設定 `UPTIME_KUMA_URLS`。其他變數見[環境變數](../configuration/environment.mdx)。 For the other variables, see [Environment Variables](../configuration/environment.mdx).
 
 ```ini title=".env"
 UPTIME_KUMA_URLS=https://example.kuma-mieru.invalid/status/your-status-page-id
 ```
 
-範本中的 `KUMA_MIERU_TITLE`、`KUMA_MIERU_DESCRIPTION` 和 `KUMA_MIERU_ICON` 三行會覆蓋狀態頁面自身的標題、描述和圖示。將標題和描述改成你需要的值。想沿用狀態頁面的圖示時，刪掉 `KUMA_MIERU_ICON` 這一行。
+The template lines `KUMA_MIERU_TITLE`, `KUMA_MIERU_DESCRIPTION` and `KUMA_MIERU_ICON` replace the title, description and icon of the status page. Change the title and the description to the values that you need. To keep the icon of the status page, delete the `KUMA_MIERU_ICON` line.
 
 </Step>
 <Step>
@@ -59,7 +59,7 @@ docker compose up -d
 </Step>
 <Step>
 
-查看日誌：
+Show the logs:
 
 ```bash
 docker compose logs -f
@@ -69,12 +69,12 @@ docker compose logs -f
 </Steps>
 
 <Callout type="warn" title=".env 中缺少的變數會以空值傳入">
-`docker-compose.yml` 的 `environment` 列出了狀態頁面位址和 `KUMA_MIERU_*` 變數。`.env` 中缺少其中某個變數時，它會以空值傳入容器，覆蓋映像檔內建的預設值：
+`docker-compose.yml` 的 `environment` 列出了狀態頁面位址和 `KUMA_MIERU_*` 變數。`.env` 中缺少其中某個變數時，它會以空值傳入容器，覆蓋映像檔內建的預設值： If one of them is missing from `.env`, it goes to the container as an empty value and replaces the built-in default of the image:
 
-- 既沒有 `UPTIME_KUMA_URLS`，也沒有 `UPTIME_KUMA_BASE_URL` 和 `PAGE_ID` 時，設定產生指令碼報錯，容器啟動中止。
-- 缺少 `KUMA_MIERU_SHOW_STAR_BUTTON` 時，Star 按鈕隱藏。需要顯示時，寫上 `KUMA_MIERU_SHOW_STAR_BUTTON=true`。
-- 缺少 `KUMA_MIERU_TITLE` 或 `KUMA_MIERU_DESCRIPTION` 時，瀏覽器分頁的標題和頁面描述使用 Kuma Mieru 的預設值。
-- 缺少 `KUMA_MIERU_ICON` 時，使用狀態頁面自身的圖示。
+* 既沒有 `UPTIME_KUMA_URLS`，也沒有 `UPTIME_KUMA_BASE_URL` 和 `PAGE_ID` 時，設定產生指令碼報錯，容器啟動中止。
+* 缺少 `KUMA_MIERU_SHOW_STAR_BUTTON` 時，Star 按鈕隱藏。需要顯示時，寫上 `KUMA_MIERU_SHOW_STAR_BUTTON=true`。 To show it, write `KUMA_MIERU_SHOW_STAR_BUTTON=true`.
+* 缺少 `KUMA_MIERU_TITLE` 或 `KUMA_MIERU_DESCRIPTION` 時，瀏覽器分頁的標題和頁面描述使用 Kuma Mieru 的預設值。
+* 缺少 `KUMA_MIERU_ICON` 時，使用狀態頁面自身的圖示。
 
 </Callout>
 
@@ -93,7 +93,7 @@ docker pull ghcr.io/alice39s/kuma-mieru:1
 </Step>
 <Step>
 
-啟動容器，用 `-e` 傳入環境變數，優先設定 `UPTIME_KUMA_URLS`：
+Start the container. 啟動容器，用 `-e` 傳入環境變數，優先設定 `UPTIME_KUMA_URLS`：
 
 ```bash
 docker run -d \
@@ -104,46 +104,46 @@ docker run -d \
   ghcr.io/alice39s/kuma-mieru:1
 ```
 
-沒有設定 `UPTIME_KUMA_URLS` 時，容器會連接映像檔內建的 demo 狀態頁面。映像檔的其他內建值見[映像檔內建的預設值](#映像檔內建的預設值)。
+If `UPTIME_KUMA_URLS` is not set, the container connects to the built-in demo status page of the image. For the other built-in values, see [Built-in defaults of the image](#built-in-defaults-of-the-image).
 
 </Step>
 </Steps>
 
-變數較多時，可以將它們寫進 `.env` 檔案，再用 `--env-file .env` 代替多個 `-e` 參數。Docker CLI 的 `--env-file` 不會去掉值兩邊的引號。以儲存庫中的 `apps/web/.env.example` 為範本時，先去掉值兩邊的引號，例如將 `KUMA_MIERU_TITLE="Kuma Mieru"` 改為 `KUMA_MIERU_TITLE=Kuma Mieru`。
+If you have many variables, write them into a `.env` file. Then use `--env-file .env` instead of many `-e` options. The `--env-file` option of the Docker CLI does not remove the quotes around a value. If you use `apps/web/.env.example` from the repository as the template, remove the quotes first. For example, change `KUMA_MIERU_TITLE="Kuma Mieru"` to `KUMA_MIERU_TITLE=Kuma Mieru`.
 
 </Tab>
 </Tabs>
 
-## 映像檔內建的預設值
+## Built-in defaults of the image
 
-映像檔為以下變數設定了預設值。用 `docker run` 啟動時，沒有透過 `-e` 或 `--env-file` 設定的變數使用這些值：
+The image sets defaults for these variables. When you start the container with `docker run`, each variable that you do not set with `-e` or `--env-file` uses its default:
 
-| 變數                          | 預設值                                               |
+| 變數                            | Default                                              |
 | ----------------------------- | ---------------------------------------------------- |
-| `UPTIME_KUMA_URLS`            | 空                                                   |
+| `UPTIME_KUMA_URLS`            | 空                                                    |
 | `UPTIME_KUMA_BASE_URL`        | `https://alice39s.github.io/kuma-mieru-mock`         |
 | `PAGE_ID`                     | `default,infra`                                      |
 | `KUMA_MIERU_TITLE`            | `Uptime Kuma`                                        |
 | `KUMA_MIERU_DESCRIPTION`      | `A beautiful and modern uptime monitoring dashboard` |
-| `KUMA_MIERU_ICON`             | 空                                                   |
+| `KUMA_MIERU_ICON`             | 空                                                    |
 | `KUMA_MIERU_EDIT_THIS_PAGE`   | `false`                                              |
 | `KUMA_MIERU_SHOW_STAR_BUTTON` | `true`                                               |
 | `ALLOW_EMBEDDING`             | `false`                                              |
 
-- 沒有設定 `UPTIME_KUMA_URLS` 時，容器使用內建的 `UPTIME_KUMA_BASE_URL` 和 `PAGE_ID`，連接 demo 狀態頁面。
-- 瀏覽器分頁的標題和頁面描述使用環境變數或映像檔內建的值，不使用狀態頁面自身的值。請將 `KUMA_MIERU_TITLE` 和 `KUMA_MIERU_DESCRIPTION` 設為你需要的內容。導覽列和多頁面標籤仍優先顯示 Uptime Kuma 狀態頁面的即時標題，見[環境變數](../configuration/environment.mdx)。
-- 內建的 `KUMA_MIERU_ICON` 為空，圖示使用狀態頁面自身的圖示。
-- 使用儲存庫的 `docker-compose.yml` 時，`environment` 中列出的變數會覆蓋這些預設值，見上面 Docker Compose 部分的說明。
+* 沒有設定 `UPTIME_KUMA_URLS` 時，容器使用內建的 `UPTIME_KUMA_BASE_URL` 和 `PAGE_ID`，連接 demo 狀態頁面。
+* The browser tab title and the page description use the environment variables or the built-in values of the image. They do not use the values of the status page. Set `KUMA_MIERU_TITLE` and `KUMA_MIERU_DESCRIPTION` to the values that you need. The navigation bar and the multi-page tabs still show the live title of the Uptime Kuma status page first. See [Environment Variables](../configuration/environment.mdx).
+* 內建的 `KUMA_MIERU_ICON` 為空，圖示使用狀態頁面自身的圖示。
+* 使用儲存庫的 `docker-compose.yml` 時，`environment` 中列出的變數會覆蓋這些預設值，見上面 Docker Compose 部分的說明。 See the Docker Compose notes above.
 
 ## 修改設定
 
-容器每次啟動時先執行設定產生指令碼，再啟動服務。修改 `.env` 後，重新建立容器，讓新的環境變數生效：
+Each time the container starts, it runs the configuration scripts first and then starts the service. After you edit `.env`, recreate the container to apply the new environment variables:
 
 ```bash
 docker compose up -d --force-recreate
 ```
 
-使用 `docker run` 時，先刪除舊容器，再用新的參數執行 `docker run`：
+If you use `docker run`, remove the old container. 使用 `docker run` 時，先刪除舊容器，再用新的參數執行 `docker run`：
 
 ```bash
 docker stop kuma-mieru
@@ -155,7 +155,7 @@ docker rm kuma-mieru
 <Tabs items={['Docker Compose', 'docker run']}>
 <Tab value="Docker Compose">
 
-在儲存庫目錄執行。`git pull` 用來取得最新的 `docker-compose.yml`：
+Run these commands in the repository directory. 在儲存庫目錄執行。`git pull` 用來取得最新的 `docker-compose.yml`：
 
 ```bash
 git pull
@@ -181,11 +181,11 @@ docker pull ghcr.io/alice39s/kuma-mieru:1
 
 ## 健康檢查
 
-映像檔提供健康檢查介面 `/api/health`。Dockerfile 和 `docker-compose.yml` 都用 `curl -f` 每 30 秒請求一次容器內的 `http://localhost:3000/api/health`，逾時時間為 3 秒。`docker-compose.yml` 設定連續失敗 3 次後將容器標記為不健康。
+The image has a health check endpoint at `/api/health`. 映像檔提供健康檢查介面 `/api/health`。Dockerfile 和 `docker-compose.yml` 都用 `curl -f` 每 30 秒請求一次容器內的 `http://localhost:3000/api/health`，逾時時間為 3 秒。`docker-compose.yml` 設定連續失敗 3 次後將容器標記為不健康。 `docker-compose.yml` marks the container as unhealthy after 3 failures in a row.
 
-## 自行建置映像檔
+## Build the image yourself
 
-拉取的映像檔出現問題時，可以在本機建置。編輯 `docker-compose.yml`，註解 `image` 行，再取消 `build` 行的註解：
+If the pulled image has problems, build the image locally. 拉取的映像檔出現問題時，可以在本機建置。編輯 `docker-compose.yml`，註解 `image` 行，再取消 `build` 行的註解：
 
 ```yaml title="docker-compose.yml"
 services:
@@ -202,9 +202,9 @@ docker compose up -d --build
 
 Dockerfile 分兩個階段：
 
-| 階段 | 內容                                                                                                                                                               |
-| ---- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------ |
-| 建置 | 使用 `oven/bun:1-alpine` 映像檔內建的 Bun 安裝 `@kuma-mieru/web` 及其 workspace 相依套件，再執行 `bun run --cwd apps/web build`                                    |
-| 執行 | 基於 `oven/bun:1-alpine`，以非 root 使用者 `nextjs` 執行，用 `dumb-init` 作為 PID 1。啟動時由 Bun 執行設定產生指令碼，再用 Bun 同時啟動 standalone 服務與 Bun 閘道 |
+| 階段      | Content                                                                                                                                                                                                                                                      |
+| ------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------ |
+| 建置      | 使用 `oven/bun:1-alpine` 映像檔內建的 Bun 安裝 `@kuma-mieru/web` 及其 workspace 相依套件，再執行 `bun run --cwd apps/web build`                                                                                                                                                  |
+| Runtime | Based on `oven/bun:1-alpine`. 基於 `oven/bun:1-alpine`，以非 root 使用者 `nextjs` 執行，用 `dumb-init` 作為 PID 1。啟動時由 Bun 執行設定產生指令碼，再用 Bun 同時啟動 standalone 服務與 Bun 閘道 At start, Bun runs the configuration scripts, then starts the standalone server and the Bun gateway |
 
-`STRICT_IMAGE_REMOTE_PATTERNS` 只在建置映像檔時生效，見[環境變數](../configuration/environment.mdx#strict_image_remote_patterns)。
+`STRICT_IMAGE_REMOTE_PATTERNS` applies only when you build the image. `STRICT_IMAGE_REMOTE_PATTERNS` 只在建置映像檔時生效，見[環境變數](../configuration/environment.mdx#strict_image_remote_patterns)。

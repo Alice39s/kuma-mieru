@@ -6,12 +6,12 @@ icon: Terminal
 
 ## 环境要求
 
-| 工具    | 版本               | 声明位置                                                                    |
-| ------- | ------------------ | --------------------------------------------------------------------------- |
-| Node.js | 26，不低于 26.15.1 | `.nvmrc` 固定为 26.15.1，`package.json` 的 `engines` 字段为 `>=26.15.1 <27` |
-| Bun     | 1.5.0              | 根目录 `package.json` 的 `packageManager` 字段                              |
+| 工具      | 版本             | Declared in                                                                                                  |
+| ------- | -------------- | ------------------------------------------------------------------------------------------------------------ |
+| Node.js | 26，不低于 26.15.1 | `.nvmrc` pins 26.15.1. `.nvmrc` 固定为 26.15.1，`package.json` 的 `engines` 字段为 `>=26.15.1 \<27` |
+| Bun     | 1.5.0          | 根目录 `package.json` 的 `packageManager` 字段                                                                     |
 
-构建和 Node.js standalone 运行需要 Node.js 26，且版本不低于 26.15.1。项目用 Bun 作为包管理器，安装方法任选一种：
+构建和 Node.js standalone 运行需要 Node.js 26，且版本不低于 26.15.1。项目用 Bun 作为包管理器，安装方法任选一种： The project uses Bun as its package manager. Install Bun with one of these methods:
 
 <Tabs items={['Linux / macOS', 'Windows', 'npm']}>
 <Tab value="Linux / macOS">
@@ -54,7 +54,7 @@ cd kuma-mieru
 
 ### 安装依赖
 
-在仓库根目录执行，安装所有 workspace 的依赖：
+Run this command in the repository root. 在仓库根目录执行，安装所有 workspace 的依赖：
 
 ```bash
 bun install
@@ -65,7 +65,7 @@ bun install
 
 ### 配置环境变量
 
-Web 应用从 `apps/web` 目录读取 `.env`。复制模板：
+Web 应用从 `apps/web` 目录读取 `.env`。复制模板： Copy the template:
 
 ```bash
 cp apps/web/.env.example apps/web/.env
@@ -83,7 +83,7 @@ UPTIME_KUMA_URLS=https://example.kuma-mieru.invalid/status/your-status-page-id
 UPTIME_KUMA_URLS=https://status.kuma-mieru.invalid/status/prod|https://status.kuma-mieru.invalid/status/staging
 ```
 
-模板中的 `KUMA_MIERU_TITLE`、`KUMA_MIERU_DESCRIPTION` 和 `KUMA_MIERU_ICON` 三行会覆盖状态页自身的标题、描述和图标。想沿用状态页的值时，删掉这三行。
+模板中的 `KUMA_MIERU_TITLE`、`KUMA_MIERU_DESCRIPTION` 和 `KUMA_MIERU_ICON` 三行会覆盖状态页自身的标题、描述和图标。想沿用状态页的值时，删掉这三行。 To keep the values of the status page, delete these three lines.
 
 必填项和其他变量见[环境变量](../configuration/environment.mdx)。
 
@@ -96,7 +96,7 @@ UPTIME_KUMA_URLS=https://status.kuma-mieru.invalid/status/prod|https://status.ku
 bun run dev
 ```
 
-Turborepo 同时启动 Web 应用和文档站。打开 [http://localhost:3881](http://localhost:3881) 查看仪表盘，文档站运行在 [http://localhost:3882](http://localhost:3882)。
+Turborepo 同时启动 Web 应用和文档站。打开 [http://localhost:3881](http://localhost:3881) 查看仪表盘，文档站运行在 [http://localhost:3882](http://localhost:3882)。 Open [http://localhost:3881](http://localhost:3881) to see the dashboard. The docs site runs at [http://localhost:3882](http://localhost:3882).
 
 只启动 Web 应用时执行：
 
@@ -119,8 +119,8 @@ bun run build
 bun run start
 ```
 
-- `bun run build` 先运行 `generate`，再执行 `next build`，生成 standalone 输出。
-- `bun run start` 重新运行 `generate`，把静态文件复制到 standalone 输出目录，再用 Bun 运行 `.next/standalone/apps/web/server.js`。
-- 服务默认监听 3000 端口。
+* `bun run build` 先运行 `generate`，再执行 `next build`，生成 standalone 输出。
+* `bun run start` 重新运行 `generate`，把静态文件复制到 standalone 输出目录，再用 Bun 运行 `.next/standalone/apps/web/server.js`。
+* 服务默认监听 3000 端口。
 
 在仓库根目录运行 `bun run build` 时，Turborepo 会同时构建 Web 应用和文档站。

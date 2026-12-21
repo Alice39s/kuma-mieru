@@ -1,10 +1,10 @@
 ---
 title: Vercel
-description: リポジトリをフォークして Vercel にインポートし、ステータスページ URL を追加してデプロイします。最も推奨される方法です。
+description: リポジトリをフォークして Vercel にインポートし、ステータスページ URL を追加してデプロイします。最も推奨される方法です。 This is the recommended method.
 icon: Triangle
 ---
 
-Vercel は最も推奨されるデプロイ方法です。すべての手順をブラウザ上で完結でき、サーバーは不要です。
+Vercel is the recommended deployment method. You do all steps in the browser and need no server.
 
 <Steps>
 <Step>
@@ -15,7 +15,8 @@ Vercel は最も推奨されるデプロイ方法です。すべての手順を�
 2. `Create fork` をクリックします。
 
 <Callout type="info">
-  フォークはパブリックのままにすることを推奨します。プライベートフォークでは上流の更新を素早く同期できない場合があります。すべての設定は環境変数に保存されるため、フォークに設定情報が含まれることはありません。
+  Keep your fork public. A private fork can prevent a quick sync of upstream updates. All
+  configuration is in environment variables, so your fork contains none of your configuration.
 </Callout>
 
 </Step>
@@ -32,19 +33,21 @@ Vercel は最も推奨されるデプロイ方法です。すべての手順を�
 
 ### ルートディレクトリを設定する
 
-プロジェクト設定ページで `Root Directory` を `apps/web` に設定します。Web アプリケーションと `vercel.json` はこのディレクトリにあります。
+On the project configuration page, set `Root Directory` to `apps/web`. プロジェクト設定ページで `Root Directory` を `apps/web` に設定します。Web アプリケーションと `vercel.json` はこのディレクトリにあります。
 
 </Step>
 <Step>
 
 ### 環境変数を追加する
 
-`Environment Variables` を展開し、`UPTIME_KUMA_URLS` を追加します。値には Uptime Kuma ステータスページの完全な URL を指定し、複数ある場合は `|` で区切ります。
+`Environment Variables` を展開し、`UPTIME_KUMA_URLS` を追加します。値には Uptime Kuma ステータスページの完全な URL を指定し、複数ある場合は `|` で区切ります。 Use the full URL of the Uptime Kuma status page as the value. Separate multiple status pages with `|`.
 
 ![環境変数の追加](../../../../../docs/vercel-deploy.png)
 
 <Callout type="warn">
-  `UPTIME_KUMA_URLS`（推奨）、または旧形式の `UPTIME_KUMA_BASE_URL` と `PAGE_ID` の組を必ず設定してください。どちらも未設定、または URL に `/status/<ページ ID>` が含まれていない場合、`generate` スクリプトがエラーで終了し、Vercel のビルドが失敗します。その他の変数は[環境変数](../configuration/environment.mdx)を参照してください。
+  `UPTIME_KUMA_URLS`（推奨）、または旧形式の `UPTIME_KUMA_BASE_URL` と `PAGE_ID` の組を必ず設定してください。どちらも未設定、または URL に `/status/\<ページ ID>` が含まれていない場合、`generate` スクリプトがエラーで終了し、Vercel のビルドが失敗します。その他の変数は[環境変数](../configuration/environment.mdx)を参照してください。 If neither is set, or a URL has no `/status/\<page ID>` part, the `generate` script
+  stops with an error and the Vercel build fails. For the other variables, see
+  [Environment Variables](../configuration/environment.mdx).
 </Callout>
 
 </Step>
@@ -59,7 +62,7 @@ Vercel は最も推奨されるデプロイ方法です。すべての手順を�
 
 ## 環境変数を変更する
 
-Vercel はビルド時に `generate` スクリプトを実行し、環境変数とステータスページのデータを生成設定に書き込みます。Vercel 上で環境変数を変更した後は、プロジェクトを再デプロイして反映してください。
+Vercel runs the `generate` script during the build. The script writes the environment variables and the status page data into the generated configuration. Vercel はビルド時に `generate` スクリプトを実行し、環境変数とステータスページのデータを生成設定に書き込みます。Vercel 上で環境変数を変更した後は、プロジェクトを再デプロイして反映してください。
 
 ## 上流の更新を同期する
 
@@ -70,7 +73,7 @@ Vercel はビルド時に `generate` スクリプトを実行し、環境変数�
 
 `apps/web/vercel.json` では、トップページ `/` に次のレスポンスヘッダーを設定しています。
 
-| ヘッダー                 | 値                                                |
+| ヘッダー                     | 値                                                 |
 | ------------------------ | ------------------------------------------------- |
 | `Cache-Control`          | `public, max-age=300, stale-while-revalidate=300` |
 | `X-XSS-Protection`       | `1; mode=block`                                   |

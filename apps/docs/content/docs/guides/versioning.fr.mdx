@@ -7,26 +7,26 @@ icon: Tags
 ## Balise recommandée
 
 <Callout type="warn" title="Utiliser le canal de version principal">
-  Pour l'image Docker, utilisez `ghcr.io/alice39s/kuma-mieru:1` (le canal de version principal). Ne
-  brochez pas une version mineure ou corrective (par exemple `:1.6` ou `:1.6.2`) à moins que vous
-  ayez une stratégie d'annulation claire et .
+  Pour l'image Docker, utilisez `ghcr.io/alice39s/kuma-mieru:1` (le canal de version principal). Ne brochez pas
+  une version mineure ou corrective (par exemple `:1.6` ou `:1.6.2`) à moins que vous ayez une stratégie d'annulation claire et
+  .
 </Callout>
 
 ## Portée de compatibilité
 
-- Dans la version majeure `v1`, le projet conserve autant que possible la compatibilité.
-- `v2` contiendra des changements majeurs de rupture.
+* Dans la version majeure `v1`, le projet conserve autant que possible la compatibilité.
+* `v2` contiendra des changements majeurs de rupture.
 
 ## Tags de l'image
 
 Le workflow `Docker Build and Push to GHCR` donne l'image de ces tags, basé sur la version dans `apps/web/package.json`:
 
-| Étiquette        | Exemple             | Points vers                                         |
-| ---------------- | ------------------- | --------------------------------------------------- |
-| Version majeure  | `1`                 | La dernière version de cette version majeure        |
-| Version mineure  | `1.6`               | La dernière version de cette version mineure        |
-| Version complète | `1.6.2`             | La version de cette version                         |
-| `latest`         | `latest`            | La dernière version de la branche par défaut `main` |
+| Étiquette        | Exemple                              | Points vers                                         |
+| ---------------- | ------------------------------------ | --------------------------------------------------- |
+| Version majeure  | `1`                                  | La dernière version de cette version majeure        |
+| Version mineure  | `1.6`                                | La dernière version de cette version mineure        |
+| Version complète | `1.6.2`                              | La version de cette version                         |
+| `latest`         | `latest`                             | La dernière version de la branche par défaut `main` |
 | Valider          | `sha-\<short hash>` | La construction d'un commit                         |
 
 Chaque tag contient les architectures `linux/amd64` et `linux/arm64`. Le workflow s'exécute dans ces cas:

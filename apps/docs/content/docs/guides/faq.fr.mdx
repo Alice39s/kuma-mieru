@@ -21,9 +21,9 @@ Kuma Mieru a été conçu pour corriger les défauts de Uptime Kuma. Ainsi, la v
 
 Le script `generate` s'arrête avec une erreur dans ces cas. La compilation de la plate-forme échoue ensuite. Dans Docker, la commande de démarrage du conteneur s'arrête. Avec le `docker-compose.yml` du dépôt, le conteneur redémarre sans cesse à cause de `restart: unless-stopped`.
 
-- Ni `UPTIME_KUMA_URLS` ni `UPTIME_KUMA_BASE_URL` avec `PAGE_ID` n'est défini. Le journal affiche `UPTIME_KUMA_BASE_URL is required (or set UPTIME_KUMA_URLS)` ou `PAGE_ID is required (or set UPTIME_KUMA_URLS)`.
-- Une URL dans `UPTIME_KUMA_URLS` ne contient pas `/status/\<page ID>`. L'erreur dans le journal commence par `Expected status page URL like`.
-- Deux pages d'état de différentes instances utilisent le même ID de page. Voir le point suivant.
+* Ni `UPTIME_KUMA_URLS` ni `UPTIME_KUMA_BASE_URL` avec `PAGE_ID` n'est défini. Le journal affiche `UPTIME_KUMA_BASE_URL is required (or set UPTIME_KUMA_URLS)` ou `PAGE_ID is required (or set UPTIME_KUMA_URLS)`.
+* Une URL dans `UPTIME_KUMA_URLS` ne contient pas `/status/\<page ID>`. L'erreur dans le journal commence par `Expected status page URL like`.
+* Deux pages d'état de différentes instances utilisent le même ID de page. Voir le point suivant.
 
 Si vous démarrez le conteneur avec `docker run` et que vous ne définissez pas `UPTIME_KUMA_URLS`, le conteneur se connecte à la page d'état de la démo intégrée de l'image. Voir [Docker](../deploy/docker.mdx). Pour le format des adresses de la page d'état, voir [Connecter Kuma](../configuration/uptime-kuma.mdx).
 

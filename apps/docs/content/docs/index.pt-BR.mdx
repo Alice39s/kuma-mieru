@@ -7,19 +7,18 @@ icon: BookOpen
 Kuma Mieru é um painel de monitoramento de terceiros para Uptime Kuma, construído com Next.js 16, TypeScript e Recharts. Lê os dados das páginas de estado público da Uptime Kuma e mostra a latência e o estado de cada monitor em gráficos interativos. A página de estado público do Uptime Kuma não possui gráficos de latência e é difícil de ler rapidamente. Kuma Mieru adiciona estes gráficos e um layout mais claro.
 
 <Callout type="warn" title="Defina o fuso horário de exibição do Kuma para UTC+0">
-  A versão 1.1.4 e posteriores usam a nova lógica de manipulação de tempo. Nas configurações do Kuma
-  Uptime, defina `Display Timezone` para um fuso horário UTC+0. Pelo motivo, ver o
-  [FAQ](./guides/faq.mdx).
+  A versão 1.1.4 e posteriores usam a nova lógica de manipulação de tempo. Nas configurações do Kuma Uptime, defina `Display
+    Timezone` para um fuso horário UTC+0. Pelo motivo, ver o [FAQ](./guides/faq.mdx).
 </Callout>
 
 ## Funcionalidades
 
-- As atualizações de status em tempo real e a página atualiza automaticamente.
-- A interface usa componentes de Heróica e se encaixa em telas de tamanhos diferentes.
-- Gráficos de Recharts interativos mostram a latência e o estado de cada nó.
-- Três temas estão disponíveis: escuro, claro e sistema.
-- O painel mostra as atualizações e eventos de status do incidente da página de status do Uptime Kuma.
-- Uma instância do Kuma Mieru pode mostrar várias páginas de status. As páginas de status podem vir de diferentes instâncias do Uptime Kuma.
+* As atualizações de status em tempo real e a página atualiza automaticamente.
+* A interface usa componentes de Heróica e se encaixa em telas de tamanhos diferentes.
+* Gráficos de Recharts interativos mostram a latência e o estado de cada nó.
+* Três temas estão disponíveis: escuro, claro e sistema.
+* O painel mostra as atualizações e eventos de status do incidente da página de status do Uptime Kuma.
+* Uma instância do Kuma Mieru pode mostrar várias páginas de status. As páginas de status podem vir de diferentes instâncias do Uptime Kuma.
 
 ## Screenshots
 
@@ -49,28 +48,8 @@ Kuma Mieru é um painel de monitoramento de terceiros para Uptime Kuma, constru�
 ## Próximos passos
 
 <Cards>
-  <Card
-    title="Escolha um método de implantação"
-    description="Compare Vercel, Netlify, EdgeOne Pages, Docker e funcionando desde a fonte."
-    href="./deploy/index.mdx"
-    icon={<Rocket />}
-  />
-  <Card
-    title="Conectar Kuma"
-    description="Crie uma página de status, defina o fuso horário de exibição e obtenha a URL da página de status."
-    href="./configuration/uptime-kuma.mdx"
-    icon={<Link />}
-  />
-  <Card
-    title="Variáveis de ambiente"
-    description="Veja todas as variáveis, seus padrões e quando uma alteração tem efeito."
-    href="./configuration/environment.mdx"
-    icon={<Settings2 />}
-  />
-  <Card
-    title="Perguntas Frequentes"
-    description="Corrigir tempo offsets, alterações de configuração que não se aplicam, incorporação de iframe e muito mais."
-    href="./guides/faq.mdx"
-    icon={<CircleHelp />}
-  />
+  <Card title="Escolha um método de implantação" description="Compare Vercel, Netlify, EdgeOne Pages, Docker e funcionando desde a fonte." href="./deploy/index.mdx" icon={<Rocket />} />
+  <Card title="Conectar Kuma" description="Crie uma página de status, defina o fuso horário de exibição e obtenha a URL da página de status." href="./configuration/uptime-kuma.mdx" icon={<Link />} />
+  <Card title="Variáveis de ambiente" description="Veja todas as variáveis, seus padrões e quando uma alteração tem efeito." href="./configuration/environment.mdx" icon={<Settings2 />} />
+  <Card title="Perguntas Frequentes" description="Corrigir tempo offsets, alterações de configuração que não se aplicam, incorporação de iframe e muito mais." href="./guides/faq.mdx" icon={<CircleHelp />} />
 </Cards>

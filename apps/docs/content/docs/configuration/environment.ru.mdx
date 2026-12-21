@@ -37,8 +37,8 @@ UPTIME_KUMA_URLS=https://example.kuma-mieru.invalid/status/test1|https://example
 
 Хостинг платформ запускает скрипт `generate` во время сборки. Docker контейнер запускает его каждый раз, когда он запускается. Поэтому:
 
-- После изменения переменной на Vercel, Netlify или EdgeOne страницы переразвертывания.
-- После редактирования `.env` для Docker Compose, запустите `docker compose up -d --force-recreate`. Затем контейнер снова читает переменные среды.
+* После изменения переменной на Vercel, Netlify или EdgeOne страницы переразвертывания.
+* После редактирования `.env` для Docker Compose, запустите `docker compose up -d --force-recreate`. Затем контейнер снова читает переменные среды.
 
 ## Список переменных
 
@@ -74,10 +74,10 @@ UPTIME_KUMA_URLS=https://example.kuma-mieru.invalid/status/test1|https://example
 
 Это рекомендуемая форма. Значение является одним или более URL-адресов страницы полного состояния:
 
-- Каждый URL имеет формат `https://\<host>/status/\<page ID>`. Часть перед `/status/` является базовым URL-адресом Uptime Kuma, который может включать префикс пути. Сегмент после `/status/` является ID страницы.
-- Разделяйте несколько URL на `|`. URL-адреса могут исходить из различных экземпляров Uptime Kuma экземпляров. Первый URL - это страница по умолчанию.
-- Идентификатор каждой страницы должен быть уникальным во всех экземплярах. Если ID той же страницы отображается в двух различных базовых URL, генерация конфигурации не удается.
-- Когда установлен `UPTIME_KUMA_URLS`, Kuma Mieru игнорирует `UPTIME_KUMA_BASE_URL` и `PAGE_ID`.
+* Каждый URL имеет формат `https://\<host>/status/\<page ID>`. Часть перед `/status/` является базовым URL-адресом Uptime Kuma, который может включать префикс пути. Сегмент после `/status/` является ID страницы.
+* Разделяйте несколько URL на `|`. URL-адреса могут исходить из различных экземпляров Uptime Kuma экземпляров. Первый URL - это страница по умолчанию.
+* Идентификатор каждой страницы должен быть уникальным во всех экземплярах. Если ID той же страницы отображается в двух различных базовых URL, генерация конфигурации не удается.
+* Когда установлен `UPTIME_KUMA_URLS`, Kuma Mieru игнорирует `UPTIME_KUMA_BASE_URL` и `PAGE_ID`.
 
 Примеры того, как Kuma Mieru анализирует URL, см. [Connect Uptime Kuma](./uptime-kuma.mdx).
 
@@ -132,10 +132,10 @@ PAGE_ID=default,status-asia
 Для неизвестного `pageId` прокси возвращает значок страницы по умолчанию с `no-store` для предотвращения кэширования браузера и CDN. Если запрос на воспроизведение не удался, тип ответа находится вне `image/*` или изображение превышает 2 MiB, прокси возвращает встроенный значок медвежья `/kuma/brand.svg`.
 
 <Callout type="info" title="Заголовок, описание и значок в шаблоне">
-  Шаблон `apps/web/.env.example` содержит строки `KUMA_MIERU_TITLE`, `KUMA_MIERU_DESCRIPTION` и
-  `KUMA_MIERU_ICON`. They replace the title, description and icon of the status page. Чтобы
-  сохранить значения страницы статуса, удалите эти три строки. Значения в Docker, см.
-  [Docker](../deploy/docker.mdx).
+  Шаблон `apps/web/.env.example` содержит строки `KUMA_MIERU_TITLE`,
+  `KUMA_MIERU_DESCRIPTION` и `KUMA_MIERU_ICON`. They replace the title, description and icon of
+  the status page. Чтобы сохранить значения страницы статуса, удалите эти три строки. Значения
+  в Docker, см. [Docker](../deploy/docker.mdx).
 </Callout>
 
 ### Кнопки
@@ -233,8 +233,8 @@ ALLOW_EMBEDDING=https://example.com
 ```
 
 <Callout type="warn">
-  С `true` любой сайт может встроить вашу панель управления. Это может позволить атаку кликов. По
-  возможности перечислите разрешенные источники.
+  С `true` любой сайт может встроить вашу панель управления. Это может позволить атаку кликов. По возможности
+  перечислите разрешенные источники.
 </Callout>
 
 ### STRICT_IMAGE_REMOTE_PATTERNS
@@ -247,8 +247,8 @@ ALLOW_EMBEDDING=https://example.com
 | `true`   | Разрешает только домены, которые генерирует скрипт `generate-image-domains`: домены базовых URL Uptime Kuma и домен `KUMA_MIERU_ICON` |
 
 <Callout type="warn">
-  По умолчанию ослабляет домен домена удаленного изображения. Это предотвращает сбои изображения при
-  изменении конечных точек работы Docker. В условиях высокой безопасности установите
-  `STRICT_IMAGE_REMOTE_PATTERNS=true` при создании собственного изображения. The build step must be
-  able to generate the complete domain allowlist.
+  По умолчанию ослабляет домен домена удаленного изображения. Это предотвращает сбои изображения при изменении конечных точек работы
+  Docker. В условиях высокой безопасности установите
+  `STRICT_IMAGE_REMOTE_PATTERNS=true` при создании собственного изображения. The build step must be able to
+  generate the complete domain allowlist.
 </Callout>

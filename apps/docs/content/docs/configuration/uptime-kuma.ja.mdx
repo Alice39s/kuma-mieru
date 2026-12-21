@@ -5,10 +5,12 @@ icon: Link
 ---
 
 <Callout type="info" title="バージョン要件">
-  Kuma Mieru は Uptime Kuma の最新安定版（v1.23.0
-  以降）で動作確認済みです。古いバージョンを使用している場合は、 [Uptime Kuma
-  のアップデートガイド](https://github.com/louislam/uptime-kuma/wiki/%F0%9F%86%99-How-to-Update)に従って
-  v1.23.0 以降に更新してください。更新前にデータのバックアップを取ってください。
+  Kuma Mieru is tested and compatible with the latest stable version of Uptime Kuma (v1.23.0 and
+  later). Kuma Mieru は Uptime Kuma の最新安定版（v1.23.0
+  以降）で動作確認済みです。古いバージョンを使用している場合は、 Uptime Kuma
+  のアップデートガイドに従って
+  v1.23.0 以降に更新してください。更新前にデータのバックアップを取ってください。 Back up
+  your data before you upgrade.
 </Callout>
 
 ## 事前準備
@@ -27,7 +29,7 @@ Uptime Kuma をインストールして設定します。
 
 Uptime Kuma の設定で `Display Timezone` を UTC+0 のタイムゾーンに設定します。
 
-Uptime Kuma のバックエンドからフロントエンドに送信される時刻にはタイムゾーン情報が含まれていません。Kuma Mieru はすべての時刻を UTC+0 として表示するため、表示タイムゾーンが UTC+0 以外の場合は時刻がずれます。
+The times that the Uptime Kuma backend sends to the frontend carry no time zone information. Kuma Mieru shows all times in UTC+0. Uptime Kuma のバックエンドからフロントエンドに送信される時刻にはタイムゾーン情報が含まれていません。Kuma Mieru はすべての時刻を UTC+0 として表示するため、表示タイムゾーンが UTC+0 以外の場合は時刻がずれます。
 
 </Step>
 <Step>
@@ -47,51 +49,51 @@ Uptime Kuma でステータスページを作成し、その URL（例: `https:/
 UPTIME_KUMA_URLS=https://example.kuma-mieru.invalid/status/test1
 ```
 
-設定場所はデプロイ方法によって異なります。[環境変数](./environment.mdx)を参照してください。
+Where you set it depends on the deployment method. See [Environment Variables](./environment.mdx).
 
 </Step>
 </Steps>
 
 ## ステータスページの URL
 
-Kuma Mieru は URL を 2 つに分割します。`/status/` より前が Uptime Kuma のベース URL、`/status/` より後ろがページ ID です。サブパスで運用している場合も、ベース URL にパスプレフィックスが保持されます。
+Kuma Mieru splits the URL into two parts. Kuma Mieru は URL を 2 つに分割します。`/status/` より前が Uptime Kuma のベース URL、`/status/` より後ろがページ ID です。サブパスで運用している場合も、ベース URL にパスプレフィックスが保持されます。 The segment after `/status/` is the page ID. If Uptime Kuma runs under a subpath, the base URL keeps the path prefix.
 
-| ステータスページ URL                                     | ベース URL                                | ページ ID |
+| ステータスページ URL                                             | ベース URL                                   | ページ ID    |
 | -------------------------------------------------------- | ----------------------------------------- | --------- |
 | `https://example.kuma-mieru.invalid/status/test1`        | `https://example.kuma-mieru.invalid`      | `test1`   |
 | `https://example.kuma-mieru.invalid/kuma/status/default` | `https://example.kuma-mieru.invalid/kuma` | `default` |
 
-URL に `/status/<ページ ID>` が含まれていない場合、設定生成は失敗します。
+URL に `/status/\<ページ ID>` が含まれていない場合、設定生成は失敗します。
 
 ## 複数のステータスページ
 
-複数の URL を `|` で区切って指定します。異なる Uptime Kuma インスタンスのステータスページも混在させられます。
+Separate multiple URLs with `|`. 複数の URL を `|` で区切って指定します。異なる Uptime Kuma インスタンスのステータスページも混在させられます。
 
 ```ini title=".env"
 UPTIME_KUMA_URLS=https://example.kuma-mieru.invalid/status/default|https://status.kuma-mieru.invalid/status/secondary
 ```
 
-- 最初の URL がデフォルトページになります。
-- ページ ID はすべてのインスタンス間で一意である必要があります。2 つのインスタンスに同じページ ID `default` が存在する場合、設定生成は `Duplicate page id "default"` で始まるエラーを出して失敗します。いずれかのインスタンスのページ ID を変更してください。
+* 最初の URL がデフォルトページになります。
+* Each page ID must be unique across all instances. ページ ID はすべてのインスタンス間で一意である必要があります。2 つのインスタンスに同じページ ID `default` が存在する場合、設定生成は `Duplicate page id "default"` で始まるエラーを出して失敗します。いずれかのインスタンスのページ ID を変更してください。 Give the status page in one of the instances a different page ID.
 
-## データの読み取りフロー
+## How Kuma Mieru reads the data
 
 ```mermaid
 sequenceDiagram
-  participant G as generate スクリプト
+  participant G as generate script
   participant K as Uptime Kuma
-  participant S as Kuma Mieru サーバー
-  participant B as ブラウザ
-  G->>K: 各ステータスページをリクエスト
-  K-->>G: ステータスページのタイトル・説明・アイコン
-  G->>G: generated-config.json を出力
-  B->>S: ダッシュボードを開く
-  S->>K: 監視データをリクエスト
-  K-->>S: 監視データ
-  S-->>B: ページを返却
+  participant S as Kuma Mieru server
+  participant B as Browser
+  G->>K: Request each status page
+  K-->>G: Title, description and icon of the status page
+  G->>G: Write generated-config.json
+  B->>S: Open the dashboard
+  S->>K: Request monitoring data
+  K-->>S: Monitoring data
+  S-->>B: Page
 ```
 
-- `generate` スクリプトはビルド時またはコンテナ起動時に実行されます。詳細は[デプロイ方法を選ぶ](../deploy/index.mdx)を参照してください。スクリプトが Uptime Kuma に到達できない場合、タイトル・説明・アイコンは環境変数またはデフォルト値が使われます。
-- Kuma Mieru サーバーは実行時に Uptime Kuma から監視データを取得します。そのため、Kuma Mieru の実行環境からステータスページ URL に到達できる必要があります。
-- Uptime Kuma が自己署名証明書を使用している場合は、[ALLOW_INSECURE_TLS](./environment.mdx#allow_insecure_tls)を参照してください。この変数はサーバーの実行時リクエストにのみ適用され、`generate` スクリプトによるメタデータ取得には適用されません。自己署名証明書の場合、その手順は失敗し、タイトル・説明・アイコンには環境変数またはデフォルト値が使われます。
-- サーバーの実行時リクエストのタイムアウトやリトライ回数も[環境変数](./environment.mdx)で設定できます。
+* The `generate` script runs during the build or when the container starts. For the details, see [Choose a Deployment Method](../deploy/index.mdx). If the script cannot reach Uptime Kuma, the title, description and icon come from the environment variables or the defaults.
+* Kuma Mieru サーバーは実行時に Uptime Kuma から監視データを取得します。そのため、Kuma Mieru の実行環境からステータスページ URL に到達できる必要があります。 Thus the environment that runs Kuma Mieru must be able to reach the status page URL.
+* Uptime Kuma が自己署名証明書を使用している場合は、[ALLOW_INSECURE_TLS](./environment.mdx#allow_insecure_tls)を参照してください。この変数はサーバーの実行時リクエストにのみ適用され、`generate` スクリプトによるメタデータ取得には適用されません。自己署名証明書の場合、その手順は失敗し、タイトル・説明・アイコンには環境変数またはデフォルト値が使われます。 This variable applies to the runtime requests of the server. It does not apply to the requests of the `generate` script that read the status page metadata. With a self-signed certificate, that step fails, and the title, description and icon come from the environment variables or the defaults.
+* サーバーの実行時リクエストのタイムアウトやリトライ回数も[環境変数](./environment.mdx)で設定できます。

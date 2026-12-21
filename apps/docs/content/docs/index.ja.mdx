@@ -4,22 +4,22 @@ description: Kuma Mieru の機能と、デプロイおよび設定の始め方�
 icon: BookOpen
 ---
 
-Kuma Mieru は、Next.js 16、TypeScript、Recharts で構築された Uptime Kuma 向けのサードパーティ監視ダッシュボードです。Uptime Kuma の公開ステータスページのデータを読み取り、各監視項目の応答時間と状態をインタラクティブなグラフで表示します。Uptime Kuma 標準の公開ステータスページには応答時間のグラフがなく、一覧性も十分ではありません。Kuma Mieru はこれらのグラフと分かりやすいレイアウトを提供します。
+Kuma Mieru は、Next.js 16、TypeScript、Recharts で構築された Uptime Kuma 向けのサードパーティ監視ダッシュボードです。Uptime Kuma の公開ステータスページのデータを読み取り、各監視項目の応答時間と状態をインタラクティブなグラフで表示します。Uptime Kuma 標準の公開ステータスページには応答時間のグラフがなく、一覧性も十分ではありません。Kuma Mieru はこれらのグラフと分かりやすいレイアウトを提供します。 It reads the data of Uptime Kuma public status pages and shows the latency and status of each monitor in interactive charts. The built-in public status page of Uptime Kuma has no latency charts and is hard to read at a glance. Kuma Mieru adds these charts and a clearer layout.
 
 <Callout type="warn" title="Uptime Kuma の表示タイムゾーンを UTC+0 に設定してください">
-  バージョン 1.1.4 以降では新しい時刻処理ロジックを使用しています。Uptime Kuma の設定で `Display
-  Timezone` を UTC+0
-  のタイムゾーンに設定してください。理由は[よくある質問](./guides/faq.mdx)を参照してください。
+  Version 1.1.4 and later use new time handling logic. バージョン 1.1.4 以降では新しい時刻処理ロジックを使用しています。Uptime Kuma の設定で `Display
+    Timezone` を UTC+0
+  のタイムゾーンに設定してください。理由は[よくある質問](./guides/faq.mdx)を参照してください。 For the reason, see the [FAQ](./guides/faq.mdx).
 </Callout>
 
 ## 主な機能
 
-- 状態はリアルタイムに更新され、ページは自動で再読み込みされます。
-- インターフェースには HeroUI コンポーネントを使用し、さまざまな画面サイズに対応しています。
-- インタラクティブな Recharts グラフで各ノードの応答時間と状態を表示します。
-- ダーク、ライト、システムの 3 つのテーマに対応しています。
-- Uptime Kuma ステータスページのインシデント更新と状態イベントを表示します。
-- 1 つの Kuma Mieru インスタンスで複数のステータスページを表示できます。異なる Uptime Kuma インスタンスのページを混在させることも可能です。
+* 状態はリアルタイムに更新され、ページは自動で再読み込みされます。
+* インターフェースには HeroUI コンポーネントを使用し、さまざまな画面サイズに対応しています。
+* インタラクティブな Recharts グラフで各ノードの応答時間と状態を表示します。
+* ダーク、ライト、システムの 3 つのテーマに対応しています。
+* Uptime Kuma ステータスページのインシデント更新と状態イベントを表示します。
+* 1 つの Kuma Mieru インスタンスで複数のステータスページを表示できます。異なる Uptime Kuma インスタンスのページを混在させることも可能です。 The status pages can come from different Uptime Kuma instances.
 
 ## スクリーンショット
 
@@ -38,39 +38,19 @@ Kuma Mieru は、Next.js 16、TypeScript、Recharts で構築された Uptime Ku
 
 ## 技術スタック
 
-| 用途                     | 技術                    |
-| ------------------------ | ----------------------- |
-| フレームワーク           | Next.js 16, React 19    |
-| 言語                     | TypeScript              |
-| グラフ                   | Recharts                |
+| 用途           | 技術                      |
+| ------------ | ----------------------- |
+| フレームワーク      | Next.js 16, React 19    |
+| 言語           | TypeScript              |
+| グラフ          | Recharts                |
 | コンポーネントとスタイル | HeroUI, Tailwind CSS v4 |
-| パッケージマネージャー   | Bun                     |
+| パッケージマネージャー  | Bun                     |
 
 ## 次のステップ
 
 <Cards>
-  <Card
-    title="デプロイ方法を選ぶ"
-    description="Vercel、Netlify、EdgeOne Pages、Docker、ソースからの実行を比較できます。"
-    href="./deploy/index.mdx"
-    icon={<Rocket />}
-  />
-  <Card
-    title="Uptime Kuma と連携"
-    description="ステータスページを作成し、表示タイムゾーンを設定して URL を取得します。"
-    href="./configuration/uptime-kuma.mdx"
-    icon={<Link />}
-  />
-  <Card
-    title="環境変数"
-    description="すべての変数、デフォルト値、および変更が反映されるタイミングを確認できます。"
-    href="./configuration/environment.mdx"
-    icon={<Settings2 />}
-  />
-  <Card
-    title="よくある質問"
-    description="時刻のずれ、設定変更が反映されない問題、iframe 埋め込みなどの対処法を確認できます。"
-    href="./guides/faq.mdx"
-    icon={<CircleHelp />}
-  />
+  <Card title="デプロイ方法を選ぶ" description="Vercel、Netlify、EdgeOne Pages、Docker、ソースからの実行を比較できます。" href="./deploy/index.mdx" icon={<Rocket />} />
+  <Card title="Uptime Kuma と連携" description="ステータスページを作成し、表示タイムゾーンを設定して URL を取得します。" href="./configuration/uptime-kuma.mdx" icon={<Link />} />
+  <Card title="環境変数" description="すべての変数、デフォルト値、および変更が反映されるタイミングを確認できます。" href="./configuration/environment.mdx" icon={<Settings2 />} />
+  <Card title="よくある質問" description="Fix time offsets, configuration changes that do not apply, iframe embedding and more." href="./guides/faq.mdx" icon={<CircleHelp />} />
 </Cards>

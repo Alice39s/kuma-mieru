@@ -20,49 +20,49 @@ UPTIME_KUMA_URLS=https://example.kuma-mieru.invalid/status/test1|https://example
 
 변수 템플릿은 `apps/web/.env.example`에 있습니다. 변수를 설정하는 위치는 배포 방식에 따라 다릅니다.
 
-| 배포 방식                      | 설정 위치                                 |
-| ------------------------------ | ----------------------------------------- |
-| Vercel, Netlify, EdgeOne Pages | 플랫폼 콘솔의 환경 변수 설정              |
-| Docker Compose                 | 저장소 루트의 `.env` 파일                 |
+| 배포 방식                          | 설정 위치                           |
+| ------------------------------ | ------------------------------- |
+| Vercel, Netlify, EdgeOne Pages | 플랫폼 콘솔의 환경 변수 설정                |
+| Docker Compose                 | 저장소 루트의 `.env` 파일               |
 | docker run                     | `-e` 옵션 또는 `--env-file`로 지정한 파일 |
-| 소스 직접 실행                 | `apps/web/.env`                           |
+| 소스 직접 실행                       | `apps/web/.env`                 |
 
 ## 변수 적용 시점
 
-| 변수                                                                               | 읽는 시점                                                                                                                                  |
-| ---------------------------------------------------------------------------------- | ------------------------------------------------------------------------------------------------------------------------------------------ |
+| 변수                                                                                 | Read                                                                                                                      |
+| ---------------------------------------------------------------------------------- | ------------------------------------------------------------------------------------------------------------------------- |
 | `UPTIME_KUMA_URLS`, `UPTIME_KUMA_BASE_URL`, `PAGE_ID`, `KUMA_MIERU_*`, `FEATURE_*` | `generate` 스크립트 실행 시. 결과는 `apps/web/config/generated-config.json`과 `apps/web/config/generated/image-domains.json`에 기록됩니다. |
-| `STRICT_IMAGE_REMOTE_PATTERNS`, `NEXT_PUBLIC_ERROR_PAGE_DEV_MODE`                  | `next build` 실행 시                                                                                                                       |
-| `ALLOW_EMBEDDING`, `UPSTREAM_CACHE_TTL_MS`, `REQUEST_*`, `ALLOW_INSECURE_TLS`      | 서버 실행 중                                                                                                                               |
+| `STRICT_IMAGE_REMOTE_PATTERNS`, `NEXT_PUBLIC_ERROR_PAGE_DEV_MODE`                  | `next build` 실행 시                                                                                                         |
+| `ALLOW_EMBEDDING`, `UPSTREAM_CACHE_TTL_MS`, `REQUEST_*`, `ALLOW_INSECURE_TLS`      | 서버 실행 중                                                                                                                   |
 
 호스팅 플랫폼은 빌드할 때 `generate` 스크립트를 실행합니다. Docker 컨테이너는 시작할 때마다 실행합니다. 따라서 다음 조치가 필요합니다.
 
-- Vercel, Netlify, EdgeOne Pages에서 변수를 변경한 뒤에는 다시 배포합니다.
-- Docker Compose에서 `.env`를 수정한 뒤에는 `docker compose up -d --force-recreate`를 실행해 컨테이너가 환경 변수를 다시 읽게 합니다.
+* Vercel, Netlify, EdgeOne Pages에서 변수를 변경한 뒤에는 다시 배포합니다.
+* Docker Compose에서 `.env`를 수정한 뒤에는 `docker compose up -d --force-recreate`를 실행해 컨테이너가 환경 변수를 다시 읽게 합니다. The container then reads the environment variables again.
 
 ## 변수 목록
 
-| 변수                              | 필수   | 기본값               | 설명                                                                                     |
-| --------------------------------- | ------ | -------------------- | ---------------------------------------------------------------------------------------- |
-| `UPTIME_KUMA_URLS`                | 예\*   | 없음                 | 권장. 하나 이상의 전체 상태 페이지 URL. 서로 다른 Uptime Kuma 인스턴스여도 됩니다.       |
-| `UPTIME_KUMA_BASE_URL`            | 예\*   | 없음                 | 이전 방식. Uptime Kuma 인스턴스의 기본 URL. `UPTIME_KUMA_URLS`가 없을 때만 사용됩니다.   |
-| `PAGE_ID`                         | 예\*   | 없음                 | 이전 방식. 쉼표로 구분된 상태 페이지 ID. `UPTIME_KUMA_URLS`가 없을 때만 사용됩니다.      |
-| `KUMA_MIERU_TITLE`                | 아니요 | 상태 페이지의 제목   | 브라우저 탭 제목                                                                         |
-| `KUMA_MIERU_DESCRIPTION`          | 아니요 | 상태 페이지의 설명   | 페이지 설명 메타데이터                                                                   |
-| `KUMA_MIERU_ICON`                 | 아니요 | 상태 페이지의 아이콘 | 페이지 아이콘. 해당 상태 페이지가 있는 Uptime Kuma 인스턴스의 이미지여야 합니다.         |
-| `KUMA_MIERU_EDIT_THIS_PAGE`       | 아니요 | `false`              | Edit This Page 버튼 표시 여부                                                            |
-| `KUMA_MIERU_SHOW_STAR_BUTTON`     | 아니요 | `true`               | Star on GitHub 버튼 표시 여부                                                            |
-| `KUMA_MIERU_SHOW_NETLIFY_BADGE`   | 아니요 | `false`              | 상태 페이지 하단의 Netlify 링크 표시 여부                                                |
-| `ALLOW_INSECURE_TLS`              | 아니요 | `false`              | 서버가 실행 중에 Uptime Kuma에 요청할 때 HTTPS 인증서 검증을 건너뜁니다.                 |
-| `REQUEST_TIMEOUT_MS`              | 아니요 | `8000`               | 서버 런타임 요청 타임아웃(밀리초)                                                        |
-| `REQUEST_MAX_RESPONSE_BYTES`      | 아니요 | `0`                  | 상태 페이지 또는 하트비트 응답 하나의 최대 디코딩 크기(바이트). `0`이면 제한이 없습니다. |
-| `REQUEST_RETRY_MAX`               | 아니요 | `3`                  | 서버 런타임 요청 최대 재시도 횟수                                                        |
-| `REQUEST_RETRY_DELAY_MS`          | 아니요 | `500`                | 서버 런타임 요청 재시도 사이의 기본 간격(밀리초)                                         |
-| `UPSTREAM_CACHE_TTL_MS`           | 아니요 | `15000`              | 서버가 캐시된 상태 페이지 및 하트비트 데이터를 최신으로 간주하는 시간(밀리초)            |
-| `SSR_STRICT_MODE`                 | 아니요 | `false`              | 값만 검증하며 페이지 동작에는 영향을 주지 않습니다.                                      |
-| `NEXT_PUBLIC_ERROR_PAGE_DEV_MODE` | 아니요 | `false`              | 전역 오류 페이지에 전체 스택 트레이스를 표시합니다. 빌드 시점에 반영됩니다.              |
-| `ALLOW_EMBEDDING`                 | 아니요 | `false`              | 다른 사이트에서 대시보드를 iframe으로 임베드할 수 있게 허용합니다.                       |
-| `STRICT_IMAGE_REMOTE_PATTERNS`    | 아니요 | `false`              | 허용 목록에 있는 원격 이미지 도메인만 불러옵니다.                                        |
+| 변수                                | 필수  | 기본값         | 설명                                                                |
+| --------------------------------- | --- | ----------- | ----------------------------------------------------------------- |
+| `UPTIME_KUMA_URLS`                | 예\* | 없음          | 권장. 하나 이상의 전체 상태 페이지 URL. 서로 다른 Uptime Kuma 인스턴스여도 됩니다.           |
+| `UPTIME_KUMA_BASE_URL`            | 예\* | 없음          | 이전 방식. Uptime Kuma 인스턴스의 기본 URL. `UPTIME_KUMA_URLS`가 없을 때만 사용됩니다. |
+| `PAGE_ID`                         | 예\* | 없음          | 이전 방식. 쉼표로 구분된 상태 페이지 ID. `UPTIME_KUMA_URLS`가 없을 때만 사용됩니다.        |
+| `KUMA_MIERU_TITLE`                | 아니요 | 상태 페이지의 제목  | 브라우저 탭 제목                                                         |
+| `KUMA_MIERU_DESCRIPTION`          | 아니요 | 상태 페이지의 설명  | 페이지 설명 메타데이터                                                      |
+| `KUMA_MIERU_ICON`                 | 아니요 | 상태 페이지의 아이콘 | 페이지 아이콘. 해당 상태 페이지가 있는 Uptime Kuma 인스턴스의 이미지여야 합니다.               |
+| `KUMA_MIERU_EDIT_THIS_PAGE`       | 아니요 | `false`     | Edit This Page 버튼 표시 여부                                           |
+| `KUMA_MIERU_SHOW_STAR_BUTTON`     | 아니요 | `true`      | Star on GitHub 버튼 표시 여부                                           |
+| `KUMA_MIERU_SHOW_NETLIFY_BADGE`   | 아니요 | `false`     | 상태 페이지 하단의 Netlify 링크 표시 여부                                       |
+| `ALLOW_INSECURE_TLS`              | 아니요 | `false`     | 서버가 실행 중에 Uptime Kuma에 요청할 때 HTTPS 인증서 검증을 건너뜁니다.                 |
+| `REQUEST_TIMEOUT_MS`              | 아니요 | `8000`      | 서버 런타임 요청 타임아웃(밀리초)                                               |
+| `REQUEST_MAX_RESPONSE_BYTES`      | 아니요 | `0`         | 상태 페이지 또는 하트비트 응답 하나의 최대 디코딩 크기(바이트). `0`이면 제한이 없습니다.             |
+| `REQUEST_RETRY_MAX`               | 아니요 | `3`         | 서버 런타임 요청 최대 재시도 횟수                                               |
+| `REQUEST_RETRY_DELAY_MS`          | 아니요 | `500`       | 서버 런타임 요청 재시도 사이의 기본 간격(밀리초)                                      |
+| `UPSTREAM_CACHE_TTL_MS`           | 아니요 | `15000`     | 서버가 캐시된 상태 페이지 및 하트비트 데이터를 최신으로 간주하는 시간(밀리초)                      |
+| `SSR_STRICT_MODE`                 | 아니요 | `false`     | Only the value is validated. It does not change the page behavior |
+| `NEXT_PUBLIC_ERROR_PAGE_DEV_MODE` | 아니요 | `false`     | 전역 오류 페이지에 전체 스택 트레이스를 표시합니다. 빌드 시점에 반영됩니다.                       |
+| `ALLOW_EMBEDDING`                 | 아니요 | `false`     | 다른 사이트에서 대시보드를 iframe으로 임베드할 수 있게 허용합니다.                          |
+| `STRICT_IMAGE_REMOTE_PATTERNS`    | 아니요 | `false`     | 허용 목록에 있는 원격 이미지 도메인만 불러옵니다.                                      |
 
 \* `UPTIME_KUMA_URLS` 또는 `UPTIME_KUMA_BASE_URL`과 `PAGE_ID` 조합 중 하나를 설정해야 합니다. 둘 다 설정하면 `UPTIME_KUMA_URLS`를 사용합니다. 둘 다 없으면 `generate` 스크립트가 오류를 내며 중단됩니다.
 
@@ -74,16 +74,16 @@ UPTIME_KUMA_URLS=https://example.kuma-mieru.invalid/status/test1|https://example
 
 권장되는 형식입니다. 하나 이상의 전체 상태 페이지 URL을 입력합니다.
 
-- 각 URL은 `https://<host>/status/<page ID>` 형식입니다. `/status/` 앞부분은 Uptime Kuma의 기본 URL이며 경로 접두사를 포함할 수 있습니다. `/status/` 뒷부분은 페이지 ID입니다.
-- 여러 URL은 `|`로 구분합니다. 서로 다른 Uptime Kuma 인스턴스의 URL을 섞어 쓸 수 있습니다. 첫 번째 URL이 기본 페이지가 됩니다.
-- 모든 인스턴스를 통틀어 페이지 ID는 고유해야 합니다. 서로 다른 두 기본 URL 아래에 같은 페이지 ID가 있으면 설정 생성에 실패합니다.
-- `UPTIME_KUMA_URLS`가 설정되면 `UPTIME_KUMA_BASE_URL`과 `PAGE_ID`는 무시됩니다.
+* 각 URL은 `https://\<host>/status/\<page ID>` 형식입니다. `/status/` 앞부분은 Uptime Kuma의 기본 URL이며 경로 접두사를 포함할 수 있습니다. `/status/` 뒷부분은 페이지 ID입니다.
+* 여러 URL은 `|`로 구분합니다. 서로 다른 Uptime Kuma 인스턴스의 URL을 섞어 쓸 수 있습니다. 첫 번째 URL이 기본 페이지가 됩니다.
+* 모든 인스턴스를 통틀어 페이지 ID는 고유해야 합니다. 서로 다른 두 기본 URL 아래에 같은 페이지 ID가 있으면 설정 생성에 실패합니다.
+* `UPTIME_KUMA_URLS`가 설정되면 `UPTIME_KUMA_BASE_URL`과 `PAGE_ID`는 무시됩니다.
 
 URL 파싱 예시는 [Uptime Kuma 연결](./uptime-kuma.mdx)에서 확인할 수 있습니다.
 
 ### UPTIME_KUMA_BASE_URL과 PAGE_ID
 
-이전 방식입니다. `UPTIME_KUMA_URLS`가 설정되지 않았을 때만 사용되며, 모든 상태 페이지가 하나의 Uptime Kuma 인스턴스에 있어야 합니다.
+This is the legacy form. `UPTIME_KUMA_URLS`가 설정되지 않았을 때만 사용되며, 모든 상태 페이지가 하나의 Uptime Kuma 인스턴스에 있어야 합니다. All status pages come from one Uptime Kuma instance:
 
 ```ini title=".env"
 UPTIME_KUMA_BASE_URL=https://example.kuma-mieru.invalid
@@ -110,7 +110,7 @@ PAGE_ID=default,status-asia
 
 ### 아이콘
 
-내비게이션 바에는 사이트 아이콘이 표시됩니다. 페이지 전환기에서는 선택되지 않은 탭에만 사용자 지정 아이콘이 보입니다. 브라우저 탭은 페이지가 불러와지는 동안과 모든 모니터가 정상일 때 사용자 지정 아이콘을 유지합니다. 장애, 재시도, 점검, 알 수 없음 상태일 때는 현재 상태를 나타내는 흰색 곰 아이콘이 표시되며, 서비스가 복구되면 다시 사용자 지정 아이콘으로 돌아옵니다.
+내비게이션 바에는 사이트 아이콘이 표시됩니다. 페이지 전환기에서는 선택되지 않은 탭에만 사용자 지정 아이콘이 보입니다. 브라우저 탭은 페이지가 불러와지는 동안과 모든 모니터가 정상일 때 사용자 지정 아이콘을 유지합니다. During an outage, a retry, maintenance or an unknown state, a white bear shows the current status. Your custom icon returns when service recovers.
 
 상태 페이지 파비콘과 배너는 각 모니터의 최신 하트비트를 기준으로 하며, 그룹이 달라도 모니터는 한 번만 셉니다. 전체 장애와 부분 장애는 서로 다른 아이콘을 사용합니다. 오프라인 모니터가 없으면 대기 중, 알 수 없음, 점검 중, 정상 순서로 우선순위를 정합니다. 모니터 목록이 비어 있거나 요청에 실패하면 알 수 없음 상태가 됩니다. 모니터 상세 페이지의 파비콘은 해당 모니터의 상태만 반영합니다.
 
@@ -120,14 +120,14 @@ PAGE_ID=default,status-asia
 2. Uptime Kuma 상태 페이지의 아이콘.
 3. 기본값 `/icon.svg` (내장 곰 아이콘 사용).
 
-Kuma Mieru는 `/api/icon?pageId=<page ID>`를 통해 사용자 지정 아이콘을 프록시합니다. `KUMA_MIERU_ICON`은 해당 상태 페이지가 호스팅되는 Uptime Kuma 인스턴스의 이미지를 가리켜야 합니다.
+Kuma Mieru는 `/api/icon?pageId=\<page ID>`를 통해 사용자 지정 아이콘을 프록시합니다. `KUMA_MIERU_ICON`은 해당 상태 페이지가 호스팅되는 Uptime Kuma 인스턴스의 이미지를 가리켜야 합니다.
 
-| 값                                                    | 결과                                                              |
-| ----------------------------------------------------- | ----------------------------------------------------------------- |
-| Uptime Kuma 기본 URL과 같은 출처(origin)의 전체 URL   | 해당 이미지를 사용합니다.                                         |
-| 상대 경로(예: `/logo.png`)                            | Uptime Kuma 기본 URL 뒤에 붙여서 사용합니다.                      |
-| 다른 도메인의 URL, `//`로 시작하는 주소, `data:` 주소 | 무시되며 기본 아이콘이 표시됩니다.                                |
-| `/icon.svg`                                           | 내장 곰 아이콘을 사용하며, 정상일 때 `/kuma/up.svg`가 표시됩니다. |
+| 값                                         | 결과                                           |
+| ----------------------------------------- | -------------------------------------------- |
+| Uptime Kuma 기본 URL과 같은 출처(origin)의 전체 URL | Kuma Mieru uses this image                   |
+| 상대 경로(예: `/logo.png`)                     | Uptime Kuma 기본 URL 뒤에 붙여서 사용합니다.             |
+| 다른 도메인의 URL, `//`로 시작하는 주소, `data:` 주소    | Ignored. 무시되며 기본 아이콘이 표시됩니다.                 |
+| `/icon.svg`                               | 내장 곰 아이콘을 사용하며, 정상일 때 `/kuma/up.svg`가 표시됩니다. |
 
 알 수 없는 `pageId`가 들어오면 브라우저와 CDN 캐싱을 막기 위해 `no-store` 헤더와 함께 기본 페이지의 아이콘을 반환합니다. 업스트림 요청이 실패하거나 응답 형식이 `image/*`가 아니거나 이미지가 2 MiB를 초과하면 내장 곰 아이콘 `/kuma/brand.svg`를 반환합니다.
 
@@ -140,14 +140,14 @@ Kuma Mieru는 `/api/icon?pageId=<page ID>`를 통해 사용자 지정 아이콘�
 
 ### 버튼
 
-| 변수                          | 기본값  | 동작                     |
-| ----------------------------- | ------- | ------------------------ |
+| 변수                            | 기본값     | Effect               |
+| ----------------------------- | ------- | -------------------- |
 | `KUMA_MIERU_EDIT_THIS_PAGE`   | `false` | Edit This Page 버튼 표시 |
 | `KUMA_MIERU_SHOW_STAR_BUTTON` | `true`  | Star on GitHub 버튼 표시 |
 
 대소문자와 관계없이 `true`이면 버튼이 켜집니다. 빈 값을 포함해 그 외의 모든 값은 버튼을 끕니다.
 
-저장소의 `docker-compose.yml`을 사용할 때 `.env`에 `KUMA_MIERU_SHOW_STAR_BUTTON`이 없으면 빈 값으로 컨테이너에 전달되어 Star 버튼이 숨겨집니다. 표시하려면 `.env`에 `KUMA_MIERU_SHOW_STAR_BUTTON=true`를 추가하세요.
+저장소의 `docker-compose.yml`을 사용할 때 `.env`에 `KUMA_MIERU_SHOW_STAR_BUTTON`이 없으면 빈 값으로 컨테이너에 전달되어 Star 버튼이 숨겨집니다. The Star button is then hidden. 표시하려면 `.env`에 `KUMA_MIERU_SHOW_STAR_BUTTON=true`를 추가하세요.
 
 ### Netlify 푸터 링크
 
@@ -157,7 +157,7 @@ Kuma Mieru는 `/api/icon?pageId=<page ID>`를 통해 사용자 지정 아이콘�
 
 `KUMA_MIERU_*` 변수가 설정되지 않으면 대응하는 `FEATURE_*` 변수를 읽습니다. 둘 다 설정되어 있으면 `KUMA_MIERU_*`를 사용합니다.
 
-| 변수                          | 이전 이름                  |
+| 변수                            | 이전 이름                      |
 | ----------------------------- | -------------------------- |
 | `KUMA_MIERU_TITLE`            | `FEATURE_TITLE`            |
 | `KUMA_MIERU_DESCRIPTION`      | `FEATURE_DESCRIPTION`      |
@@ -169,7 +169,7 @@ Kuma Mieru는 `/api/icon?pageId=<page ID>`를 통해 사용자 지정 아이콘�
 
 ### ALLOW_INSECURE_TLS
 
-Kuma Mieru 서버가 실행 중에 Uptime Kuma(모니터링 데이터, 상태 페이지 데이터, 아이콘)에 요청할 때 HTTPS 인증서를 검증할지 결정합니다. 기본값은 `false`이며 인증서를 엄격하게 검증합니다. `true`로 설정하면 인증서 검증을 건너뛰므로 보안 위험이 따릅니다. 자체 서명 인증서를 쓰는 신뢰할 수 있는 환경에서만 사용하세요. 값은 대소문자와 관계없이 `true` 또는 `false`여야 하며, 그 외의 값이면 서버 로드 시 실패합니다.
+Kuma Mieru 서버가 실행 중에 Uptime Kuma(모니터링 데이터, 상태 페이지 데이터, 아이콘)에 요청할 때 HTTPS 인증서를 검증할지 결정합니다. 기본값은 `false`이며 인증서를 엄격하게 검증합니다. `true`로 설정하면 인증서 검증을 건너뛰므로 보안 위험이 따릅니다. 자체 서명 인증서를 쓰는 신뢰할 수 있는 환경에서만 사용하세요. 값은 대소문자와 관계없이 `true` 또는 `false`여야 하며, 그 외의 값이면 서버 로드 시 실패합니다. Any other value makes the server fail when it loads.
 
 이 변수는 `generate` 스크립트가 상태 페이지의 제목, 설명, 아이콘을 읽어올 때 보내는 요청에는 적용되지 않습니다. 해당 요청은 항상 인증서를 검증합니다. 자체 서명 인증서를 쓰는 경우 이 단계는 실패하며, 제목, 설명, 아이콘은 환경 변수나 기본값을 사용하게 됩니다.
 
@@ -177,13 +177,13 @@ Kuma Mieru 서버가 실행 중에 Uptime Kuma(모니터링 데이터, 상태 �
 
 아래 변수는 Kuma Mieru 서버가 실행 중에 Uptime Kuma로 보내는 요청에 적용됩니다. `generate` 스크립트의 메타데이터 요청에는 영향을 주지 않습니다. 아이콘 프록시는 `REQUEST_TIMEOUT_MS`를 읽지 않고 10초의 고정 타임아웃을 사용합니다.
 
-| 변수                     | 기본값 | 범위         | 의미                        |
-| ------------------------ | ------ | ------------ | --------------------------- |
-| `REQUEST_TIMEOUT_MS`     | `8000` | 1000 ~ 60000 | 요청 타임아웃(밀리초)       |
-| `REQUEST_RETRY_MAX`      | `3`    | 0 ~ 10       | 최대 재시도 횟수            |
+| 변수                       | 기본값    | 범위           | 의미               |
+| ------------------------ | ------ | ------------ | ---------------- |
+| `REQUEST_TIMEOUT_MS`     | `8000` | 1000 ~ 60000 | 요청 타임아웃(밀리초)     |
+| `REQUEST_RETRY_MAX`      | `3`    | 0 ~ 10       | 최대 재시도 횟수        |
 | `REQUEST_RETRY_DELAY_MS` | `500`  | 100 ~ 10000  | 재시도 간 기본 간격(밀리초) |
 
-각 값은 지정된 범위 내의 정수여야 하며, 그렇지 않으면 서버 로드 시 실패합니다.
+Each value must be an integer in its range. Otherwise the server fails when it loads.
 
 ### 업스트림 응답 크기
 
@@ -195,9 +195,9 @@ Kuma Mieru 서버가 실행 중에 Uptime Kuma(모니터링 데이터, 상태 �
 
 ### UPSTREAM_CACHE_TTL_MS
 
-`0`부터 `300000` 밀리초 사이의 정수를 지정합니다. 기본값은 `15000`입니다. 각 서버 프로세스는 상태 페이지 데이터, 하트비트, `/api/config` 및 `/api/monitor` 응답을 캐시합니다. 기본값에서는 각 항목이 15초 동안 최신 상태로 유지되며, 이후 60초 동안은 백그라운드에서 갱신하면서 기존 캐시 데이터를 반환할 수 있습니다.
+`0`부터 `300000` 밀리초 사이의 정수를 지정합니다. 기본값은 `15000`입니다. 각 서버 프로세스는 상태 페이지 데이터, 하트비트, `/api/config` 및 `/api/monitor` 응답을 캐시합니다. With the defaults, each entry stays fresh for 15 seconds. 기본값에서는 각 항목이 15초 동안 최신 상태로 유지되며, 이후 60초 동안은 백그라운드에서 갱신하면서 기존 캐시 데이터를 반환할 수 있습니다.
 
-`0`으로 설정하면 같은 데이터에 대한 동시 요청이 하나의 페치를 공유하고, 완료 즉시 결과를 폐기합니다. 아이콘 캐시는 설정값의 20배(최소 5분)를 사용합니다. 브라우저와 CDN 캐싱은 HTTP 응답 헤더로 별도 제어합니다.
+`0`으로 설정하면 같은 데이터에 대한 동시 요청이 하나의 페치를 공유하고, 완료 즉시 결과를 폐기합니다. The server discards the result when the fetch completes. 아이콘 캐시는 설정값의 20배(최소 5분)를 사용합니다. 브라우저와 CDN 캐싱은 HTTP 응답 헤더로 별도 제어합니다.
 
 ## 오류 처리
 
@@ -207,9 +207,9 @@ Kuma Mieru는 이 변수의 값만 검증합니다. 값은 대소문자와 관�
 
 ### NEXT_PUBLIC_ERROR_PAGE_DEV_MODE
 
-전역 오류 페이지에 전체 스택 트레이스를 표시할지 제어합니다. 기본값은 `false`입니다. 전역 오류 페이지는 루트 레이아웃이 실패했을 때 표시됩니다. `true`로 설정하면 스택 트레이스를 보여주며, `NODE_ENV=development`일 때는 항상 표시됩니다. 일반 오류 페이지는 이 변수를 읽지 않고, 오류 객체에 스택 트레이스가 있으면 항상 표시합니다.
+전역 오류 페이지에 전체 스택 트레이스를 표시할지 제어합니다. 기본값은 `false`입니다. 전역 오류 페이지는 루트 레이아웃이 실패했을 때 표시됩니다. When this variable is `true`, the global error page shows the stack trace. With `NODE_ENV=development`, the global error page always shows the stack trace. 일반 오류 페이지는 이 변수를 읽지 않고, 오류 객체에 스택 트레이스가 있으면 항상 표시합니다. It shows the stack trace whenever the error has one.
 
-클라이언트에서 이 변수를 읽을 수 있으며 값은 `next build` 시점에 클라이언트 코드에 포함되므로 변경 시 다시 빌드해야 합니다. Docker 이미지의 빌드 단계에서는 이 변수를 설정하지 않으므로 컨테이너 환경 변수로 켤 수 없습니다.
+The client can read this variable. 클라이언트에서 이 변수를 읽을 수 있으며 값은 `next build` 시점에 클라이언트 코드에 포함되므로 변경 시 다시 빌드해야 합니다. Docker 이미지의 빌드 단계에서는 이 변수를 설정하지 않으므로 컨테이너 환경 변수로 켤 수 없습니다.
 
 ## 보안
 
@@ -217,38 +217,38 @@ Kuma Mieru는 이 변수의 값만 검증합니다. 값은 대소문자와 관�
 
 다른 사이트에서 대시보드를 iframe으로 임베드할 수 있는지 제어합니다. 실행 중에 읽으므로 이미지를 다시 빌드할 필요가 없습니다.
 
-| 값                              | 동작                                                   |
-| ------------------------------- | ------------------------------------------------------ |
-| `false` 또는 미설정             | 기본적으로 동일 출처(same-origin) 임베드만 허용합니다. |
-| `true`                          | 모든 사이트의 임베드를 허용합니다. 권장하지 않습니다.  |
-| 쉼표로 구분된 출처(origin) 목록 | 동일 출처와 나열된 출처만 허용합니다.                  |
+| 값                     | Effect                               |
+| --------------------- | ------------------------------------ |
+| `false` 또는 미설정        | 기본적으로 동일 출처(same-origin) 임베드만 허용합니다. |
+| `true`                | 모든 사이트의 임베드를 허용합니다. 권장하지 않습니다.       |
+| 쉼표로 구분된 출처(origin) 목록 | 동일 출처와 나열된 출처만 허용합니다.                |
 
 ```ini
-# 동일 출처와 example.com 허용
+# Allow the same origin and example.com
 ALLOW_EMBEDDING=example.com
-# 동일 출처와 여러 출처 허용
+# Allow the same origin and multiple origins
 ALLOW_EMBEDDING=example.com,app.example.com
-# 프로토콜을 포함할 수 있음
+# An origin can include the protocol
 ALLOW_EMBEDDING=https://example.com
 ```
 
 <Callout type="warn">
-  `true`로 설정하면 모든 사이트가 대시보드를 임베드할 수 있어 클릭재킹 공격에 노출될 수 있습니다.
-  가능하면 허용할 출처를 명시하세요.
+  `true`로 설정하면 모든 사이트가 대시보드를 임베드할 수 있어 클릭재킹 공격에 노출될 수 있습니다. This can allow clickjacking attacks. 가능하면 허용할 출처를 명시하세요.
 </Callout>
 
 ### STRICT_IMAGE_REMOTE_PATTERNS
 
 `next/image`가 불러올 수 있는 원격 이미지 도메인을 제어합니다. `next build` 시점에 적용됩니다.
 
-| 값      | 동작                                                                                                                        |
-| ------- | --------------------------------------------------------------------------------------------------------------------------- |
-| `false` | 기본값. 모든 원격 이미지 도메인을 허용합니다.                                                                               |
+| 값       | Effect                                                                                          |
+| ------- | ----------------------------------------------------------------------------------------------- |
+| `false` | 기본값. 모든 원격 이미지 도메인을 허용합니다.                                                                      |
 | `true`  | `generate-image-domains` 스크립트가 생성한 도메인(Uptime Kuma 기본 URL의 도메인과 `KUMA_MIERU_ICON`의 도메인)만 허용합니다. |
 
 <Callout type="warn">
   기본값은 원격 이미지 도메인 제한을 완화해 Docker 런타임 엔드포인트가 바뀔 때 이미지가 깨지는
-  문제를 방지합니다. 보안이 중요한 환경에서는 직접 이미지를 빌드할 때
+  문제를 방지합니다. This prevents image failures when the
+  Docker runtime endpoints change. 보안이 중요한 환경에서는 직접 이미지를 빌드할 때
   `STRICT_IMAGE_REMOTE_PATTERNS=true`로 설정하세요. 빌드 단계에서 전체 도메인 허용 목록을 생성할 수
   있어야 합니다.
 </Callout>

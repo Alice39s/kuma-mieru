@@ -11,8 +11,8 @@ icon: Globe
 
 Utilisez l'une de ces méthodes :
 
-- Cliquez sur [Déployer sur Netlify](https://app.netlify.com/start/deploy?repository=https://github.com/Alice39s/kuma-mieru) et autorisez GitHub quand Netlify vous le demande. Netlify crée un dépôt dans votre compte.
-- [Fork](https://github.com/Alice39s/kuma-mieru/fork) ce dépôt, puis importez-le sur [app.netlify.com/start](https://app.netlify.com/start).
+* Cliquez sur [Déployer sur Netlify](https://app.netlify.com/start/deploy?repository=https://github.com/Alice39s/kuma-mieru) et autorisez GitHub quand Netlify vous le demande. Netlify crée un dépôt dans votre compte.
+* [Fork](https://github.com/Alice39s/kuma-mieru/fork) ce dépôt, puis importez-le sur [app.netlify.com/start](https://app.netlify.com/start).
 
 </Step>
 <Step>
@@ -61,11 +61,8 @@ Les contrôles de santé, les demandes d'admin, les redirections de la page de g
 
 ## Problèmes connus
 
-<Callout
-  type="warn"
-  title="Erreur de compilation : Impossible de patcher le fichier manifest de configuration des fonctions"
->
+<Callout type="warn" title="Erreur de compilation : Impossible de patcher le fichier manifest de configuration des fonctions">
   L'adaptateur Netlify Next.js `@netlify/plugin-nextjs` 5.16.4 peut échouer avec `Could not patch
-  functions config manifest file` alors qu'il paquetait le Proxy Node.js (`proxy.ts`). Si la version
+    functions config manifest file` alors qu'il paquetait le Proxy Node.js (`proxy.ts`). Si la version
   échoue avec cette erreur, attendez que l'adaptateur publie une version fixe. Puis redéploiez-vous.
 </Callout>

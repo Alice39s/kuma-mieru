@@ -1,31 +1,31 @@
 ---
 title: Cloudflare Workers
-description: Cloudflare Workers 部署暫不支援，本頁列出儲存庫中保留的 Cloudflare 設定和指令碼。
+description: Cloudflare Workers deployment is not supported yet. This page lists the Cloudflare configuration and scripts in the repository.
 icon: Cloud
 ---
 
 <Callout type="warn" title="暫不支援">
-  Cloudflare Workers 部署暫未支援，請改用 [Vercel](./vercel.mdx) 或
-  [Netlify](./netlify.mdx)。相關討論見
-  [#88](https://github.com/Alice39s/kuma-mieru/issues/88#issuecomment-2919619066)。
+  Cloudflare Workers 部署暫不支援，本頁列出儲存庫中保留的 Cloudflare 設定和指令碼。 Use [Vercel](./vercel.mdx) or
+  [Netlify](./netlify.mdx) instead. For the discussion, see
+  [#88](https://github.com/Alice39s/kuma-mieru/issues/88#issuecomment-2919619066).
 </Callout>
 
 ## 儲存庫中的 Cloudflare 設定
 
-Web 應用程式保留了基於 OpenNext（`@opennextjs/cloudflare`）的 Cloudflare 建置設定，檔案都在 `apps/web` 目錄中：
+Web 應用程式保留了基於 OpenNext（`@opennextjs/cloudflare`）的 Cloudflare 建置設定，檔案都在 `apps/web` 目錄中： The files are in the `apps/web` directory:
 
-| 檔案                  | 內容                                                                                                                                      |
-| --------------------- | ----------------------------------------------------------------------------------------------------------------------------------------- |
+| 檔案                    | Content                                                                                                              |
+| --------------------- | -------------------------------------------------------------------------------------------------------------------- |
 | `wrangler.jsonc`      | Worker 名稱 `uptime-kuma-pages`，啟用 `nodejs_compat`，入口 `.open-next/worker.js`，靜態資源目錄 `.open-next/assets`（繫結名稱 `ASSETS`） |
-| `open-next.config.ts` | OpenNext 的 Cloudflare 設定                                                                                                               |
+| `open-next.config.ts` | OpenNext 的 Cloudflare 設定                                                                                             |
 
-## 指令碼
+## Scripts
 
 在 `apps/web` 目錄執行：
 
-| 指令                        | 作用                                                                                       |
-| --------------------------- | ------------------------------------------------------------------------------------------ |
+| 指令                          | 作用                                                                            |
+| --------------------------- | ----------------------------------------------------------------------------- |
 | `bun run build:cloudflare`  | 設定 `CF_DEPLOYMENT=true`，執行 `generate` 指令碼，再用 `opennextjs-cloudflare build` 建置 |
-| `bun run deploy:cloudflare` | 設定 `CF_DEPLOYMENT=true`，用 `opennextjs-cloudflare deploy` 部署                          |
+| `bun run deploy:cloudflare` | 設定 `CF_DEPLOYMENT=true`，用 `opennextjs-cloudflare deploy` 部署                   |
 
-自行嘗試時，在 Cloudflare 匯入儲存庫後將根目錄設為 `apps/web`，並按[環境變數](../configuration/environment.mdx)設定變數。
+自行嘗試時，在 Cloudflare 匯入儲存庫後將根目錄設為 `apps/web`，並按[環境變數](../configuration/environment.mdx)設定變數。 Then set the variables as described in [Environment Variables](../configuration/environment.mdx).

@@ -5,11 +5,9 @@ icon: Link
 ---
 
 <Callout type="info" title="Exigence de version">
-  Kuma Mieru est testé et compatible avec la dernière version stable de Uptime Kuma (v1.23.0 et plus
-  tard). Si votre version est plus ancienne, mettez à jour vers la version v1.23.0 ou plus récente,
-  comme décrit dans le [guide de mise à jour d'Uptime
-  Kuma](https://github.com/louislam/uptime-kuma/wiki/%F0%9F%86%99-How-to-Update). Sauvegardez vos
-  données avant la mise à niveau.
+  Kuma Mieru est testé et compatible avec la dernière version stable de Uptime Kuma (v1.23.0 et
+  plus tard). Si votre version est plus ancienne, mettez à jour vers la version v1.23.0 ou plus récente, comme décrit dans le [guide de mise à jour d'Uptime Kuma](https://github.com/louislam/uptime-kuma/wiki/%F0%9F%86%99-How-to-Update). Sauvegardez
+  vos données avant la mise à niveau.
 </Callout>
 
 ## Préparation
@@ -72,8 +70,8 @@ Séparez les URLs multiples par `|`. Les pages de statut peuvent provenir de dif
 UPTIME_KUMA_URLS=https://example.kuma-mieru.invalid/status/default|https://status.kuma-mieru.invalid/status/secondary
 ```
 
-- La première URL est la page par défaut.
-- Chaque identifiant de page doit être unique dans toutes les instances. Si deux instances ont toutes deux une page de statut avec l'identifiant de la page `default`, la génération de la configuration échoue avec une erreur qui commence par `Duplicate page id "default"`. Donnez à la page de statut dans une des instances un ID de page différent.
+* La première URL est la page par défaut.
+* Chaque identifiant de page doit être unique dans toutes les instances. Si deux instances ont toutes deux une page de statut avec l'identifiant de la page `default`, la génération de la configuration échoue avec une erreur qui commence par `Duplicate page id "default"`. Donnez à la page de statut dans une des instances un ID de page différent.
 
 ## Comment Kuma Mieru lit les données
 
@@ -92,7 +90,7 @@ sequenceDiagram
   S-->>B: Page
 ```
 
-- Le script `generate` s'exécute pendant la compilation ou quand le conteneur démarre. Pour plus de détails, voir [Choisir une méthode de déploiement](../deploy/index.mdx). Si le script ne peut pas atteindre Uptime Kuma, le titre, la description et l'icône proviennent des variables d'environnement ou des valeurs par défaut.
-- Le serveur Kuma Mieru demande les données de surveillance de Uptime Kuma à l'exécution. Ainsi, l'environnement qui exécute Kuma Mieru doit être en mesure d'atteindre l'URL de la page de statut.
-- Si Kuma utilise un certificat auto-signé, voir [ALLOW_INSECURE_TLS](./environment.mdx#allow_insecure_tls). Cette variable s'applique aux requêtes d'exécution du serveur. Il ne s'applique pas aux requêtes du script `generate` qui lisent les métadonnées de la page de statut. Avec un certificat auto-signé, cette étape échoue, et le titre, la description et l'icône proviennent des variables d'environnement ou des valeurs par défaut.
-- Vous avez également défini le délai et le nombre de tentatives de réexécution des requêtes du serveur dans [Variables d'environnement](./environment.mdx).
+* Le script `generate` s'exécute pendant la compilation ou quand le conteneur démarre. Pour plus de détails, voir [Choisir une méthode de déploiement](../deploy/index.mdx). Si le script ne peut pas atteindre Uptime Kuma, le titre, la description et l'icône proviennent des variables d'environnement ou des valeurs par défaut.
+* Le serveur Kuma Mieru demande les données de surveillance de Uptime Kuma à l'exécution. Ainsi, l'environnement qui exécute Kuma Mieru doit être en mesure d'atteindre l'URL de la page de statut.
+* Si Kuma utilise un certificat auto-signé, voir [ALLOW_INSECURE_TLS](./environment.mdx#allow_insecure_tls). Cette variable s'applique aux requêtes d'exécution du serveur. Il ne s'applique pas aux requêtes du script `generate` qui lisent les métadonnées de la page de statut. Avec un certificat auto-signé, cette étape échoue, et le titre, la description et l'icône proviennent des variables d'environnement ou des valeurs par défaut.
+* Vous avez également défini le délai et le nombre de tentatives de réexécution des requêtes du serveur dans [Variables d'environnement](./environment.mdx).

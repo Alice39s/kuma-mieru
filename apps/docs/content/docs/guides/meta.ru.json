@@ -2,5 +2,8 @@
   "title": "Руководства",
   "icon": "Compass",
   "defaultOpen": true,
-  "pages": ["versioning", "faq"]
+  "pages": [
+    "versioning",
+    "faq"
+  ]
 }

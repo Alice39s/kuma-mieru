@@ -1,10 +1,10 @@
 ---
 title: Vercel
-description: Fork 仓库，导入 Vercel，填写状态页 URL 后部署。这是推荐的部署方式。
+description: Fork 仓库，导入 Vercel，填写状态页 URL 后部署。这是推荐的部署方式。 This is the recommended method.
 icon: Triangle
 ---
 
-Vercel 是推荐的部署方式。整个流程在网页上完成，不需要自己的服务器。
+Vercel is the recommended deployment method. You do all steps in the browser and need no server.
 
 <Steps>
 <Step>
@@ -15,8 +15,8 @@ Vercel 是推荐的部署方式。整个流程在网页上完成，不需要自�
 2. 点击 `Create fork`。
 
 <Callout type="info">
-  请保持 Fork 的仓库为公开仓库，否则后续可能无法快速同步上游的更新。所有配置都通过环境变量设置，Fork
-  的仓库中不会包含你的任何配置信息。
+  Keep your fork public. A private fork can prevent a quick sync of upstream updates. All
+  configuration is in environment variables, so your fork contains none of your configuration.
 </Callout>
 
 </Step>
@@ -33,19 +33,21 @@ Vercel 是推荐的部署方式。整个流程在网页上完成，不需要自�
 
 ### 设置根目录
 
-在项目配置页把 `Root Directory` 设为 `apps/web`。Web 应用和它的 `vercel.json` 都在这个目录中。
+On the project configuration page, set `Root Directory` to `apps/web`. 在项目配置页把 `Root Directory` 设为 `apps/web`。Web 应用和它的 `vercel.json` 都在这个目录中。
 
 </Step>
 <Step>
 
 ### 添加环境变量
 
-展开 `Environment Variables`，添加 `UPTIME_KUMA_URLS`，值为 Uptime Kuma 状态页的完整 URL。多个状态页用 `|` 分隔。
+展开 `Environment Variables`，添加 `UPTIME_KUMA_URLS`，值为 Uptime Kuma 状态页的完整 URL。多个状态页用 `|` 分隔。 Use the full URL of the Uptime Kuma status page as the value. Separate multiple status pages with `|`.
 
 ![添加环境变量](../../../../../docs/vercel-deploy.png)
 
 <Callout type="warn">
-  必须设置 `UPTIME_KUMA_URLS`（推荐）或旧版的 `UPTIME_KUMA_BASE_URL` 加 `PAGE_ID`。两者都没有设置，或者 URL 中没有 `/status/<页面 ID>` 时，`generate` 脚本报错退出，Vercel 构建失败。其他变量见[环境变量](../configuration/environment.mdx)。
+  必须设置 `UPTIME_KUMA_URLS`（推荐）或旧版的 `UPTIME_KUMA_BASE_URL` 加 `PAGE_ID`。两者都没有设置，或者 URL 中没有 `/status/\<页面 ID>` 时，`generate` 脚本报错退出，Vercel 构建失败。其他变量见[环境变量](../configuration/environment.mdx)。 If neither is set, or a URL has no `/status/\<page ID>` part, the `generate` script
+  stops with an error and the Vercel build fails. For the other variables, see
+  [Environment Variables](../configuration/environment.mdx).
 </Callout>
 
 </Step>
@@ -60,7 +62,7 @@ Vercel 是推荐的部署方式。整个流程在网页上完成，不需要自�
 
 ## 修改环境变量
 
-Vercel 在构建时运行 `generate` 脚本，把环境变量和状态页信息写入生成的配置。在 Vercel 修改环境变量后，重新部署项目才会生效。
+Vercel runs the `generate` script during the build. The script writes the environment variables and the status page data into the generated configuration. After you change an environment variable on Vercel, redeploy the project to apply it.
 
 ## 同步上游更新
 
@@ -71,7 +73,7 @@ Vercel 在构建时运行 `generate` 脚本，把环境变量和状态页信息�
 
 `apps/web/vercel.json` 为首页 `/` 设置以下响应头：
 
-| 响应头                   | 值                                                |
+| Header                   | 值                                                 |
 | ------------------------ | ------------------------------------------------- |
 | `Cache-Control`          | `public, max-age=300, stale-while-revalidate=300` |
 | `X-XSS-Protection`       | `1; mode=block`                                   |

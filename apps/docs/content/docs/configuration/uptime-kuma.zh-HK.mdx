@@ -5,9 +5,11 @@ icon: Link
 ---
 
 <Callout type="info" title="版本要求">
-  經測試，Kuma Mieru 相容 Uptime Kuma 的最新穩定版本（v1.23.0 及以上）。版本較低時，請參考 [Uptime
-  Kuma 官方升級文件](https://github.com/louislam/uptime-kuma/wiki/%F0%9F%86%99-How-to-Update)升級到
-  v1.23.0 或以上，升級前先備份資料。
+  Kuma Mieru is tested and compatible with the latest stable version of Uptime Kuma (v1.23.0 and
+  later). 經測試，Kuma Mieru 相容 Uptime Kuma 的最新穩定版本（v1.23.0 及以上）。版本較低時，請參考 Uptime
+  Kuma 官方升級文件升級到
+  v1.23.0 或以上，升級前先備份資料。 Back up
+  your data before you upgrade.
 </Callout>
 
 ## 準備步驟
@@ -22,23 +24,23 @@ icon: Link
 </Step>
 <Step>
 
-### 設定顯示時區
+### Set the display time zone
 
 在 Uptime Kuma 的設定中，將 `Display Timezone`（顯示時區）改為任意 UTC+0 時區。
 
-Uptime Kuma 後端傳給前端的時間不帶時區資訊，Kuma Mieru 統一按 UTC+0 顯示時間。顯示時區不是 UTC+0 時，Kuma Mieru 中的時間會出現偏移。
+The times that the Uptime Kuma backend sends to the frontend carry no time zone information. Kuma Mieru shows all times in UTC+0. Uptime Kuma 後端傳給前端的時間不帶時區資訊，Kuma Mieru 統一按 UTC+0 顯示時間。顯示時區不是 UTC+0 時，Kuma Mieru 中的時間會出現偏移。
 
 </Step>
 <Step>
 
-### 建立狀態頁面
+### Create a status page
 
 在 Uptime Kuma 中建立狀態頁面（Status Page），複製它的網址，例如 `https://example.kuma-mieru.invalid/status/test1`。
 
 </Step>
 <Step>
 
-### 設定環境變數
+### Configure the environment variables
 
 將狀態頁面網址寫入 `UPTIME_KUMA_URLS`：
 
@@ -46,51 +48,51 @@ Uptime Kuma 後端傳給前端的時間不帶時區資訊，Kuma Mieru 統一按
 UPTIME_KUMA_URLS=https://example.kuma-mieru.invalid/status/test1
 ```
 
-設定位置取決於部署方式，見[環境變數](./environment.mdx)。
+Where you set it depends on the deployment method. 設定位置取決於部署方式，見[環境變數](./environment.mdx)。
 
 </Step>
 </Steps>
 
-## 狀態頁面網址
+## Status page URL
 
-Kuma Mieru 從網址中取出兩部分：`/status/` 前面的部分是 Uptime Kuma 的基礎網址，`/status/` 後面的一段是頁面 ID。Uptime Kuma 部署在子路徑下時，路徑前置詞會保留在基礎網址中。
+Kuma Mieru splits the URL into two parts. Kuma Mieru 從網址中取出兩部分：`/status/` 前面的部分是 Uptime Kuma 的基礎網址，`/status/` 後面的一段是頁面 ID。Uptime Kuma 部署在子路徑下時，路徑前置詞會保留在基礎網址中。 The segment after `/status/` is the page ID. If Uptime Kuma runs under a subpath, the base URL keeps the path prefix.
 
-| 狀態頁面網址                                             | 基礎網址                                  | 頁面 ID   |
+| Status page URL                                          | 基礎網址                                      | 頁面 ID     |
 | -------------------------------------------------------- | ----------------------------------------- | --------- |
 | `https://example.kuma-mieru.invalid/status/test1`        | `https://example.kuma-mieru.invalid`      | `test1`   |
 | `https://example.kuma-mieru.invalid/kuma/status/default` | `https://example.kuma-mieru.invalid/kuma` | `default` |
 
-網址中沒有 `/status/<頁面 ID>` 時，設定產生失敗。
+網址中沒有 `/status/\<頁面 ID>` 時，設定產生失敗。
 
-## 多個狀態頁面
+## Multiple status pages
 
-用 `|` 分隔多個網址。這些狀態頁面可以來自不同的 Uptime Kuma 執行個體：
+Separate multiple URLs with `|`. The status pages can come from different Uptime Kuma instances:
 
 ```ini title=".env"
 UPTIME_KUMA_URLS=https://example.kuma-mieru.invalid/status/default|https://status.kuma-mieru.invalid/status/secondary
 ```
 
-- 第一個網址是預設頁面。
-- 頁面 ID 在所有執行個體之間必須唯一。兩個執行個體都有頁面 ID 為 `default` 的狀態頁面時，設定產生失敗，錯誤訊息以 `Duplicate page id "default"` 開頭。請在其中一個執行個體中為狀態頁面換一個頁面 ID。
+* The first URL is the default page.
+* Each page ID must be unique across all instances. If two instances both have a status page with the page ID `default`, configuration generation fails with an error that starts with `Duplicate page id "default"`. Give the status page in one of the instances a different page ID.
 
 ## Kuma Mieru 如何讀取資料
 
 ```mermaid
 sequenceDiagram
-  participant G as generate 指令碼
+  participant G as generate script
   participant K as Uptime Kuma
-  participant S as Kuma Mieru 伺服器端
-  participant B as 瀏覽器
-  G->>K: 請求每個狀態頁面
-  K-->>G: 狀態頁面的標題、描述和圖示
-  G->>G: 寫入 generated-config.json
-  B->>S: 開啟儀表板
-  S->>K: 請求監控資料
-  K-->>S: 回傳監控資料
-  S-->>B: 回傳頁面
+  participant S as Kuma Mieru server
+  participant B as Browser
+  G->>K: Request each status page
+  K-->>G: Title, description and icon of the status page
+  G->>G: Write generated-config.json
+  B->>S: Open the dashboard
+  S->>K: Request monitoring data
+  K-->>S: Monitoring data
+  S-->>B: Page
 ```
 
-- `generate` 指令碼在建置時或容器啟動時執行，時機見[選擇部署方式](../deploy/index.mdx)。它無法存取 Uptime Kuma 時，標題、描述和圖示使用環境變數的值或預設值。
-- Kuma Mieru 的伺服器端在執行時向 Uptime Kuma 請求監控資料，所以執行 Kuma Mieru 的環境需要能夠存取狀態頁面網址。
-- Uptime Kuma 使用自簽憑證時，見 [ALLOW_INSECURE_TLS](./environment.mdx#allow_insecure_tls)。這個變數作用於伺服器端執行時的請求，不作用於 `generate` 指令碼讀取狀態頁面中繼資料的請求；自簽憑證環境中，這一步請求失敗，標題、描述和圖示使用環境變數的值或預設值。
-- 伺服器端執行時請求的逾時與重試次數也在[環境變數](./environment.mdx)中設定。
+* The `generate` script runs during the build or when the container starts. For the details, see [Choose a Deployment Method](../deploy/index.mdx). If the script cannot reach Uptime Kuma, the title, description and icon come from the environment variables or the defaults.
+* Kuma Mieru 的伺服器端在執行時向 Uptime Kuma 請求監控資料，所以執行 Kuma Mieru 的環境需要能夠存取狀態頁面網址。 Thus the environment that runs Kuma Mieru must be able to reach the status page URL.
+* Uptime Kuma 使用自簽憑證時，見 [ALLOW_INSECURE_TLS](./environment.mdx#allow_insecure_tls)。這個變數作用於伺服器端執行時的請求，不作用於 `generate` 指令碼讀取狀態頁面中繼資料的請求；自簽憑證環境中，這一步請求失敗，標題、描述和圖示使用環境變數的值或預設值。 This variable applies to the runtime requests of the server. It does not apply to the requests of the `generate` script that read the status page metadata. With a self-signed certificate, that step fails, and the title, description and icon come from the environment variables or the defaults.
+* 伺服器端執行時請求的逾時與重試次數也在[環境變數](./environment.mdx)中設定。

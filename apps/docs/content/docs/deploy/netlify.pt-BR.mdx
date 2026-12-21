@@ -11,8 +11,8 @@ icon: Globe
 
 Utilize um destes métodos:
 
-- Clique em [Fazer deploy para o Netlify](https://app.netlify.com/start/deploy?repository=https://github.com/Alice39s/kuma-mieru) e autorize o GitHub quando o Netlify perguntar. O Netlify cria um repositório na sua conta.
-- [Fork](https://github.com/Alice39s/kuma-mieru/fork) este repositório e, em seguida, importe-o em [app.netlify.com/start](https://app.netlify.com/start).
+* Clique em [Fazer deploy para o Netlify](https://app.netlify.com/start/deploy?repository=https://github.com/Alice39s/kuma-mieru) e autorize o GitHub quando o Netlify perguntar. O Netlify cria um repositório na sua conta.
+* [Fork](https://github.com/Alice39s/kuma-mieru/fork) este repositório e, em seguida, importe-o em [app.netlify.com/start](https://app.netlify.com/start).
 
 </Step>
 <Step>
@@ -61,12 +61,8 @@ Verificações de saúde, solicitações de administração, redirecionamentos d
 
 ## Problemas conhecidos
 
-<Callout
-  type="warn"
-  title="Erro de compilação: Não foi possível corrigir funções no arquivo de manifesto de configuração"
->
+<Callout type="warn" title="Erro de compilação: Não foi possível corrigir funções no arquivo de manifesto de configuração">
   O adaptador Netlify Next.js `@netlify/plugin-nextjs` 5.16.4 pode falhar com `Could not patch
-  functions config manifest file` enquanto empacota o Node.js Proxy (`proxy.ts`). Se a compilação
-  falhar com esse erro, aguarde até que o adaptador publique uma versão fixa. Em seguida,
-  reimplantar.
+    functions config manifest file` enquanto empacota o Node.js Proxy (`proxy.ts`). Se a compilação
+  falhar com esse erro, aguarde até que o adaptador publique uma versão fixa. Em seguida, reimplantar.
 </Callout>
