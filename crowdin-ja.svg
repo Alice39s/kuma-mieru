@@ -20,11 +20,11 @@
   <text x="94" y="72" font-family="Inter,Arial,sans-serif" font-size="13.5" font-weight="500" fill="#c7d5ff">校正済み翻訳の進捗 · 8 言語 · 機械翻訳・OpenCC 除外</text>
   <g font-family="JetBrains Mono,ui-monospace,monospace" font-size="12" font-weight="700">
     <g transform="translate(500 19)">
-      <rect width="148" height="28" rx="8" fill="#0d1036" fill-opacity=".62" stroke="#8beaff" stroke-opacity=".35" stroke-width="1"/>
+      <rect width="148" height="28" rx="8" fill="#0d1036" fill-opacity=".62" stroke="#89ffd3" stroke-opacity=".35" stroke-width="1"/>
       <text x="11" y="18" fill="#eefaff">zh-CN</text>
-      <text x="137" y="18" text-anchor="end" fill="#8beaff">57%</text>
+      <text x="137" y="18" text-anchor="end" fill="#89ffd3">100%</text>
       <rect x="11" y="22" width="126" height="2.5" rx="1.2" fill="#2b2d6b"/>
-      <rect x="11" y="22" width="72" height="2.5" rx="1.2" fill="#8beaff"/>
+      <rect x="11" y="22" width="126" height="2.5" rx="1.2" fill="#89ffd3"/>
     </g>
     <g transform="translate(658 19)">
       <rect width="148" height="28" rx="8" fill="#0d1036" fill-opacity=".62" stroke="#bba1ff" stroke-opacity=".35" stroke-width="1"/>
@@ -39,18 +39,18 @@
       <rect x="11" y="22" width="126" height="2.5" rx="1.2" fill="#2b2d6b"/>
     </g>
     <g transform="translate(974 19)">
-      <rect width="148" height="28" rx="8" fill="#0d1036" fill-opacity=".62" stroke="#8beaff" stroke-opacity=".35" stroke-width="1"/>
+      <rect width="148" height="28" rx="8" fill="#0d1036" fill-opacity=".62" stroke="#89ffd3" stroke-opacity=".35" stroke-width="1"/>
       <text x="11" y="18" fill="#eefaff">ja</text>
-      <text x="137" y="18" text-anchor="end" fill="#8beaff">58%</text>
+      <text x="137" y="18" text-anchor="end" fill="#89ffd3">100%</text>
       <rect x="11" y="22" width="126" height="2.5" rx="1.2" fill="#2b2d6b"/>
-      <rect x="11" y="22" width="73" height="2.5" rx="1.2" fill="#8beaff"/>
+      <rect x="11" y="22" width="126" height="2.5" rx="1.2" fill="#89ffd3"/>
     </g>
     <g transform="translate(500 56)">
       <rect width="148" height="28" rx="8" fill="#0d1036" fill-opacity=".62" stroke="#89ffd3" stroke-opacity=".35" stroke-width="1"/>
       <text x="11" y="18" fill="#eefaff">ko</text>
-      <text x="137" y="18" text-anchor="end" fill="#89ffd3">93%</text>
+      <text x="137" y="18" text-anchor="end" fill="#89ffd3">100%</text>
       <rect x="11" y="22" width="126" height="2.5" rx="1.2" fill="#2b2d6b"/>
-      <rect x="11" y="22" width="117" height="2.5" rx="1.2" fill="#89ffd3"/>
+      <rect x="11" y="22" width="126" height="2.5" rx="1.2" fill="#89ffd3"/>
     </g>
     <g transform="translate(658 56)">
       <rect width="148" height="28" rx="8" fill="#0d1036" fill-opacity=".62" stroke="#bba1ff" stroke-opacity=".35" stroke-width="1"/>
