@@ -1,0 +1,210 @@
+---
+title: Docker
+description: Exécutez l'image Kuma Mieru GHCR sur votre propre serveur avec Docker Compose ou docker run.
+icon: Container
+---
+
+<Callout type="info">Le déploiement Docker est en bêta.</Callout>
+
+L'image est `ghcr.io/alice39s/kuma-mieru:1`. Il supporte `linux/amd64` et `linux/arm64`. Le service dans le conteneur écoute sur le port 3000. Les exemples ci-dessous le mappent au port 3883 sur l'hôte. Pour la signification des tags, voir [Versioning](../guides/versioning.mdx).
+
+## Début
+
+<Tabs items={['Docker Compose', 'docker run']}>
+<Tab value="Docker Compose">
+
+Docker Compose est la méthode recommandée.
+
+<Steps>
+<Step>
+
+Cloner le dépôt :
+
+```bash
+git clone https://github.com/Alice39s/kuma-mieru.git
+cd kuma-mieru
+```
+
+</Step>
+<Step>
+
+`docker-compose.yml` lit le fichier `.env` à la racine du dépôt. Copiez le modèle de l'application web :
+
+```bash
+cp apps/web/.env.example .env
+```
+
+</Step>
+<Step>
+
+Modifiez `.env` et définissez au moins `UPTIME_KUMA_URLS`. Pour les autres variables, voir [Variables d'environnement](../configuration/environment.mdx).
+
+```ini title=".env"
+UPTIME_KUMA_URLS=https://example.kuma-mieru.invalid/status/your-status-page-id
+```
+
+Les lignes de template `KUMA_MIERU_TITLE`, `KUMA_MIERU_DESCRIPTION` et `KUMA_MIERU_ICON` remplacent le titre, la description et l'icône de la page d'état. Changez le titre et la description pour les valeurs dont vous avez besoin. Pour conserver l'icône de la page d'état, supprimez la ligne `KUMA_MIERU_ICON`.
+
+</Step>
+<Step>
+
+Démarrer le service :
+
+```bash
+docker compose up -d
+```
+
+Le service est disponible à l'adresse `http://0.0.0.0:3883`.
+
+</Step>
+<Step>
+
+Afficher les logs :
+
+```bash
+docker compose logs -f
+```
+
+</Step>
+</Steps>
+
+<Callout type="warn" title="Les variables manquantes dans le .env deviennent des valeurs vides">
+La section `environment` de `docker-compose.yml` liste les adresses de la page d'état et les variables `KUMA_MIERU_*`. Si l'un d'eux est absent de `.env`, il va dans le conteneur comme une valeur vide et remplace la valeur par défaut de l'image :
+
+- Si ni `UPTIME_KUMA_URLS` ni `UPTIME_KUMA_BASE_URL` avec `PAGE_ID` n'est défini, le script de configuration s'arrête avec une erreur et le début du conteneur s'arrête.
+- Si `KUMA_MIERU_SHOW_STAR_BUTTON` est manquant, le bouton Star est caché. Pour le montrer, écrivez `KUMA_MIERU_SHOW_STAR_BUTTON=true`.
+- Si `KUMA_MIERU_TITLE` ou `KUMA_MIERU_DESCRIPTION` est manquant, le titre de l'onglet du navigateur et la description de la page utilisent les valeurs par défaut de Kuma Mieru.
+- Si `KUMA_MIERU_ICON` est manquant, l'icône de la page de statut est utilisée.
+
+</Callout>
+
+</Tab>
+<Tab value="docker run">
+
+<Steps>
+<Step>
+
+Tirez l'image du GHCR :
+
+```bash
+docker pull ghcr.io/alice39s/kuma-mieru:1
+```
+
+</Step>
+<Step>
+
+Lancer le conteneur. Donnez les variables d'environnement avec `-e`, et définissez `UPTIME_KUMA_URLS` en premier:
+
+```bash
+docker run -d \
+  --name kuma-mieru \
+  -p 3883:3000 \
+  -e UPTIME_KUMA_URLS="https://example.kuma-mieru.invalid/status/default|https://example.kuma-mieru.invalid/status/secondary" \
+  -e KUMA_MIERU_TITLE="Kuma Mieru" \
+  ghcr.io/alice39s/kuma-mieru:1
+```
+
+Si `UPTIME_KUMA_URLS` n'est pas défini, le conteneur se connecte à la page d'état de démonstration intégrée de l'image. Pour les autres valeurs intégrées, voir [Les valeurs par défaut intégrées de l'image](#built-in-defaults-of-the-image).
+
+</Step>
+</Steps>
+
+Si vous avez beaucoup de variables, écrivez-les dans un fichier `.env`. Ensuite, utilisez `--env-file .env` au lieu de beaucoup d'options `-e`. L'option `--env-file` de Docker CLI ne supprime pas les guillemets autour d'une valeur. Si vous utilisez `apps/web/.env.example` du référentiel comme modèle, supprimez d'abord les guillemets. Par exemple, changez `KUMA_MIERU_TITLE="Kuma Mieru"` en `KUMA_MIERU_TITLE=Kuma Mieru`.
+
+</Tab>
+</Tabs>
+
+## Par défaut de l'image
+
+L'image définit par défaut pour ces variables. Lorsque vous démarrez le conteneur avec `docker run`, chaque variable que vous ne définissez pas avec `-e` ou `--env-file` utilise sa valeur par défaut:
+
+| Variable                      | Par défaut                                           |
+| ----------------------------- | ---------------------------------------------------- |
+| `UPTIME_KUMA_URLS`            | Vide                                                 |
+| `UPTIME_KUMA_BASE_URL`        | `https://alice39s.github.io/kuma-mieru-mock`         |
+| `PAGE_ID`                     | `default,infra`                                      |
+| `KUMA_MIERU_TITLE`            | `Uptime Kuma`                                        |
+| `KUMA_MIERU_DESCRIPTION`      | `A beautiful and modern uptime monitoring dashboard` |
+| `KUMA_MIERU_ICON`             | Vide                                                 |
+| `KUMA_MIERU_EDIT_THIS_PAGE`   | `false`                                              |
+| `KUMA_MIERU_SHOW_STAR_BUTTON` | `true`                                               |
+| `ALLOW_EMBEDDING`             | `false`                                              |
+
+- Si `UPTIME_KUMA_URLS` n'est pas défini, le conteneur utilise les `UPTIME_KUMA_BASE_URL` et `PAGE_ID` intégrés et se connecte à la page d'état de la démo.
+- Le titre de l'onglet du navigateur et la description de la page utilisent les variables d'environnement ou les valeurs intégrées de l'image. Ils n'utilisent pas les valeurs de la page d'état. Réglez `KUMA_MIERU_TITLE` et `KUMA_MIERU_DESCRIPTION` sur les valeurs dont vous avez besoin. La barre de navigation et les onglets multi-pages affichent toujours le titre en direct de la page d'état Uptime Kuma en premier. Voir [Variables d'environnement](../configuration/environment.mdx).
+- Le `KUMA_MIERU_ICON` intégré est vide, donc l'icône de la page de statut est utilisée.
+- Avec le `docker-compose.yml` du dépôt, les variables de sa section `environment` remplacent ces valeurs par défaut. Voir les notes de Docker Compose ci-dessus.
+
+## Modifier la configuration
+
+Chaque fois que le conteneur démarre, il exécute d'abord les scripts de configuration puis démarre le service. Après avoir édité `.env`, recréer le conteneur pour appliquer les nouvelles variables d'environnement :
+
+```bash
+docker compose up -d --force-recreate
+```
+
+Si vous utilisez `docker run`, retirez l'ancien conteneur. Puis exécutez à nouveau `docker run` avec les nouvelles options :
+
+```bash
+docker stop kuma-mieru
+docker rm kuma-mieru
+```
+
+## Mettre à jour l'image
+
+<Tabs items={['Docker Compose', 'docker run']}>
+<Tab value="Docker Compose">
+
+Exécutez ces commandes dans le répertoire du référentiel. `git pull` récupère la dernière `docker-compose.yml`:
+
+```bash
+git pull
+docker compose pull
+docker compose up -d
+```
+
+</Tab>
+<Tab value="docker run">
+
+Retirez l'ancien conteneur et tirez la nouvelle image :
+
+```bash
+docker stop kuma-mieru
+docker rm kuma-mieru
+docker pull ghcr.io/alice39s/kuma-mieru:1
+```
+
+Puis exécutez à nouveau `docker run` avec les mêmes options qu'avant.
+
+</Tab>
+</Tabs>
+
+## Vérification de santé
+
+L'image a un point de terminaison de contrôle de santé à `/api/health`. Les fichiers Dockerfile et `docker-compose.yml` utilisent tous les deux `curl -f` pour demander `http://localhost:3000/api/health` dans le conteneur toutes les 30 secondes, avec un délai de 3 secondes. `docker-compose.yml` marque le conteneur comme malsain après 3 échecs consécutifs.
+
+## Construisez vous-même l'image
+
+Si l'image tirée a des problèmes, construisez l'image localement. Modifiez `docker-compose.yml`: commentez la ligne `image` et décommentez la ligne `build` :
+
+```yaml title="docker-compose.yml"
+services:
+  kuma-mieru:
+    # image: ghcr.io/alice39s/kuma-mieru:1
+    build: .
+```
+
+Puis construire et démarrer :
+
+```bash
+docker compose up -d --build
+```
+
+Le fichier Dockerfile a deux étapes :
+
+| Étape             | Contenus                                                                                                                                                                                                                   |
+| ----------------- | -------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| Construire        | Utilise la version de Bun fournie avec `oven/bun:1-alpine` pour installer `@kuma-mieru/web` et ses dépendances d'espace de travail, puis exécute `bun run --cwd apps/web build`                                            |
+| Temps d'exécution | Basé sur `oven/bun:1-alpine`. Exécute en tant que l'utilisateur non-root `nextjs` avec `dumb-init` en PID 1. Au démarrage, Bun exécute les scripts de configuration, puis démarre le serveur autonome et la passerelle Bun |
+
+`STRICT_IMAGE_REMOTE_PATTERNS` ne s'applique que lorsque vous construisez l'image. Voir [Variables d'environnement](../configuration/environment.mdx#strict_image_remote_patterns).

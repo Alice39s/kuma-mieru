@@ -1,0 +1,28 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 128 128">
+  <title>Kuma Mieru · Retrying</title>
+  <defs>
+    <clipPath id="window">
+      <circle cx="64" cy="64" r="56"/>
+    </clipPath>
+  </defs>
+  <circle cx="64" cy="64" r="62" fill="#f2b931"/>
+  <g clip-path="url(#window)">
+    <g transform="translate(13 19) scale(.9) rotate(-12 62 80)" fill="#fffdfa">
+      <circle cx="25" cy="57" r="17"/>
+      <circle cx="84" cy="58" r="17"/>
+      <circle cx="25" cy="57" r="9" fill="#ffcd72"/>
+      <circle cx="84" cy="58" r="9" fill="#ffcd72"/>
+      <path d="M0 130V96C0 69 19 50 53 50S106 71 106 98V138Z"/>
+      <g fill="#412a28">
+        <ellipse cx="37" cy="74" rx="6" ry="8"/>
+        <ellipse cx="78" cy="74" rx="6" ry="8"/>
+        <ellipse cx="58" cy="85" rx="15" ry="13" fill="#fff1ce"/>
+        <path d="M49 81Q49 76 58 76T67 81Q67 87 58 87T49 81Z"/>
+      </g>
+    </g>
+  </g>
+  <g fill="none" stroke="#624018" stroke-width="7" stroke-linecap="round">
+    <circle cx="49" cy="33" r="16"/>
+    <path d="M49 24V33L55 37" stroke-width="5"/>
+  </g>
+</svg>

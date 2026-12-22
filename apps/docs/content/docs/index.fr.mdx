@@ -1,0 +1,76 @@
+---
+title: Aperçu
+description: Découvrez ce que Kuma Mieru fait et trouvez où commencer avec le déploiement et la configuration.
+icon: BookOpen
+---
+
+Kuma Mieru est un tableau de bord tiers pour Uptime Kuma, construit avec Next.js 16, TypeScript et Recharts. Il lit les données des pages d'état public de Uptime Kuma et affiche la latence et l'état de chaque moniteur dans les graphiques interactifs. La page d'état public intégrée de Uptime Kuma n'a pas de graphique de latence et est difficile à lire d'un coup d'œil. Kuma Mieru ajoute ces graphiques et une mise en page plus claire.
+
+<Callout type="warn" title="Définir le fuseau horaire d'affichage de Kuma à UTC+0">
+  La version 1.1.4 et ultérieure utilisent une nouvelle logique de gestion du temps. Dans les
+  paramètres de Uptime Kuma, définissez `Display Timezone` sur un fuseau horaire UTC+0. Pour la
+  raison, voir la [FAQ](./guides/faq.mdx).
+</Callout>
+
+## Fonctionnalités
+
+- Les mises à jour de l'état en temps réel, et la page s'actualise automatiquement.
+- L'interface utilise des composants HeroUI et s'adapte à des écrans de différentes tailles.
+- Les graphiques de Recharts interactifs montrent la latence et le statut de chaque noeud.
+- Trois thèmes sont disponibles : sombre, clair et système.
+- Le tableau de bord affiche les mises à jour d'incidents et les événements d'état de la page d'état de Uptime Kuma.
+- Une instance Kuma Mieru peut afficher plusieurs pages de statut. Les pages de statut peuvent provenir de différentes instances Kuma.
+
+## Captures d'écran
+
+<Tabs items={['Thème clair', 'Thème sombre']}>
+<Tab value="Thème clair">
+
+![Thème Lumière](../../../../docs/v1.2.1-light-en.png)
+
+</Tab>
+<Tab value="Thème sombre">
+
+![Thème Sombre](../../../../docs/v1.2.1-dark-en.png)
+
+</Tab>
+</Tabs>
+
+## Pile de technologie
+
+| Objectif                | Technologie             |
+| ----------------------- | ----------------------- |
+| Framework               | Next.js 16, React 19    |
+| Langage                 | TypeScript              |
+| Graphiques              | Recharts                |
+| Composants et styles    | HeroUI, Tailwind CSS v4 |
+| Gestionnaire de paquets | Bun                     |
+
+## Étapes suivantes
+
+<Cards>
+  <Card
+    title="Choisissez une méthode de déploiement"
+    description="Comparer Vercel, Netlify, EdgeOne Pages, Docker et s'exécuter à partir des sources."
+    href="./deploy/index.mdx"
+    icon={<Rocket />}
+  />
+  <Card
+    title="Connecter Uptime Kuma"
+    description="Créez une page de statut, définissez le fuseau horaire d'affichage et obtenez l'URL de la page d'état."
+    href="./configuration/uptime-kuma.mdx"
+    icon={<Link />}
+  />
+  <Card
+    title="Variables d'environnement"
+    description="Voir toutes les variables, leurs valeurs par défaut et lorsqu'une modification prend effet."
+    href="./configuration/environment.mdx"
+    icon={<Settings2 />}
+  />
+  <Card
+    title="Foire Aux Questions"
+    description="Corriger les décalages de temps, les changements de configuration qui ne s'appliquent pas, l'intégration d'iframe et plus encore."
+    href="./guides/faq.mdx"
+    icon={<CircleHelp />}
+  />
+</Cards>

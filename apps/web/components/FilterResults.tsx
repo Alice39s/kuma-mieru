@@ -13,15 +13,19 @@ import {
   Tooltip,
 } from '@heroui/react';
 import { AnimatePresence, motion } from 'framer-motion';
-import { AlertCircle, Folders, Search } from 'lucide-react';
+import { Folders, Info } from 'lucide-react';
 import { useTranslations } from 'next-intl';
 import { useCallback } from 'react';
 
 interface FilterResultsProps {
   matchedMonitorsCount: number;
+  showClearButton: boolean;
 }
 
-export default function FilterResults({ matchedMonitorsCount }: FilterResultsProps) {
+export default function FilterResults({
+  matchedMonitorsCount,
+  showClearButton,
+}: FilterResultsProps) {
   const {
     searchTerm,
     isFiltering,
@@ -58,39 +62,29 @@ export default function FilterResults({ matchedMonitorsCount }: FilterResultsPro
       >
         <div className="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-3">
           <div className="flex items-center gap-2 flex-wrap">
-            <Search size={16} className="text-default-500" />
             <span className="text-sm">
               {t('node.filterResults', { count: matchedMonitorsCount })}
             </span>
 
             {searchTerm && (
               <Chip size="sm" variant="flat" color="primary" className="ml-2">
-                <div className="flex items-center gap-1">
-                  <Search size={12} />
-                  {searchTerm}
-                </div>
+                {searchTerm}
               </Chip>
             )}
 
             {filterStatus !== 'all' && (
               <Chip size="sm" variant="flat" color={getStatusColor(filterStatus)} className="ml-2">
-                <div className="flex items-center gap-1">
-                  {getStatusIcon(filterStatus)}
-                  {t(`node.statusFilter.${filterStatus}`)}
-                </div>
+                {t(`node.statusFilter.${filterStatus}`)}
               </Chip>
             )}
 
             {searchInGroup && (
               <Chip size="sm" variant="flat" color="secondary" className="ml-2">
-                <div className="flex items-center gap-1">
-                  <Folders size={12} />
-                  {t('node.searchInGroups')}
-                </div>
+                {t('node.searchInGroups')}
               </Chip>
             )}
 
-            <span className="text-xs text-default-400 ml-2">
+            <span className="text-xs text-default-600 ml-2">
               {t('node.searchTime', { time: searchTime })}
             </span>
           </div>
@@ -117,7 +111,7 @@ export default function FilterResults({ matchedMonitorsCount }: FilterResultsPro
               >
                 <DropdownItem
                   key="all"
-                  startContent={<Search size={16} />}
+                  startContent={getStatusIcon('all')}
                   onPress={() => setFilterStatus('all')}
                 >
                   {t('node.allStatus')}
@@ -167,16 +161,21 @@ export default function FilterResults({ matchedMonitorsCount }: FilterResultsPro
                 </div>
               </Checkbox>
               <Tooltip content={t('node.filterTooltip')}>
-                <span className="text-xs text-default-400 cursor-help">
-                  <AlertCircle size={14} />
-                </span>
+                <button
+                  type="button"
+                  aria-label={t('node.filterTooltip')}
+                  className="grid size-7 place-items-center rounded-full text-default-600 cursor-help focus-visible:outline-primary"
+                >
+                  <Info size={16} aria-hidden="true" />
+                </button>
               </Tooltip>
             </div>
 
-            {/* 清除筛选按钮 */}
-            <Button size="sm" variant="light" onPress={clearSearch}>
-              {t('node.clearFilter')}
-            </Button>
+            {showClearButton && (
+              <Button size="sm" variant="light" onPress={clearSearch}>
+                {t('node.clearFilter')}
+              </Button>
+            )}
           </div>
         </div>
       </motion.div>

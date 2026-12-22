@@ -1,0 +1,69 @@
+---
+title: Escolha um método de implantação
+description: Comparar o status de suporte de cada método de implantação e como as alterações na configuração se aplicam, depois selecione um.
+icon: Rocket
+---
+
+## Antes de publicar
+
+- Obter a URL completa de uma página de status do Uptime Kuma, por exemplo `https://example.kuma-mieru.invalid/status/default`.
+- Defina o fuso horário de exibição do Uptime Kuma para UTC+0.
+
+Para o procedimento, consulte [Conectar Uptime Kuma](../configuration/uptime-kuma.mdx).
+
+## Métodos de implantação
+
+<Cards>
+  <Card
+    title="Vercel"
+    description="Recomendado. Faça fork do repositório e importe-o no navegador. Você não precisa de um servidor."
+    href="./vercel.mdx"
+    icon={<Triangle />}
+  />
+  <Card
+    title="Netlify"
+    description="Implante com o botão Deploy ou importando seu fork."
+    href="./netlify.mdx"
+    icon={<Globe />}
+  />
+  <Card
+    title="EdgeOne Pages"
+    description="Importe seu fork e selecione a predefinição do framework Next.js."
+    href="./edgeone.mdx"
+    icon={<Zap />}
+  />
+  <Card
+    title="Cloudflare Workers"
+    description="Não suportado ainda. Descreve a configuração do Cloudflare no repositório."
+    href="./cloudflare.mdx"
+    icon={<Cloud />}
+  />
+  <Card
+    title="Docker"
+    description="Beta. Execute a imagem GHCR no seu próprio servidor."
+    href="./docker.mdx"
+    icon={<Container />}
+  />
+  <Card
+    title="Executar da fonte"
+    description="Inicie um servidor de desenvolvimento ou compile uma versão de produção com o Bun."
+    href="./source.mdx"
+    icon={<Terminal />}
+  />
+</Cards>
+
+## Diretório raiz da plataforma
+
+O repositório é um monorepo, e a aplicação web está em `apps/web`. Quando você importar o repositório no Vercel, EdgeOne Pages ou Cloudflare, defina o diretório raiz do projeto (diretório raiz) para `apps/web`. No Netlify, defina o diretório do pacote para `apps/web`; veja [Netlify](./netlify.mdx). Os arquivos de configuração da plataforma `vercel.json`, `netlify.toml`, `edgeone.json` e `wrangler.jsonc` estão neste diretório.
+
+## Quando a configuração se aplica
+
+A aplicação web gera sua configuração com o script `generate`. O script lê as variáveis de ambiente, solicita que cada página de status obtenha seu título, descrição e ícone, e escreve o resultado em `apps/web/config/generated-config.json`. Cada método de deploy executa este script em um momento diferente. Assim, a ação depois de alterar uma variável de ambiente também é diferente.
+
+| Método de implantação          | Configuração gerada                                                    | Depois de alterar uma variável |
+| ------------------------------ | ---------------------------------------------------------------------- | ------------------------------ |
+| Vercel, Netlify, EdgeOne Pages | Durante a compilação da plataforma                                     | Reimplantar                    |
+| Docker                         | Quando o contêiner inicia                                              | Recriar o contêiner            |
+| Executar da fonte              | Quando você executar `bun run dev`, `bun run build` ou `bun run start` | Executar o comando novamente   |
+
+Algumas variáveis se aplicam em um momento diferente. Ver [Variáveis de Ambiente](../configuration/environment.mdx).

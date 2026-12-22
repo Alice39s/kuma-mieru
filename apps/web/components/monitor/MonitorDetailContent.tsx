@@ -2,9 +2,12 @@
 
 import AutoRefresh from '@/components/AutoRefresh';
 import { MonitorCard } from '@/components/MonitorCard';
+import { KumaMark } from '@/components/basic/KumaMark';
 import { usePageConfig } from '@/components/context/PageConfigContext';
 import { MonitorCardSkeleton } from '@/components/ui/CommonSkeleton';
 import { revalidateData, useMonitor } from '@/components/utils/swr';
+import { getPageIcon, kumaIcon } from '@/utils/kuma-icon';
+import { getLatestHeartbeat, getMonitorStatusKey } from '@/utils/monitor-status';
 import { motion } from 'framer-motion';
 import { useTranslations } from 'next-intl';
 import { useRouter } from 'next/navigation';
@@ -46,6 +49,18 @@ export function MonitorDetailContent({ monitorId }: MonitorDetailContentProps) {
   );
 
   const { monitor, monitoringData, isLoading, isError, error } = useMonitor(monitorId);
+  const heartbeats = monitor ? monitoringData.heartbeatList[monitor.id] : [];
+  const status = isError ? 'unknown' : getMonitorStatusKey(getLatestHeartbeat(heartbeats)?.status);
+  const favicon = (
+    <link
+      rel="icon"
+      href={
+        !monitor && !isLoading && !isError
+          ? kumaIcon('search')
+          : getPageIcon(pageConfig.pageId, pageConfig.siteMeta.icon, isLoading ? undefined : status)
+      }
+    />
+  );
 
   const handleRefresh = async () => {
     await revalidateData(pageConfig.pageId);
@@ -67,6 +82,7 @@ export function MonitorDetailContent({ monitorId }: MonitorDetailContentProps) {
   if (isLoading) {
     return (
       <motion.div initial="initial" animate="animate" exit="exit" variants={pageVariants}>
+        {favicon}
         <div className="container mx-auto px-4 py-8">
           <div className="max-w-6xl mx-auto">
             <motion.div
@@ -93,6 +109,8 @@ export function MonitorDetailContent({ monitorId }: MonitorDetailContentProps) {
         variants={pageVariants}
         className="flex flex-col items-center justify-center min-h-screen gap-4"
       >
+        {favicon}
+        <KumaMark pose={isError ? 'unknown' : 'search'} size={80} />
         <p className="text-xl text-default-500">
           {error instanceof Error ? error.message : t('error.monitorNotFound')}
         </p>
@@ -109,6 +127,7 @@ export function MonitorDetailContent({ monitorId }: MonitorDetailContentProps) {
 
   return (
     <motion.div initial="initial" animate="animate" exit="exit" variants={pageVariants}>
+      {favicon}
       <AutoRefresh onRefresh={handleRefresh} interval={60000}>
         <div className="container mx-auto px-4 py-8">
           <div className="max-w-6xl mx-auto">
@@ -128,7 +147,7 @@ export function MonitorDetailContent({ monitorId }: MonitorDetailContentProps) {
             </motion.div>
             <MonitorCard
               monitor={monitor}
-              heartbeats={monitoringData.heartbeatList[monitor.id] || []}
+              heartbeats={heartbeats}
               uptime24h={monitoringData.uptimeList[`${monitor.id}_24`] || 0}
               isHome={false}
             />

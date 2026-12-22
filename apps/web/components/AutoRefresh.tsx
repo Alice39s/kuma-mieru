@@ -160,7 +160,7 @@ export default function AutoRefresh({ onRefresh, interval = 60000, children }: A
     <>
       <div className={cn('km-surface-panel relative mb-4', 'p-4 space-y-2.5')}>
         <div className="flex flex-wrap items-center gap-4 max-w-7xl mx-auto">
-          <div className="min-w-[160px] flex-1">
+          <div className="min-w-[min(100%,160px)] flex-1">
             <div className="km-progress-track h-2 bg-default-200 rounded-full overflow-hidden transition-colors duration-300">
               <div
                 className={`km-progress-fill h-full bg-primary transition-all duration-1000 
@@ -174,7 +174,7 @@ export default function AutoRefresh({ onRefresh, interval = 60000, children }: A
             </div>
           </div>
 
-          <div className="flex items-center gap-2">
+          <div className="flex min-w-0 flex-wrap items-center gap-2 max-[15rem]:[&_button]:flex-col max-[15rem]:[&_button]:px-1 max-[15rem]:[&_button]:wrap-anywhere">
             <ControlButton isPaused={isPaused} onClick={handleTogglePause} />
             <RefreshButton isRefreshing={isRefreshing} onClick={handleManualRefresh}>
               {t('refreshNow')}

@@ -1,6 +1,7 @@
 'use client';
 
 import { MonitorCard } from '@/components/MonitorCard';
+import { KumaMark } from '@/components/basic/KumaMark';
 import { MonitorCardSkeleton } from '@/components/ui/CommonSkeleton';
 import type { MonitorGroup, MonitoringData } from '@/types/monitor';
 import { Button, Chip } from '@heroui/react';
@@ -50,6 +51,7 @@ export default function MonitorGroupList({
   if (monitorGroups.length === 0 && isFiltering) {
     return (
       <motion.div initial={{ opacity: 0 }} animate={{ opacity: 1 }} className="text-center py-12">
+        <KumaMark pose="search" size={80} className="mx-auto mb-4" />
         <p className="text-default-500 text-lg">{t('node.noMatchingResults')}</p>
         <Button color="primary" variant="flat" className="mt-4" onPress={clearSearch}>
           {t('node.clearFilter')}
@@ -69,7 +71,9 @@ export default function MonitorGroupList({
       >
         {monitorGroups.map(group => (
           <section key={group.id} className="km-group-section mb-8">
-            <h2 className={`text-2xl font-bold mb-4 ${group.isGroupMatched ? 'text-primary' : ''}`}>
+            <h2
+              className={`text-2xl font-bold mb-4 wrap-anywhere ${group.isGroupMatched ? 'text-primary' : ''}`}
+            >
               {group.name}
               {group.isGroupMatched && (
                 <Chip size="sm" color="primary" variant="flat" className="ml-2">

@@ -73,6 +73,7 @@
     "system": "시스템 설정 따름"
   },
   "noData": "데이터 없음",
+  "noLatencyData": "응답 시간 기록 없음",
   "safariWarning": "Safari 브라우저 미지원",
   "view": {
     "switchToLite": "라이트 뷰로 전환",
@@ -95,6 +96,8 @@
     "systemNormal": "모든 서비스 정상",
     "systemWarning": "일부 서비스 이상",
     "systemError": "서비스 실행 오류",
+    "systemPending": "서비스 상태 확인 재시도 중",
+    "systemMaintenance": "서비스 점검 중",
     "systemUnknown": "서비스 상태 알 수 없음"
   },
   "errorPage": {

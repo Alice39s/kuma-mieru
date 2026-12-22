@@ -22,7 +22,7 @@ jobs:
     timeout-minutes: 15
 
     env:
-      UPTIME_KUMA_URLS: https://example.kuma-mieru.invalid/status/default
+      UPTIME_KUMA_URLS: https://alice39s.github.io/kuma-mieru-mock/status/default|https://alice39s.github.io/kuma-mieru-mock/status/infra
       KUMA_MIERU_TITLE: Kuma Mieru
       KUMA_MIERU_DESCRIPTION: Test instance for dynamic analysis
       CI_MODE: true

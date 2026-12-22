@@ -1,0 +1,126 @@
+---
+title: Exécuter depuis la source
+description: Démarrez un serveur de développement à partir des sources avec Bun et Node.js, ou construisez et exécutez la version de production.
+icon: Terminal
+---
+
+## Exigences
+
+| Outil   | Version              | Déclaré dans                                                                    |
+| ------- | -------------------- | ------------------------------------------------------------------------------- |
+| Node.js | 26, au moins 26.15.1 | `.nvmrc` fixe 26.15.1. Le champ `engines` de `package.json` est `>=26.15.1 <27` |
+| Bun     | 1.5.0                | Le champ `packageManager` de la racine `package.json`                           |
+
+La version et la version autonome de Node.js nécessitent Node.js 26, version 26.15.1 ou ultérieure. Le projet utilise Bun comme gestionnaire de paquets. Installez Bun avec l'une de ces méthodes :
+
+<Tabs items={['Linux / macOS', 'Windows', 'npm']}>
+<Tab value="Linux / macOS">
+
+```bash
+curl -fsSL https://bun.sh/install | bash
+```
+
+</Tab>
+<Tab value="Windows">
+
+```powershell
+powershell -c "irm bun.sh/install.ps1 | iex"
+```
+
+</Tab>
+<Tab value="npm">
+
+```bash
+npm install --global bun@1.5.0
+```
+
+</Tab>
+</Tabs>
+
+## Démarrer le serveur de développement
+
+<Steps>
+<Step>
+
+### Cloner le dépôt
+
+```bash
+git clone https://github.com/Alice39s/kuma-mieru.git
+cd kuma-mieru
+```
+
+</Step>
+<Step>
+
+### Installer les dépendances
+
+Exécutez cette commande dans la racine du référentiel. Il installe les dépendances de tous les espaces de travail:
+
+```bash
+bun install
+```
+
+</Step>
+<Step>
+
+### Configurer les variables d'environnement
+
+L'application web lit `.env` depuis le répertoire `apps/web`. Copier le modèle :
+
+```bash
+cp apps/web/.env.example apps/web/.env
+```
+
+Modifiez `apps/web/.env` et définissez `UPTIME_KUMA_URLS`:
+
+```ini title="apps/web/.env"
+UPTIME_KUMA_URLS=https://example.kuma-mieru.invalid/status/your-status-page-id
+```
+
+Pour plusieurs pages de statut, séparez les URLs par `|`:
+
+```ini title="apps/web/.env"
+UPTIME_KUMA_URLS=https://status.kuma-mieru.invalid/status/prod|https://status.kuma-mieru.invalid/status/staging
+```
+
+Les lignes de template `KUMA_MIERU_TITLE`, `KUMA_MIERU_DESCRIPTION` et `KUMA_MIERU_ICON` remplacent le titre, la description et l'icône de la page d'état. Pour conserver les valeurs de la page d'état, supprimez ces trois lignes.
+
+Pour les variables requises et les autres variables, voir [Variables d'environnement](../configuration/environment.mdx).
+
+</Step>
+<Step>
+
+### Démarrer
+
+```bash
+bun run dev
+```
+
+Turborepo démarre l'application web et le site docs ensemble. Ouvrez [http://localhost:3881](http://localhost:3881) pour voir le tableau de bord. Le site docs fonctionne à [http://localhost:3882](http://localhost:3882).
+
+Pour démarrer seulement l'application web, exécutez :
+
+```bash
+bunx turbo run dev --filter=@kuma-mieru/web
+```
+
+</Step>
+</Steps>
+
+Le script `dev` de l'application web exécute `generate` et `lint:fix`, puis lance le serveur de développement Next.js.
+
+## Construire et exécuter la version de production
+
+Exécutez ces commandes dans le répertoire `apps/web` :
+
+```bash
+cd apps/web
+bun run build
+bun run start
+```
+
+- `bun run build` exécute `generate`, puis exécute `next build` pour créer la sortie autonome.
+- `bun run start` exécute `generate` à nouveau, copie les fichiers statiques dans le répertoire de sortie autonome, puis exécute `.next/standalone/apps/web/server.js` avec Bun.
+- Le serveur écoute sur le port 3000 par défaut.
+
+Si vous exécutez `bun run build` à la racine du référentiel, Turborepo construit l'application web et le site docs ensemble.

@@ -133,5 +133,4 @@ export interface MonitorStatusCounts {
   pending: number;
   maintenance: number;
   unknown: number;
-  abnormal: number;
 }

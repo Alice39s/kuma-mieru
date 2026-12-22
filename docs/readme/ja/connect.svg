@@ -1,0 +1,48 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="360" height="166" viewBox="0 0 360 166" lang="ja">
+  <title>連携. 公開ステータスページ</title>
+  <defs>
+    <clipPath id="rim"><rect x="1" y="6" width="358" height="154" rx="19"/></clipPath>
+    <linearGradient id="bg" x1=".1" x2="1" y1=".2" y2=".63">
+      <stop stop-color="#12143f"/>
+      <stop offset=".6" stop-color="#292577"/>
+      <stop offset="1" stop-color="#5479d3"/>
+    </linearGradient>
+    <radialGradient id="aura">
+      <stop stop-color="#67f9d4" stop-opacity=".72"/>
+      <stop offset=".65" stop-color="#67f9d4" stop-opacity=".23"/>
+      <stop offset="1" stop-color="#67f9d4" stop-opacity="0"/>
+    </radialGradient>
+    <linearGradient id="stone" x2=".3" y2="1">
+      <stop stop-color="#fff"/><stop offset="1" stop-color="#a4afff"/>
+    </linearGradient>
+    <linearGradient id="slope" x2="0" y2="1">
+      <stop stop-color="#8bffda"/><stop offset=".18" stop-color="#7987ed"/><stop offset="1" stop-color="#363582"/>
+    </linearGradient>
+    <path id="star" d="M0-10Q1-1 10 0Q1 1 0 10Q-1 1-10 0Q-1-1 0-10Z"/>
+  </defs>
+  <g clip-path="url(#rim)" font-family="Inter,Arial,sans-serif">
+    <rect width="360" height="166" fill="url(#bg)"/>
+    <ellipse cx="295" cy="68" rx="124" ry="120" opacity="0.62" fill="url(#aura)"/>
+    <g fill="#eefaff" opacity=".9">
+      <path d="M114 39h.2m79-18h.2m15 37h.2m101-28h.2m26 95h.2M157 140h.2M95 24h.2" stroke="white" stroke-linecap="round" stroke-width="2.2"/>
+      <use href="#star" transform="translate(239 34) scale(.55)"/>
+      <use href="#star" transform="translate(338 86) scale(.35)"/>
+    </g>
+    <path d="M148 0C224 6 211 88 284 77Q332 75 372 36V0Z" fill="url(#aura)" opacity=".64"/>
+    <path d="M0 138L23 133 73 149 156 124 202 132 245 111 264 117 307 94 360 121V170H0Z" fill="url(#slope)" stroke="#8bffda" stroke-width="1.1"/>
+    <path d="M0 144Q202 170 361 126V167H0Z" fill="#171947"/>
+    <g fill="#101336"><path d="M303 151l13-24-8 2 9-15-4 1 7-15 8 15-5-2 10 16-6-2 10 25ZM276 151l9-18-4 1 8-17 9 17-4-1 8 18ZM336 148l10-19-5 2 8-17 10 17-6-2 11 19Z"/></g>
+    <g transform="translate(239 35) scale(0.78)" fill="none" stroke="#242365" stroke-width="4.2" stroke-linejoin="round" stroke-linecap="round">
+      <path d="M11 36h20q5 0 5-5V17q0-5 5-5h17M28 36q8 0 8 8v11q0 5 5 5h16"/>
+      <rect x="1" y="26" width="22" height="20" rx="5" fill="url(#stone)"/>
+      <rect x="49" y="2" width="22" height="20" rx="5" fill="url(#stone)"/>
+      <rect x="49" y="50" width="22" height="20" rx="5" fill="url(#stone)"/>
+    </g>
+    <path d="M320 41l14-14m-13 0h13v13" fill="none" stroke="#fff" stroke-linecap="round" stroke-linejoin="round" stroke-width="2.6"/>
+    <text x="27" y="46" font-family="JetBrains Mono,monospace" font-size="19" font-weight="650" letter-spacing="1" fill="#8bffda">01</text>
+      <path d="M66 40h23" stroke="#8bffda" stroke-width="2.1" stroke-linecap="round"/>
+    <text x="25" y="88" fill="#fff" font-size="34" letter-spacing="-1" font-weight="720">連携</text>
+    <text x="26" y="114" fill="#dce3ff" font-size="20.5" letter-spacing="-.35" font-weight="470">公開ステータスページ</text>
+  </g>
+  <rect x="1" y="6" width="358" height="154" rx="19" fill="none" stroke="#a6afff" stroke-opacity="0.42" stroke-width="1.5"/>
+</svg>

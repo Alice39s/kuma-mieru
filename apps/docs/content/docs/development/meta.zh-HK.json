@@ -1,0 +1,9 @@
+{
+  "title": "開發",
+  "icon": "Code",
+  "defaultOpen": true,
+  "pages": [
+    "external:[ExternalLink][貢獻指南](https://github.com/Alice39s/kuma-mieru/blob/main/CONTRIBUTING.md)",
+    "external:[ExternalLink][行為準則](https://github.com/Alice39s/kuma-mieru/blob/main/CODE_OF_CONDUCT.md)"
+  ]
+}

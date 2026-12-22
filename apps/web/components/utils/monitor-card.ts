@@ -1,24 +1,13 @@
 import { MONITOR_STATUS_VISUAL } from '@/constants/monitor';
 import type { Heartbeat } from '@/types/monitor';
-import { getMonitorStatusKey } from '@/utils/monitor-status';
-import { AlertCircle, CheckCircle2, MinusCircle, Wrench } from 'lucide-react';
-
-const STATUS_ICON_MAP = {
-  up: CheckCircle2,
-  pending: MinusCircle,
-  down: AlertCircle,
-  maintenance: Wrench,
-  unknown: AlertCircle,
-} as const;
+import { getLatestHeartbeat, getMonitorStatusKey } from '@/utils/monitor-status';
 
 export const getMonitorCardStatusMeta = (heartbeats: Heartbeat[]) => {
-  const lastHeartbeat = heartbeats[heartbeats.length - 1];
-  const currentStatus = getMonitorStatusKey(lastHeartbeat?.status);
+  const currentStatus = getMonitorStatusKey(getLatestHeartbeat(heartbeats)?.status);
 
   return {
     currentStatus,
     statusVisual: MONITOR_STATUS_VISUAL[currentStatus],
-    StatusIcon: STATUS_ICON_MAP[currentStatus],
   };
 };
 

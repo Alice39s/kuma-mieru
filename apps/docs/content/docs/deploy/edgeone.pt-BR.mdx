@@ -1,0 +1,43 @@
+---
+title: EdgeOne Pages
+description: Importe seu fork para EdgeOne Pages e implante o Kuma Mieru.
+icon: Zap
+---
+
+<Steps>
+<Step>
+
+### Fazer fork do repositório
+
+Abra a [página de fork](https://github.com/Alice39s/kuma-mieru/fork) deste repositório e clique em `Create fork`.
+
+</Step>
+<Step>
+
+### Importar repositório
+
+Faça login em [EdgeOne Pages](https://pages.edgeone.ai), selecione a opção para importar um repositório Git e selecione o fork.
+
+</Step>
+<Step>
+
+### Configurar a compilação
+
+1. Definir o diretório raiz para `apps/web`.
+2. Selecione a predefinição do framework `Next.js`.
+
+`apps/web/edgeone.json` define o comando de instalação `bun install --frozen-lockfile` e o comando de compilação `bun run build`.
+
+</Step>
+<Step>
+
+### Adicionar variáveis de ambiente e implantação
+
+Adicione a variável de ambiente `UPTIME_KUMA_URLS` com a URL completa da página de status. Separe as múltiplas URLs com `|`. Então inicie a implantação. Para as outras variáveis, veja [Variáveis de Ambiente](../configuration/environment.mdx).
+
+</Step>
+</Steps>
+
+## Alterar variáveis de ambiente
+
+A configuração é gerada durante a compilação. Após alterar uma variável de ambiente no EdgeOne Pages, reimplantar para aplicá-la.

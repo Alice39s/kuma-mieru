@@ -73,6 +73,7 @@
     "system": "Sistema"
   },
   "noData": "Nenhum dado disponível",
+  "noLatencyData": "Nenhuma medição de latência",
   "safariWarning": "O navegador Safari ainda não é suportado",
   "view": {
     "switchToLite": "Alternar para Visualização Lite",
@@ -95,6 +96,8 @@
     "systemNormal": "Todos os sistemas estão operando normalmente",
     "systemWarning": "Degradação parcial de serviço detectada",
     "systemError": "Falha crítica no sistema",
+    "systemPending": "Verificando os serviços novamente",
+    "systemMaintenance": "Serviços em manutenção",
     "systemUnknown": "Status do sistema indisponível"
   },
   "errorPage": {

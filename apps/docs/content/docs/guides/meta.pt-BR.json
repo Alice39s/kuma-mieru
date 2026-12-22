@@ -1,0 +1,6 @@
+{
+  "title": "Guias",
+  "icon": "Compass",
+  "defaultOpen": true,
+  "pages": ["versioning", "faq"]
+}

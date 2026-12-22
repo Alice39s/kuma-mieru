@@ -1,0 +1,23 @@
+version: 2
+snapshot:
+  widths:
+    - 375
+    - 1280
+  minHeight: 800
+  percyCSS: |
+    *, *::before, *::after {
+      animation-duration: 0s !important;
+      animation-delay: 0s !important;
+      transition-duration: 0s !important;
+      transition-delay: 0s !important;
+    }
+    .km-surface-panel .km-progress-fill {
+      width: 100% !important;
+    }
+    .km-surface-panel .km-numeric {
+      visibility: hidden !important;
+    }
+discovery:
+  allowedHostnames:
+    - localhost
+    - 127.0.0.1

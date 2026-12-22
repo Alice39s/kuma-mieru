@@ -1,0 +1,43 @@
+---
+title: Pages EdgeOne
+description: Importez votre fork sur les pages EdgeOne et déployez Kuma Mieru.
+icon: Zap
+---
+
+<Steps>
+<Step>
+
+### Créer un fork du dépôt
+
+Ouvrez la [page de fork](https://github.com/Alice39s/kuma-mieru/fork) de ce dépôt et cliquez sur `Créer un fork`.
+
+</Step>
+<Step>
+
+### Importer le dépôt
+
+Connectez-vous à [EdgeOne Pages](https://pages.edgeone.ai), sélectionnez l'option d'importer un dépôt Git, et sélectionnez votre fork.
+
+</Step>
+<Step>
+
+### Configurer la version
+
+1. Définissez le répertoire racine à `apps/web`.
+2. Sélectionnez le préréglage du framework `Next.js`.
+
+`apps/web/edgeone.json` définit la commande install `bun install --frozen-lockfile` et la commande build `bun run build`.
+
+</Step>
+<Step>
+
+### Ajouter des variables d'environnement et déployer
+
+Ajoute la variable d'environnement `UPTIME_KUMA_URLS` avec l'URL complète de la page d'état. Séparez les URLs multiples par `|`. Démarrez ensuite le déploiement. Pour les autres variables, voir [Variables d'environnement](../configuration/environment.mdx).
+
+</Step>
+</Steps>
+
+## Changer les variables d'environnement
+
+La configuration est générée pendant la compilation. Après avoir modifié une variable d'environnement sur EdgeOne Pages, redéployez pour l'appliquer.

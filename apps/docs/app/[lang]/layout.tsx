@@ -2,6 +2,7 @@ import '../globals.css';
 import { i18nProvider } from 'fumadocs-ui/i18n';
 import { DocsLayout } from 'fumadocs-ui/layouts/docs';
 import { RootProvider } from 'fumadocs-ui/provider/next';
+import type { Metadata } from 'next';
 import { notFound } from 'next/navigation';
 import type { ReactNode } from 'react';
 import { DocsBar, NoSidebarTitle } from '@/components/docs-bar';
@@ -9,7 +10,8 @@ import DocsSearchDialog from '@/components/search';
 import { SiteHeader } from '@/components/site-header';
 import { fontMono, fontSans } from '@/lib/fonts';
 import { htmlLang, i18n, isLocale } from '@/lib/i18n';
-import { layoutOptions, translations } from '@/lib/layout.shared';
+import { translations } from '@/lib/layout.shared';
+import { absoluteUrl } from '@/lib/shared';
 import { source } from '@/lib/source';
 
 export const dynamicParams = false;
@@ -23,6 +25,14 @@ interface LayoutProps {
   children: ReactNode;
 }
 
+export async function generateMetadata({ params }: LayoutProps): Promise<Metadata> {
+  const { lang } = await params;
+  if (!isLocale(lang)) notFound();
+  return {
+    metadataBase: new URL(absoluteUrl('/')),
+  };
+}
+
 export default async function Layout({ params, children }: LayoutProps) {
   const { lang } = await params;
   if (!isLocale(lang)) notFound();
@@ -33,6 +43,7 @@ export default async function Layout({ params, children }: LayoutProps) {
       suppressHydrationWarning
     >
       <body className="flex min-h-screen flex-col font-sans">
+        <link rel="describedby" href={absoluteUrl(`/${lang}/llms.txt`)} />
         <RootProvider
           i18n={i18nProvider(translations, lang)}
           search={{ SearchDialog: DocsSearchDialog }}
@@ -40,9 +51,13 @@ export default async function Layout({ params, children }: LayoutProps) {
         >
           <SiteHeader locale={lang} />
           <DocsLayout
-            {...layoutOptions}
             tree={source.getPageTree(lang)}
-            slots={{ header: DocsBar, navTitle: NoSidebarTitle }}
+            slots={{
+              header: DocsBar,
+              navTitle: NoSidebarTitle,
+              languageSelect: false,
+              themeSwitch: false,
+            }}
             sidebar={{ collapsible: false }}
           >
             {children}

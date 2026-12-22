@@ -4,7 +4,8 @@ import { visit } from 'unist-util-visit';
 
 /** The widest cell that still makes a label column: 8 CJK characters or 16 Latin ones. */
 const LABEL_WIDTH = 16;
-const WIDE = /[\p{Script=Han}\u3000-\u303f\uff00-\uffef]/u;
+const WIDE =
+  /[\p{Script=Han}\p{Script=Hiragana}\p{Script=Katakana}\p{Script=Hangul}\u3000-\u303f\uff00-\uffef]/u;
 
 function textOf(node: Nodes): string {
   if ('value' in node) return node.value;

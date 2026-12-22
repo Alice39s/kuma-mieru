@@ -72,6 +72,12 @@ const baseConfig = {
 
   reactStrictMode: true,
 
+  async rewrites() {
+    return {
+      beforeFiles: [{ source: '/icon.svg', destination: '/kuma/brand.svg' }],
+    };
+  },
+
   outputFileTracingRoot: workspaceRoot,
   turbopack: {
     root: workspaceRoot,
@@ -128,6 +134,7 @@ const baseConfig = {
 const productionConfig = {
   ...baseConfig,
   output: process.env.VERCEL ? undefined : 'standalone',
+  env: process.env.NETLIFY === 'true' ? { NETLIFY: 'true' } : {},
 
   experimental: {
     optimizePackageImports: ['lucide-react', '@heroui/react'],

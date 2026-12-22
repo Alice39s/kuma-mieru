@@ -1,0 +1,9 @@
+{
+  "title": "Desenvolvimento",
+  "icon": "Code",
+  "defaultOpen": true,
+  "pages": [
+    "external:[ExternalLink][Contribuição](https://github.com/Alice39s/kuma-mieru/blob/main/CONTRIBUTING.md)",
+    "external:[ExternalLink][Código de Conduta](https://github.com/Alice39s/kuma-mieru/blob/main/CODE_OF_CONDUCT.md)"
+  ]
+}

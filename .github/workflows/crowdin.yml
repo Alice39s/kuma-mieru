@@ -1,0 +1,91 @@
+name: Crowdin Sync
+
+on:
+  push:
+    branches: [main]
+    paths:
+      - 'crowdin.yml'
+      - 'scripts/crowdin-format.ts'
+      - 'apps/web/messages/en-US.json'
+      - 'apps/docs/content/docs/**/*.en.mdx'
+      - 'apps/docs/content/docs/**/meta.en.json'
+  schedule:
+    - cron: '0 2 * * 1'
+  workflow_dispatch:
+
+permissions:
+  contents: write
+  pull-requests: write
+
+concurrency:
+  group: crowdin-sync
+  cancel-in-progress: true
+
+jobs:
+  crowdin:
+    if: github.repository == 'Alice39s/kuma-mieru'
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v4
+
+      - name: Sync sources and download translations from Crowdin
+        uses: crowdin/github-action@v3
+        with:
+          upload_sources: true
+          download_translations: true
+          push_translations: false
+          create_pull_request: false
+          user: auto
+        env:
+          GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+          CROWDIN_PERSONAL_TOKEN: ${{ secrets.CROWDIN_PERSONAL_TOKEN }}
+
+      - name: Set up Node.js
+        uses: actions/setup-node@v4
+        with:
+          node-version-file: .nvmrc
+
+      - name: Setup Bun
+        uses: oven-sh/setup-bun@v2
+        with:
+          bun-version-file: package.json
+
+      - name: Install dependencies
+        run: bun install --frozen-lockfile
+
+      - name: Normalize and format downloaded translations
+        run: |
+          bun scripts/crowdin-format.ts
+          bun run format
+          bun run format:check
+
+      - name: Publish or close localization pull request
+        env:
+          GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+        run: |
+          BRANCH="l10n/crowdin"
+          PR_NUMBER="$(gh pr list --base main --head "$BRANCH" --state open --json number --jq '.[0].number // empty')"
+
+          if [ -z "$(git status --porcelain)" ]; then
+            echo "No translation changes remain after formatting."
+            if [ -n "$PR_NUMBER" ]; then
+              gh pr close "$PR_NUMBER" --delete-branch --comment "Closing because no translation changes remain after formatting."
+            fi
+            exit 0
+          fi
+
+          git config user.name 'github-actions[bot]'
+          git config user.email '41898282+github-actions[bot]@users.noreply.github.com'
+          git checkout -B "$BRANCH"
+          git add -A
+          git commit -m 'chore(i18n): sync Crowdin translations'
+          git push --force origin "$BRANCH"
+
+          if [ -z "$PR_NUMBER" ]; then
+            gh pr create \
+              --base main \
+              --head "$BRANCH" \
+              --title 'chore(i18n): sync Crowdin translations' \
+              --body 'Automated localization sync from Crowdin formatted with repository rules.'
+          fi

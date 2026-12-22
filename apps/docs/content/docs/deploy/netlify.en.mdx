@@ -26,7 +26,9 @@ In the build settings, set `Package directory` to `apps/web` and leave `Base dir
 
 ### Add environment variables
 
-Add `UPTIME_KUMA_URLS` with the full URL of the status page. Separate multiple URLs with `|`. For the other variables, see [Environment Variables](../configuration/environment.mdx).
+Add `UPTIME_KUMA_URLS` with the full URL of the status page. Separate multiple URLs with `|`.
+
+To show “This site is powered by Netlify” in the status page footer, set `KUMA_MIERU_SHOW_NETLIFY_BADGE=true`. The link is hidden by default. For other settings, see [Environment Variables](../configuration/environment.mdx).
 
 </Step>
 <Step>
@@ -41,6 +43,17 @@ Click `Deploy` to start the deployment.
 ## Build settings
 
 `apps/web/netlify.toml` sets the build command `bun run --cwd apps/web build` and the publish directory `apps/web/.next`. Both paths are relative to the repository root. Netlify enables its Next.js adapter automatically. Apart from the package directory, the build settings need no manual changes.
+
+## CDN caching
+
+Netlify deployments use the Next.js API routes. For the public GET endpoints below, Kuma Mieru sets the `durable` directive in `Netlify-CDN-Cache-Control` and sends `Netlify-Vary: query=pageId` to cache each status page separately.
+
+| Endpoint                      | Fresh for   | Stale while revalidating |
+| ----------------------------- | ----------- | ------------------------ |
+| `/api/config`, `/api/monitor` | 60 seconds  | 30 seconds               |
+| `/api/icon`                   | 300 seconds | 600 seconds              |
+
+Health checks, admin requests, management page redirects and error responses bypass this durable cache. `UPSTREAM_CACHE_TTL_MS` controls the server process's in-memory cache. Changing it leaves the CDN durations above unchanged.
 
 ## Change environment variables
 

@@ -121,8 +121,8 @@ The image sets defaults for these variables. When you start the container with `
 | Variable                      | Default                                              |
 | ----------------------------- | ---------------------------------------------------- |
 | `UPTIME_KUMA_URLS`            | Empty                                                |
-| `UPTIME_KUMA_BASE_URL`        | `https://whimsical-sopapillas-78abba.netlify.app`    |
-| `PAGE_ID`                     | `demo`                                               |
+| `UPTIME_KUMA_BASE_URL`        | `https://alice39s.github.io/kuma-mieru-mock`         |
+| `PAGE_ID`                     | `default,infra`                                      |
 | `KUMA_MIERU_TITLE`            | `Uptime Kuma`                                        |
 | `KUMA_MIERU_DESCRIPTION`      | `A beautiful and modern uptime monitoring dashboard` |
 | `KUMA_MIERU_ICON`             | Empty                                                |
@@ -202,9 +202,9 @@ docker compose up -d --build
 
 The Dockerfile has two stages:
 
-| Stage   | Content                                                                                                                                                                                 |
-| ------- | --------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
-| Build   | Based on `node:26.12.1-alpine`. Installs `@kuma-mieru/web` and its workspace dependencies with Bun 1.4.4, then runs `bun run --cwd apps/web build`                                      |
-| Runtime | Based on `node:26.12.1-alpine`. Runs as the non-root user `nextjs` with `dumb-init` as PID 1. At start, `tsx` runs the configuration scripts, then Node.js starts the standalone server |
+| Stage   | Content                                                                                                                                                                                         |
+| ------- | ----------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| Build   | Uses the Bun version bundled with `oven/bun:1-alpine` to install `@kuma-mieru/web` and its workspace dependencies, then runs `bun run --cwd apps/web build`                                     |
+| Runtime | Based on `oven/bun:1-alpine`. Runs as the non-root user `nextjs` with `dumb-init` as PID 1. At start, Bun runs the configuration scripts, then starts the standalone server and the Bun gateway |
 
 `STRICT_IMAGE_REMOTE_PATTERNS` applies only when you build the image. See [Environment Variables](../configuration/environment.mdx#strict_image_remote_patterns).

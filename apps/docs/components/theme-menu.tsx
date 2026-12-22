@@ -5,6 +5,7 @@ import { Check, Monitor, Moon, Sun } from 'lucide-react';
 import { useTheme } from 'next-themes';
 import { useSyncExternalStore } from 'react';
 import { iconButton } from './icon-button';
+import { menuItem, menuPopup, menuPositioner } from './menu-popup';
 import type { Locale } from '@/lib/i18n';
 import { siteText } from '@/lib/layout.shared';
 
@@ -33,19 +34,15 @@ export function ThemeMenu({ locale }: { locale: Locale }) {
         <selected.icon aria-hidden="true" />
       </Menu.Trigger>
       <Menu.Portal>
-        <Menu.Positioner className="isolate z-50 outline-none" align="end" sideOffset={6}>
-          <Menu.Popup className="min-w-36 origin-(--transform-origin) rounded-(--radius-card) border bg-fd-popover p-1 text-fd-popover-foreground shadow-(--shadow-overlay) outline-none data-open:animate-fd-popover-in data-closed:animate-fd-popover-out">
+        <Menu.Positioner className={menuPositioner} align="end" sideOffset={6}>
+          <Menu.Popup className={menuPopup}>
             <Menu.RadioGroup
               value={selected.value}
               onValueChange={setTheme}
               aria-label={text.theme}
             >
               {options.map(option => (
-                <Menu.RadioItem
-                  key={option.value}
-                  value={option.value}
-                  className="relative flex cursor-default items-center gap-2 rounded-(--radius) py-1.5 pr-8 pl-2 text-sm outline-none select-none data-highlighted:bg-fd-accent data-highlighted:text-fd-accent-foreground [&_svg]:size-4 [&_svg]:shrink-0"
-                >
+                <Menu.RadioItem key={option.value} value={option.value} className={menuItem}>
                   <option.icon aria-hidden="true" />
                   {option.label}
                   <span className="pointer-events-none absolute right-2 flex items-center">

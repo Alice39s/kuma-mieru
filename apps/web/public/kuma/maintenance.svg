@@ -1,0 +1,26 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 128 128">
+  <title>Kuma Mieru · Maintenance</title>
+  <defs>
+    <clipPath id="window">
+      <circle cx="64" cy="64" r="56"/>
+    </clipPath>
+  </defs>
+  <circle cx="64" cy="64" r="62" fill="#3163db"/>
+  <g clip-path="url(#window)">
+    <g transform="translate(10 15) scale(.9) rotate(-27 62 80)" fill="#fafbff">
+      <circle cx="25" cy="57" r="17"/>
+      <circle cx="84" cy="58" r="17"/>
+      <circle cx="25" cy="57" r="9" fill="#9fb6ff"/>
+      <circle cx="84" cy="58" r="9" fill="#9fb6ff"/>
+      <path d="M0 130V96C0 69 19 50 53 50S106 71 106 98V138Z"/>
+      <g fill="#202552">
+        <path d="M30 75Q38 86 46 75M76 75Q84 86 92 75" fill="none" stroke="#202552" stroke-width="6" stroke-linecap="round"/>
+        <ellipse cx="62" cy="87" rx="16" ry="13" fill="#e0e9ff"/>
+        <path d="M53 83Q53 78 62 78T71 83Q71 89 62 89T53 83Z"/>
+        <path d="M62 87V93" stroke="#202552" stroke-width="4" stroke-linecap="round"/>
+      </g>
+    </g>
+  </g>
+  <path d="M47 17A18 18 0 1 0 64 40A18 18 0 0 1 47 17Z" fill="#ffefae"/>
+  <path d="M62 13Q63 22 72 23Q63 24 62 33Q61 24 52 23Q61 22 62 13" fill="#bafff2"/>
+</svg>

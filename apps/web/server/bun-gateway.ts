@@ -264,10 +264,15 @@ async function handleRequest(req: Request, remoteIp: string | null = null): Prom
     if (asset) return servePrecompressed(req, asset);
   }
 
-  if (isReadMethod && (pathname === '/icon.svg' || pathname === '/robots.txt')) {
+  if (
+    isReadMethod &&
+    (pathname === '/icon.svg' ||
+      pathname === '/robots.txt' ||
+      /^\/kuma\/[a-z]+\.svg$/.test(pathname))
+  ) {
     const asset = await loadStaticAsset(
       PUBLIC_ROOT,
-      pathname,
+      pathname === '/icon.svg' ? '/kuma/brand.svg' : pathname,
       'public, max-age=86400, stale-while-revalidate=604800'
     );
     if (asset) return servePrecompressed(req, asset);

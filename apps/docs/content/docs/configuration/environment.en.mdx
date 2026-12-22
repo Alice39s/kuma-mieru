@@ -33,7 +33,7 @@ The template of the variables is `apps/web/.env.example`. Where you set the vari
 | ---------------------------------------------------------------------------------- | ---------------------------------------------------------------------------------------------------------------------------------------------- |
 | `UPTIME_KUMA_URLS`, `UPTIME_KUMA_BASE_URL`, `PAGE_ID`, `KUMA_MIERU_*`, `FEATURE_*` | When the `generate` script runs. The result goes to `apps/web/config/generated-config.json` and `apps/web/config/generated/image-domains.json` |
 | `STRICT_IMAGE_REMOTE_PATTERNS`, `NEXT_PUBLIC_ERROR_PAGE_DEV_MODE`                  | During `next build`                                                                                                                            |
-| `ALLOW_EMBEDDING`                                                                  | While the server runs                                                                                                                          |
+| `ALLOW_EMBEDDING`, `UPSTREAM_CACHE_TTL_MS`, `REQUEST_*`, `ALLOW_INSECURE_TLS`      | While the server runs                                                                                                                          |
 
 Hosting platforms run the `generate` script during the build. A Docker container runs it each time it starts. Thus:
 
@@ -52,10 +52,13 @@ Hosting platforms run the `generate` script during the build. A Docker container
 | `KUMA_MIERU_ICON`                 | No       | Icon of the status page        | Page icon. It must come from the Uptime Kuma instance of the status page                           |
 | `KUMA_MIERU_EDIT_THIS_PAGE`       | No       | `false`                        | Show the Edit This Page button                                                                     |
 | `KUMA_MIERU_SHOW_STAR_BUTTON`     | No       | `true`                         | Show the Star on GitHub button                                                                     |
+| `KUMA_MIERU_SHOW_NETLIFY_BADGE`   | No       | `false`                        | Show the Netlify link in the status page footer                                                    |
 | `ALLOW_INSECURE_TLS`              | No       | `false`                        | Skip HTTPS certificate validation for runtime server requests to Uptime Kuma                       |
 | `REQUEST_TIMEOUT_MS`              | No       | `8000`                         | Timeout of runtime server requests, in milliseconds                                                |
+| `REQUEST_MAX_RESPONSE_BYTES`      | No       | `0`                            | Maximum decoded size of each status page or heartbeat response in bytes. Zero disables this limit. |
 | `REQUEST_RETRY_MAX`               | No       | `3`                            | Maximum number of retries for runtime server requests                                              |
 | `REQUEST_RETRY_DELAY_MS`          | No       | `500`                          | Base interval between retries of runtime server requests, in milliseconds                          |
+| `UPSTREAM_CACHE_TTL_MS`           | No       | `15000`                        | How long the server treats cached status page and heartbeat data as fresh, in milliseconds         |
 | `SSR_STRICT_MODE`                 | No       | `false`                        | Only the value is validated. It does not change the page behavior                                  |
 | `NEXT_PUBLIC_ERROR_PAGE_DEV_MODE` | No       | `false`                        | Show the full stack trace on the global error page. Written at build time                          |
 | `ALLOW_EMBEDDING`                 | No       | `false`                        | Allow other sites to embed the dashboard in an iframe                                              |
@@ -107,22 +110,26 @@ An empty value for one of these two variables counts as set. Then the generated 
 
 ### Icon
 
-All icons on the page come from Uptime Kuma through the `/api/icon` proxy of Kuma Mieru. The `generate` script selects the icon address in this order:
+The navigation bar shows the site icon. In the page switcher, only inactive tabs show custom icons. The browser tab keeps your custom icon while the page loads and when all monitors are up. During an outage, a retry, maintenance or an unknown state, a white bear shows the current status. Your custom icon returns when service recovers.
+
+The status page favicon and banner use the latest heartbeat from each monitor, counting a monitor only once across groups. A full outage and a partial outage have distinct icons. If no monitors are down, the order of precedence is pending, unknown, maintenance, then up. An empty monitor list or a failed request gives an unknown status. On a monitor detail page, the favicon reflects only that monitor.
+
+The `generate` script uses the first nonempty value in this list.
 
 1. The value of `KUMA_MIERU_ICON`. An empty value skips this item.
 2. The icon of the Uptime Kuma status page.
-3. The default icon `/icon.svg`.
+3. The default value `/icon.svg`, which selects the built-in bear icons.
 
-`KUMA_MIERU_ICON` must point to an image on the Uptime Kuma instance of the status page:
+Kuma Mieru proxies custom icons through `/api/icon?pageId=<page ID>`. Point `KUMA_MIERU_ICON` to an image on the Uptime Kuma instance that hosts the status page.
 
-| Value                                                                           | Result                                            |
-| ------------------------------------------------------------------------------- | ------------------------------------------------- |
-| A full URL with the same origin as the Uptime Kuma base URL                     | Kuma Mieru uses this image                        |
-| A relative path, for example `/logo.png`                                        | Kuma Mieru appends it to the Uptime Kuma base URL |
-| A URL on another domain, an address that starts with `//`, or a `data:` address | Ignored. The default icon appears                 |
-| `/icon.svg`                                                                     | The default Kuma Mieru icon appears               |
+| Value                                                                           | Result                                                |
+| ------------------------------------------------------------------------------- | ----------------------------------------------------- |
+| A full URL with the same origin as the Uptime Kuma base URL                     | Kuma Mieru uses this image                            |
+| A relative path, for example `/logo.png`                                        | Kuma Mieru appends it to the Uptime Kuma base URL     |
+| A URL on another domain, an address that starts with `//`, or a `data:` address | Ignored. The default icon appears                     |
+| `/icon.svg`                                                                     | Built-in bear icons, with `/kuma/up.svg` when healthy |
 
-The default icon also appears if the response type is not `image/*` or the image is larger than 2 MB.
+For an unknown `pageId`, the proxy returns the default page's icon with `no-store` to prevent browser and CDN caching. If the upstream request fails, the response type is outside `image/*` or the image exceeds 2 MiB, the proxy returns the built-in bear icon `/kuma/brand.svg`.
 
 <Callout type="info" title="Title, description and icon in the template">
   The `apps/web/.env.example` template contains the lines `KUMA_MIERU_TITLE`,
@@ -141,6 +148,10 @@ The default icon also appears if the response type is not `image/*` or the image
 The value `true` (in any letter case) turns a button on. All other values, including an empty value, turn it off.
 
 With the `docker-compose.yml` of the repository, a missing `KUMA_MIERU_SHOW_STAR_BUTTON` in `.env` goes to the container as an empty value. The Star button is then hidden. To show it, write `KUMA_MIERU_SHOW_STAR_BUTTON=true` in `.env`.
+
+### Netlify footer link
+
+Set `KUMA_MIERU_SHOW_NETLIFY_BADGE=true` to show “This site is powered by Netlify” in the status page footer. The link is hidden by default. [Netlify CDN caching](../deploy/netlify.mdx) works independently of this setting.
 
 ### Legacy variable names
 
@@ -174,6 +185,20 @@ These variables apply to the requests that the Kuma Mieru server sends to Uptime
 
 Each value must be an integer in its range. Otherwise the server fails when it loads.
 
+### Upstream response size
+
+The server accepts uncompressed, gzip and Brotli responses for status pages and heartbeats. By default, if decoding exceeds 16 MiB, the server stops decoding and requests the data once more with `Accept-Encoding: identity`. This request also runs when `REQUEST_RETRY_MAX` is `0`. Network retries still count toward that setting.
+
+The 16 MiB limit does not apply to uncompressed data. Large pages can take longer to transfer and use more memory. If a reverse proxy forces compression and the second response exceeds the decoding limit, the request fails. Configure the proxy to honor `Accept-Encoding` or disable compression on these routes.
+
+On hosts with limited memory, set `REQUEST_MAX_RESPONSE_BYTES` to a positive integer, for example `33554432` for 32 MiB. Both decoded and uncompressed responses fail if they exceed this size. The default of `0` disables this limit. Icons retain their separate 2 MiB limit.
+
+### UPSTREAM_CACHE_TTL_MS
+
+Set an integer from `0` to `300000` milliseconds. The default is `15000`. Each server process caches status page data, heartbeats and responses from `/api/config` and `/api/monitor`. With the defaults, each entry stays fresh for 15 seconds. For the next 60 seconds, the server can return the cached data while it refreshes the entry in the background.
+
+With `0`, concurrent requests for the same data share one fetch. The server discards the result when the fetch completes. The icon cache uses 20 times the configured duration, with a minimum of 5 minutes. HTTP response headers control browser and CDN caching separately.
+
 ## Error handling
 
 ### SSR_STRICT_MODE
@@ -192,11 +217,11 @@ The client can read this variable. Its value is written into the client code dur
 
 Controls whether other sites can embed the dashboard in an iframe. Kuma Mieru reads this variable at runtime, so a change needs no image rebuild.
 
-| Value                             | Effect                                                            |
-| --------------------------------- | ----------------------------------------------------------------- |
-| `false` or not set                | Blocks embedding. This is the default and the most secure setting |
-| `true`                            | Allows any site to embed the dashboard. Not recommended           |
-| A comma-separated list of origins | Allows only the same origin and the listed origins                |
+| Value                             | Effect                                                  |
+| --------------------------------- | ------------------------------------------------------- |
+| `false` or not set                | Allows only same-origin embedding by default            |
+| `true`                            | Allows any site to embed the dashboard. Not recommended |
+| A comma-separated list of origins | Allows only the same origin and the listed origins      |
 
 ```ini
 # Allow the same origin and example.com

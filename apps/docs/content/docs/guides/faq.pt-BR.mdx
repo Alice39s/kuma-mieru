@@ -1,0 +1,73 @@
+---
+title: Perguntas Frequentes
+description: Causa e correções para deslocamentos de tempo, alterações de configuração que não se aplicam, erros de compilação, incorporação de iframe e muito mais.
+icon: CircleHelp
+---
+
+<Accordions type="single">
+<Accordion title="Por que os tempos em Kuma Mieru diferem dos tempos no Uptime Kuma?">
+
+Os horários que o backend do Uptime Kuma envia para o frontend não possuem nenhuma informação sobre o fuso horário. Para facilitar o desenvolvimento, o Kuma Mieru mostra todos os tempos em UTC+0.
+
+Nas configurações do Uptime Kuma, defina `Display Timezone` para um fuso horário UTC+0.
+
+</Accordion>
+<Accordion title="O Kuma Mieru apoia Uptime Robot, Better Stack ou outras fontes de dados?">
+
+Kuma Mieru foi projetado para corrigir as falhas do Uptime Kuma. Assim, a v1 não tenciona apoiar outras fontes de dados. v2 pode adicionar suporte para APIs de outras ferramentas de monitoramento, como Uptime Robot e Better Stack.
+
+</Accordion>
+<Accordion title="A compilação falhou, ou o contêiner Docker para depois de iniciar">
+
+O script `generate` para com um erro nestes casos. A compilação da plataforma em seguida falha. No Docker, o comando inicial do contêiner para. Com o `docker-compose.yml` do repositório, o contêiner reinicia repetidamente por causa de `restart: unless-stopped`.
+
+- Nem está definido `UPTIME_KUMA_URLS` nem `UPTIME_KUMA_BASE_URL` com `PAGE_ID`. O log mostra `UPTIME_KUMA_BASE_URL is required (or set UPTIME_KUMA_URLS)` ou `PAGE_ID is required (or set UPTIME_KUMA_URLS)`.
+- Uma URL em `UPTIME_KUMA_URLS` não contém `/status/<page ID>`. O erro no log começa com `Expected status page URL like`.
+- Duas páginas de estado de diferentes instâncias usam o mesmo ID de página. Ver o próximo item.
+
+Se você iniciar o contêiner com `docker run` e não definir `UPTIME_KUMA_URLS`, o contêiner se conecta à página de status de demonstração integrada da imagem. Ver [Docker](../deploy/docker.mdx). Para o formato dos endereços da página de status, consulte [Conectar Uptime Kuma](../configuration/uptime-kuma.mdx).
+
+</Accordion>
+<Accordion title="A geração de configuração falhou com o ID da página Duplicada">
+
+Duas páginas de status de diferentes instâncias Uptime Kuma em `UPTIME_KUMA_URLS` usam o mesmo ID da página. Cada ID da página deve ser único em todas as instâncias. Dê à página de status em uma das instâncias um ID de página diferente.
+
+</Accordion>
+<Accordion title="A página não muda depois que eu altero uma variável de ambiente">
+
+A configuração é gerada durante a compilação ou quando o contêiner inicia. Depois que você alterar uma variável na página Vercel, Netlify ou EdgeOne Páginas, reimplantar. Para o Docker Compose, execute `docker compose up -d --force-recreate`. Para obter mais informações, consulte [Variáveis de ambiente](../configuration/environment.mdx).
+
+</Accordion>
+<Accordion title="Meu fork pode vazar minha configuração?">
+
+Não. Todas as configurações estão nas variáveis de ambiente da plataforma de implementação, não no repositório. Mantenha seu fork público. Um fork privado pode impedir uma sincronização rápida das atualizações a montante.
+
+</Accordion>
+<Accordion title="A compilação Netlify falhou com Não foi possível corrigir o arquivo de manifesto de configuração de funções">
+
+O adaptador Netlify Next.js `@netlify/plugin-nextjs` 5.16.4 pode mostrar esse erro enquanto empacota o Node.js Proxy (`proxy.ts`). Aguarde até que o adaptador publique uma versão fixa, em seguida, reinstale.
+
+</Accordion>
+<Accordion title="O que faço se Uptime Kuma usa um certificado auto-assinado?">
+
+Em um ambiente confiável, defina `ALLOW_INSECURE_TLS=true`. O servidor em seguida ignora a validação do certificado HTTPS do Uptime Kuma em tempo de execução. Este é um risco para a segurança.
+
+Esta variável não afeta as solicitações do script `generate` que lêem os metadados da página de status. Essas solicitações ainda validam o certificado, por isso o título, a descrição e o ícone vêm das variáveis de ambiente ou dos padrões. Defina o título e a descrição com `KUMA_MIERU_TITLE` e `KUMA_MIERU_DESCRIPTION`, e aponte `KUMA_MIERU_ICON` para o ícone no Uptime Kuma. Para obter mais informações, consulte [ALLOW_INSECURE_TLS](../configuration/environment.mdx#allow_insecure_tls).
+
+</Accordion>
+<Accordion title="Posso incorporar o painel de controle em um iframe em outro site?">
+
+Sim. Incorporação está bloqueada por padrão. Liste as origens permitidas em `ALLOW_EMBEDDING`, por exemplo `ALLOW_EMBEDDING=example.com`. Para obter mais informações, consulte [ALLOW_EMBEDDING](../configuration/environment.mdx#allow_embedding).
+
+</Accordion>
+<Accordion title="Imagens remotas não carregam">
+
+O `STRICT_IMAGE_REMOTE_PATTERNS=false` padrão permite todos os domínios de imagem remota. Com `true`, a lista permitida contém apenas os domínios das URLs da base Uptime Kuma e do `KUMA_MIERU_ICON`. Imagens de outros domínios não carregam. Para obter mais informações, consulte [STRICT_IMAGE_REMOTE_PATTERNS](../configuration/environment.mdx#strict_image_remote_patterns).
+
+</Accordion>
+<Accordion title="Posso implantar no Cloudflare Workers?">
+
+Ainda não. Use Vercel ou Netlify em vez disso. Para a configuração do Cloudflare no repositório, consulte [Cloudflare Workers](../deploy/cloudflare.mdx).
+
+</Accordion>
+</Accordions>

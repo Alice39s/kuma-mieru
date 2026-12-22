@@ -2,7 +2,7 @@
 
 import { ExpandableAlert } from '@/components/alerts/ExpandableAlert';
 import type { Incident } from '@/types/monitor';
-import { CircleAlert, Info, TriangleAlert } from 'lucide-react';
+import { Megaphone } from 'lucide-react';
 import { useFormatter, useNow, useTranslations } from 'next-intl';
 import type { DateTimeFormatOptions } from 'next-intl';
 import { useMemo } from 'react';
@@ -40,17 +40,6 @@ function IncidentMarkdownAlert({ incident }: { incident: Incident }) {
     }
   }, [style]);
 
-  const AlertIcon = useMemo(() => {
-    switch (style) {
-      case 'warning':
-        return TriangleAlert;
-      case 'danger':
-        return CircleAlert;
-      default:
-        return Info;
-    }
-  }, [style]);
-
   const htmlContent = useMarkdown(content);
 
   return (
@@ -59,7 +48,7 @@ function IncidentMarkdownAlert({ incident }: { incident: Incident }) {
       preview={extractPlainText(content, 150)}
       color={alertColor}
       className="mb-8"
-      icon={<AlertIcon className="h-4 w-4" />}
+      icon={<Megaphone aria-hidden="true" className="size-5 shrink-0 self-center" />}
     >
       <div className="space-y-4">
         <div

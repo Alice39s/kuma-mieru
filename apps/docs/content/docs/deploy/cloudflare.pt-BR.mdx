@@ -1,0 +1,31 @@
+---
+title: Cloudflare Workers
+description: A implantação do Cloudflare Workers ainda não é suportada. Esta página lista a configuração e scripts do Cloudflare no repositório.
+icon: Cloud
+---
+
+<Callout type="warn" title="Ainda não suportado">
+  A implantação do Cloudflare Workers ainda não é suportada. Usar [Vercel](./vercel.mdx) ou
+  [Netlify](./netlify.mdx) em vez disso. Para a discussão, veja
+  [#88](https://github.com/Alice39s/kuma-mieru/issues/88#issuecomment-2919619066).
+</Callout>
+
+## Configuração do Cloudflare no repositório
+
+A aplicação web mantém uma configuração de compilação do Cloudflare baseada no OpenNext (`@opennextjs/cloudflare`). Os arquivos estão no diretório `apps/web`:
+
+| Arquivo               | Conteúdo                                                                                                                                                               |
+| --------------------- | ---------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| `wrangler.jsonc`      | Nome do trabalhador `uptime-kuma-pages`, a bandeira `nodejs_compat`, a entrada `.open-next/worker.js` e o diretório de arquivos `.open-next/assets` (binding `ASSETS`) |
+| `open-next.config.ts` | A configuração OpenNext para Cloudflare                                                                                                                                |
+
+## Scripts
+
+Execute esses comandos no diretório `apps/web`:
+
+| Comando                     | Acão                                                                                                       |
+| --------------------------- | ---------------------------------------------------------------------------------------------------------- |
+| `bun run build:cloudflare`  | Define `CF_DEPLOYMENT=true`, executa o script `generate`, depois compila com `opennextjs-cloudflare build` |
+| `bun run deploy:cloudflare` | Define `CF_DEPLOYMENT=true` e implementa com `opennextjs-cloudflare deploy`                                |
+
+Se você mesmo o tentar, importe o repositório no Cloudflare e defina o diretório raiz para `apps/web`. Em seguida, defina as variáveis conforme descrito em [Variáveis de ambiente](../configuration/environment.mdx).

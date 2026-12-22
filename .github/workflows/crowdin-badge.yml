@@ -1,0 +1,72 @@
+name: Crowdin Badge
+
+on:
+  schedule:
+    - cron: '0 */2 * * *'
+  push:
+    branches: [main]
+    paths:
+      - 'scripts/crowdin-badge.ts'
+      - '.github/workflows/crowdin-badge.yml'
+      - 'apps/web/messages/*.json'
+      - 'apps/docs/content/docs/**/*.mdx'
+  workflow_dispatch:
+
+permissions:
+  contents: write
+
+concurrency:
+  group: crowdin-badge
+  cancel-in-progress: true
+
+jobs:
+  update-badge:
+    if: github.repository == 'Alice39s/kuma-mieru'
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v4
+
+      - name: Setup Bun
+        uses: oven-sh/setup-bun@v2
+        with:
+          bun-version-file: package.json
+
+      - name: Generate live Crowdin SVG badges
+        env:
+          CROWDIN_PERSONAL_TOKEN: ${{ secrets.CROWDIN_PERSONAL_TOKEN }}
+        run: |
+          if [ -z "$CROWDIN_PERSONAL_TOKEN" ]; then
+            echo "CROWDIN_PERSONAL_TOKEN is not configured; skipping badge update."
+            exit 0
+          fi
+          bun scripts/crowdin-badge.ts --out-dir "${{ runner.temp }}/crowdin-badges"
+
+      - name: Publish badges to orphan badges branch
+        env:
+          GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+        run: |
+          if [ ! -d "${{ runner.temp }}/crowdin-badges" ]; then
+            exit 0
+          fi
+
+          WORK="${{ runner.temp }}/badges-repo"
+          git clone --depth 1 --branch badges "https://x-access-token:${GITHUB_TOKEN}@github.com/${{ github.repository }}.git" "$WORK" 2>/dev/null || {
+            git init "$WORK"
+            git -C "$WORK" remote add origin "https://x-access-token:${GITHUB_TOKEN}@github.com/${{ github.repository }}.git"
+            git -C "$WORK" checkout --orphan badges
+          }
+
+          git -C "$WORK" config user.name 'github-actions[bot]'
+          git -C "$WORK" config user.email '41898282+github-actions[bot]@users.noreply.github.com'
+
+          cp "${{ runner.temp }}/crowdin-badges/"*.svg "$WORK/"
+          cd "$WORK"
+          git add *.svg
+          if git diff --cached --quiet; then
+            echo "No badge changes to publish."
+            exit 0
+          fi
+
+          git commit -m 'chore(i18n): update Crowdin progress badges'
+          git push origin badges

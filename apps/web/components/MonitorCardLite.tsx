@@ -1,4 +1,5 @@
 import type { MonitorCardProps } from '@/types/monitor';
+import { MonitorStatusIcon } from '@/utils/statusHelpers';
 import { Button, Card, CardBody, Chip, Tooltip } from '@heroui/react';
 import clsx from 'clsx';
 import { motion } from 'framer-motion';
@@ -30,7 +31,7 @@ export function MonitorCardLite({
 }: MonitorCardLiteProps) {
   const router = useRouter();
   const pageConfig = usePageConfig();
-  const { statusVisual, StatusIcon } = getMonitorCardStatusMeta(heartbeats);
+  const { statusVisual, currentStatus } = getMonitorCardStatusMeta(heartbeats);
   const t = useTranslations('');
 
   const uptimeData = getUptimeRingData(uptime24h, statusVisual.ringFill);
@@ -59,11 +60,11 @@ export function MonitorCardLite({
         <CardBody className="km-card-body py-2 px-4">
           <div className="flex items-center justify-between gap-2">
             <div className="flex min-w-0 flex-1 items-center gap-2">
-              <StatusIcon className={clsx(statusVisual.iconClassName, 'h-5 w-5 shrink-0')} />
+              <MonitorStatusIcon status={currentStatus} detail={!isHome} />
               <div className="flex min-w-0 flex-1 items-center gap-2">
                 <div className="min-w-0 flex-1">
                   <Tooltip content={monitor.name} placement="top" delay={300}>
-                    <h3 className="truncate text-ellipsis whitespace-nowrap font-semibold">
+                    <h3 title={monitor.name} className="truncate font-semibold">
                       {monitor.name}
                     </h3>
                   </Tooltip>

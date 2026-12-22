@@ -1,0 +1,75 @@
+---
+title: 概覽
+description: 了解 Kuma Mieru 的功能，找到部署和設定的入口。
+icon: BookOpen
+---
+
+Kuma Mieru 是一個第三方 Uptime Kuma 監控儀表板，基於 Next.js 16、TypeScript 和 Recharts 建構。它讀取 Uptime Kuma 公開狀態頁面的資料，用互動式圖表顯示每個監控項目的延遲和狀態。Uptime Kuma 內建的公開狀態頁面沒有延遲圖表，顯示方式也不夠直觀，Kuma Mieru 補足了這兩點。
+
+<Callout type="warn" title="將 Uptime Kuma 的顯示時區設為 UTC+0">
+  v1.1.4 及之後的版本重寫了時間處理邏輯。請在 Uptime Kuma 後台設定中將 `Display
+  Timezone`（顯示時區）改為任意 UTC+0 時區。原因見[常見問題](./guides/faq.mdx)。
+</Callout>
+
+## 功能
+
+- 狀態即時更新，頁面自動重新整理。
+- 介面基於 HeroUI 元件，適配不同尺寸的螢幕。
+- 使用 Recharts 繪製互動式圖表，可以查看每個節點的延遲和狀態。
+- 提供暗色、亮色和跟隨系統三種主題。
+- 顯示 Uptime Kuma 狀態頁面上的事件公告和狀態更新。
+- 一個 Kuma Mieru 可以顯示多個狀態頁面，這些狀態頁面可以來自不同的 Uptime Kuma 執行個體。
+
+## 截圖
+
+<Tabs items={['淺色主題', '暗色主題']}>
+<Tab value="淺色主題">
+
+![淺色主題](../../../../docs/v1.2.1-light-zh.png)
+
+</Tab>
+<Tab value="暗色主題">
+
+![暗色主題](../../../../docs/v1.2.1-dark-zh.png)
+
+</Tab>
+</Tabs>
+
+## 技術堆疊
+
+| 用途       | 技術                    |
+| ---------- | ----------------------- |
+| 框架       | Next.js 16、React 19    |
+| 語言       | TypeScript              |
+| 圖表       | Recharts                |
+| 元件與樣式 | HeroUI、Tailwind CSS v4 |
+| 套件管理器 | Bun                     |
+
+## 下一步
+
+<Cards>
+  <Card
+    title="選擇部署方式"
+    description="比較 Vercel、Netlify、EdgeOne Pages、Docker 和原始碼執行。"
+    href="./deploy/index.mdx"
+    icon={<Rocket />}
+  />
+  <Card
+    title="連接 Uptime Kuma"
+    description="建立狀態頁面，設定顯示時區，取得狀態頁面網址。"
+    href="./configuration/uptime-kuma.mdx"
+    icon={<Link />}
+  />
+  <Card
+    title="環境變數"
+    description="查看全部變數、預設值和修改後的生效方式。"
+    href="./configuration/environment.mdx"
+    icon={<Settings2 />}
+  />
+  <Card
+    title="常見問題"
+    description="時區偏移、設定不生效、嵌入 iframe 等問題的處理方法。"
+    href="./guides/faq.mdx"
+    icon={<CircleHelp />}
+  />
+</Cards>

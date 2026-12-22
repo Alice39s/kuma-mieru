@@ -120,7 +120,7 @@ export function StatusPage() {
 
   return (
     <AutoRefresh onRefresh={handleRefresh} interval={60000}>
-      <div className="mx-auto max-w-(--breakpoint-2xl) px-4 py-8 pt-4">
+      <div className="mx-auto max-w-(--breakpoint-2xl) sm:px-4 py-8 pt-4">
         <div className="mb-6" suppressHydrationWarning={true}>
           <SystemStatusAlert />
         </div>
@@ -133,7 +133,10 @@ export function StatusPage() {
           <IncidentMarkdownAlert key={incident.id} incident={incident} />
         ))}
 
-        <FilterResults matchedMonitorsCount={matchedMonitorsCount} />
+        <FilterResults
+          matchedMonitorsCount={matchedMonitorsCount}
+          showClearButton={isLoading || filteredMonitorGroups.length > 0}
+        />
 
         <MonitorGroupList
           isLoading={isLoading}

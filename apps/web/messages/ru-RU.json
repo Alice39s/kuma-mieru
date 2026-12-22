@@ -73,6 +73,7 @@
     "system": "Как в системе"
   },
   "noData": "Нет данных",
+  "noLatencyData": "Нет данных о задержке",
   "safariWarning": "Safari не поддерживается",
   "view": {
     "switchToLite": "Упрощенный вид",
@@ -95,6 +96,8 @@
     "systemNormal": "Все сервисы в норме",
     "systemWarning": "Некоторые сервисы с ошибками",
     "systemError": "Ошибка работы сервисов",
+    "systemPending": "Повторная проверка сервисов",
+    "systemMaintenance": "Сервисы на техническом обслуживании",
     "systemUnknown": "Статус сервисов неизвестен"
   },
   "errorPage": {

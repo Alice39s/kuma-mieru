@@ -69,7 +69,7 @@ export function ResponsStats({
       closeDelay={0}
       motionProps={TOOLTIP_MOTION_PROPS}
     >
-      <div className={clsx('inline-flex items-center', gapClass)}>
+      <div className={clsx('inline-flex items-center max-[15rem]:flex-col', gapClass)}>
         <div className={chartSize}>
           <ResponsiveContainer width="100%" height="100%">
             <RadialBarChart

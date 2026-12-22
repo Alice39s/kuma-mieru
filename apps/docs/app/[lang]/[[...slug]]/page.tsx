@@ -9,8 +9,9 @@ import {
 } from 'fumadocs-ui/layouts/docs/page';
 import type { Metadata } from 'next';
 import { notFound } from 'next/navigation';
+import { Callout } from '@/components/callout';
 import { getMDXComponents } from '@/components/mdx';
-import { htmlLang, i18n } from '@/lib/i18n';
+import { htmlLang, i18n, isLocale, isUntranslatedLocale } from '@/lib/i18n';
 import {
   absoluteUrl,
   basePath,
@@ -21,7 +22,7 @@ import {
   repositoryUrl,
   siteName,
 } from '@/lib/shared';
-import { siteText } from '@/lib/layout.shared';
+import { siteText, untranslatedNotice } from '@/lib/layout.shared';
 import { type DocsPage as Page, source } from '@/lib/source';
 
 export const dynamicParams = false;
@@ -43,18 +44,21 @@ async function resolvePage({ params }: PageProps): Promise<Page> {
 
 export default async function Page(props: PageProps) {
   const page = await resolvePage(props);
-  const MDX = page.data.body;
+  const { body: MDX, toc } = await page.data.load();
   const markdownUrl = `${basePath}${pageMarkdownPath(page)}`;
+  const locale = page.locale && isLocale(page.locale) ? page.locale : i18n.defaultLanguage;
+  const notice = isUntranslatedLocale(locale) ? untranslatedNotice[locale] : undefined;
   return (
     <DocsPage
-      toc={page.data.toc}
+      toc={toc}
       full={page.data.full}
       // The table of contents is the page's section navigation, named by its "On this page" heading.
       tableOfContent={{
         style: 'clerk',
         container: { role: 'navigation', 'aria-labelledby': 'toc-title' },
       }}
-      className="sm:px-6 md:px-8 md:pt-8 xl:pt-8"
+      breadcrumb={{ enabled: false }}
+      className="px-6 pt-8 pb-16 sm:px-10 md:px-12 md:pt-10 lg:px-14 xl:pt-10"
     >
       <DocsTitle className="text-h1">{page.data.title}</DocsTitle>
       <DocsDescription className="mb-0 text-body text-fd-muted-foreground">
@@ -68,6 +72,21 @@ export default async function Page(props: PageProps) {
         />
       </div>
       <DocsBody>
+        {notice && (
+          <Callout type="warning" title={notice.title}>
+            <p>
+              {notice.bodyBefore}
+              <a
+                href={`${repositoryUrl}/blob/${repository.branch}/CONTRIBUTING.md`}
+                target="_blank"
+                rel="noreferrer"
+              >
+                {notice.linkText}
+              </a>
+              {notice.bodyAfter}
+            </p>
+          </Callout>
+        )}
         <MDX components={getMDXComponents()} />
       </DocsBody>
       {page.data.lastModified && <PageLastUpdate date={page.data.lastModified} />}
@@ -77,8 +96,8 @@ export default async function Page(props: PageProps) {
 
 export async function generateMetadata(props: PageProps): Promise<Metadata> {
   const page = await resolvePage(props);
-  const locale = page.locale ?? i18n.defaultLanguage;
-  const section = locale === 'en' ? siteText.en.byline : siteText.zh.byline;
+  const locale = page.locale && isLocale(page.locale) ? page.locale : i18n.defaultLanguage;
+  const section = siteText[locale].byline;
   const image = absoluteUrl(pageImagePath(page));
   const url = absoluteUrl(pagePath(page.url));
   const languages = Object.fromEntries(
@@ -90,14 +109,18 @@ export async function generateMetadata(props: PageProps): Promise<Metadata> {
   return {
     title: `${page.data.title} · ${siteName} ${section}`,
     description: page.data.description,
-    alternates: { canonical: url, languages },
+    alternates: {
+      canonical: url,
+      languages,
+      types: { 'text/markdown': absoluteUrl(pageMarkdownPath(page)) },
+    },
     openGraph: {
       type: 'article',
       siteName: `${siteName} ${section}`,
       title: page.data.title,
       description: page.data.description,
       url,
-      locale: htmlLang[locale === 'en' ? 'en' : 'zh'],
+      locale: htmlLang[locale],
       images: [{ url: image, width: 1200, height: 630 }],
     },
     twitter: { card: 'summary_large_image', images: [image] },

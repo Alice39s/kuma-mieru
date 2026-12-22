@@ -1,0 +1,76 @@
+---
+title: 概要
+description: Kuma Mieru の機能と、デプロイおよび設定の始め方を確認できます。
+icon: BookOpen
+---
+
+Kuma Mieru は、Next.js 16、TypeScript、Recharts で構築された Uptime Kuma 向けのサードパーティ監視ダッシュボードです。Uptime Kuma の公開ステータスページのデータを読み取り、各監視項目の応答時間と状態をインタラクティブなグラフで表示します。Uptime Kuma 標準の公開ステータスページには応答時間のグラフがなく、一覧性も十分ではありません。Kuma Mieru はこれらのグラフと分かりやすいレイアウトを提供します。
+
+<Callout type="warn" title="Uptime Kuma の表示タイムゾーンを UTC+0 に設定してください">
+  バージョン 1.1.4 以降では新しい時刻処理ロジックを使用しています。Uptime Kuma の設定で `Display
+  Timezone` を UTC+0
+  のタイムゾーンに設定してください。理由は[よくある質問](./guides/faq.mdx)を参照してください。
+</Callout>
+
+## 主な機能
+
+- 状態はリアルタイムに更新され、ページは自動で再読み込みされます。
+- インターフェースには HeroUI コンポーネントを使用し、さまざまな画面サイズに対応しています。
+- インタラクティブな Recharts グラフで各ノードの応答時間と状態を表示します。
+- ダーク、ライト、システムの 3 つのテーマに対応しています。
+- Uptime Kuma ステータスページのインシデント更新と状態イベントを表示します。
+- 1 つの Kuma Mieru インスタンスで複数のステータスページを表示できます。異なる Uptime Kuma インスタンスのページを混在させることも可能です。
+
+## スクリーンショット
+
+<Tabs items={['ライトテーマ', 'ダークテーマ']}>
+<Tab value="ライトテーマ">
+
+![ライトテーマ](../../../../docs/v1.2.1-light-en.png)
+
+</Tab>
+<Tab value="ダークテーマ">
+
+![ダークテーマ](../../../../docs/v1.2.1-dark-en.png)
+
+</Tab>
+</Tabs>
+
+## 技術スタック
+
+| 用途                     | 技術                    |
+| ------------------------ | ----------------------- |
+| フレームワーク           | Next.js 16, React 19    |
+| 言語                     | TypeScript              |
+| グラフ                   | Recharts                |
+| コンポーネントとスタイル | HeroUI, Tailwind CSS v4 |
+| パッケージマネージャー   | Bun                     |
+
+## 次のステップ
+
+<Cards>
+  <Card
+    title="デプロイ方法を選ぶ"
+    description="Vercel、Netlify、EdgeOne Pages、Docker、ソースからの実行を比較できます。"
+    href="./deploy/index.mdx"
+    icon={<Rocket />}
+  />
+  <Card
+    title="Uptime Kuma と連携"
+    description="ステータスページを作成し、表示タイムゾーンを設定して URL を取得します。"
+    href="./configuration/uptime-kuma.mdx"
+    icon={<Link />}
+  />
+  <Card
+    title="環境変数"
+    description="すべての変数、デフォルト値、および変更が反映されるタイミングを確認できます。"
+    href="./configuration/environment.mdx"
+    icon={<Settings2 />}
+  />
+  <Card
+    title="よくある質問"
+    description="時刻のずれ、設定変更が反映されない問題、iframe 埋め込みなどの対処法を確認できます。"
+    href="./guides/faq.mdx"
+    icon={<CircleHelp />}
+  />
+</Cards>

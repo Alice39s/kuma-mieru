@@ -1,0 +1,33 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 128 128">
+  <title>Kuma Mieru · Search</title>
+  <defs>
+    <clipPath id="window">
+      <circle cx="64" cy="64" r="55"/>
+    </clipPath>
+    <linearGradient id="lens" x2=".45" y2="1">
+      <stop stop-color="#a4fff6"/>
+      <stop offset="1" stop-color="#6d93ff"/>
+    </linearGradient>
+  </defs>
+  <circle cx="64" cy="64" r="60" fill="#5150ed"/>
+  <g clip-path="url(#window)">
+    <g transform="translate(10 7) scale(.9) rotate(-24 62 80)" fill="#fafbff">
+      <circle cx="25" cy="57" r="16.5"/>
+      <circle cx="84" cy="58" r="17"/>
+      <circle cx="25" cy="57" r="8.5" fill="#afaaff"/>
+      <circle cx="84" cy="58" r="8.5" fill="#afaaff"/>
+      <path d="M0 130V96C0 69 19 50 53 50S106 71 106 98V138Z"/>
+      <g fill="#25205a">
+        <ellipse cx="41" cy="78" rx="5" ry="6.5"/>
+        <ellipse cx="62" cy="87" rx="15" ry="12" fill="#e4e6ff"/>
+        <path d="M54 83Q54 79 62 79T70 83Q70 89 62 89T54 83Z"/>
+        <path d="M62 87V92Q63 96 68 93" fill="none" stroke="#25205a" stroke-width="3.5" stroke-linecap="round"/>
+        <path d="M92 89L96 101" stroke="#25205a" stroke-width="6" stroke-linecap="round"/>
+        <circle cx="86" cy="77" r="12.8" fill="url(#lens)" stroke="#25205a" stroke-width="4"/>
+        <ellipse cx="86" cy="77" rx="7" ry="8.5"/>
+        <path fill="white" d="M83 67Q84 72 88 72Q84 73 83 78Q82 73 77 72Q82 72 83 67Z"/>
+      </g>
+    </g>
+  </g>
+  <path fill="#72ffbf" d="M46 17C48 28 51 31 62 33C51 35 48 38 46 49C44 38 41 35 30 33C41 31 44 28 46 17Z"/>
+</svg>

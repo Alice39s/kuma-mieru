@@ -1,0 +1,68 @@
+---
+title: Netlify
+description: Déployez Kuma Mieru sur Netlify avec le bouton Deploy ou en important votre fork.
+icon: Globe
+---
+
+<Steps>
+<Step>
+
+### Créer le site
+
+Utilisez l'une de ces méthodes :
+
+- Cliquez sur [Déployer sur Netlify](https://app.netlify.com/start/deploy?repository=https://github.com/Alice39s/kuma-mieru) et autorisez GitHub quand Netlify vous le demande. Netlify crée un dépôt dans votre compte.
+- [Fork](https://github.com/Alice39s/kuma-mieru/fork) ce dépôt, puis importez-le sur [app.netlify.com/start](https://app.netlify.com/start).
+
+</Step>
+<Step>
+
+### Définir le répertoire du paquet
+
+Dans les paramètres de compilation, définissez le `répertoire de paquets` à `apps/web` et laissez le `répertoire de base` vide. Netlify installe les dépendances à la racine du référentiel, où sont `bun.lock` et `.nvmrc`, et lit le fichier de configuration de compilation `netlify.toml` à partir de `apps/web`. Si Netlify liste plus d'un site dans le référentiel lorsque vous l'importez, sélectionnez `apps/web`.
+
+</Step>
+<Step>
+
+### Ajouter des variables d'environnement
+
+Ajouter `UPTIME_KUMA_URLS` avec l'URL complète de la page d'état. Séparez les URLs multiples par `|`.
+
+Pour afficher "Ce site est propulsé par Netlify" dans le pied de page de statut, définissez `KUMA_MIERU_SHOW_NETLIFY_BADGE=true`. Le lien est masqué par défaut. Pour d'autres paramètres, voir [Variables d'environnement](../configuration/environment.mdx).
+
+</Step>
+<Step>
+
+### Déployer
+
+Cliquez sur `Déployer` pour démarrer le déploiement.
+
+</Step>
+</Steps>
+
+## Paramètres de compilation
+
+`apps/web/netlify.toml` définit la commande de build `bun run --cwd apps/web build` et le répertoire de publication `apps/web/.next`. Les deux chemins sont relatifs à la racine du référentiel. Netlify active automatiquement son adaptateur Next.js. Mis à part le répertoire des paquets, les paramètres de compilation n'ont pas besoin de changements manuels.
+
+## Mise en cache CDN
+
+Les déploiements de Netlify utilisent les routes de l'API Next.js. Pour les points de terminaison GET publics ci-dessous, Kuma Mieru définit la directive `durable` dans `Netlify-CDN-Cache-Control` et envoie `Netlify-Vary: query=pageId` pour mettre en cache chaque page de statut séparément.
+
+| Endpoint                      | Frais pendant | Obsolète lors de la revalidation |
+| ----------------------------- | ------------- | -------------------------------- |
+| `/api/config`, `/api/monitor` | 60 secondes   | 30 secondes                      |
+| `/api/icon`                   | 300 secondes  | 600 secondes                     |
+
+Les contrôles de santé, les demandes d'admin, les redirections de la page de gestion et les réponses d'erreur contournent ce cache durable. `UPSTREAM_CACHE_TTL_MS` contrôle le cache en mémoire du processus du serveur. Le modifier laisse les durées du CDN ci-dessus inchangées.
+
+## Changer les variables d'environnement
+
+`UPTIME_KUMA_URLS` et les paramètres connexes sont écrits dans la sortie de compilation. Après avoir modifié une variable d'environnement, ouvrez `Deploys` et cliquez sur `Trigger deploy` pour appliquer la nouvelle configuration.
+
+## Problèmes connus
+
+<Callout type="warn" title="Erreur de compilation : Could not patch functions config manifest file">
+  L'adaptateur Netlify Next.js `@netlify/plugin-nextjs` 5.16.4 peut échouer avec `Could not patch
+  functions config manifest file` lors de l'empaquetage du Node.js Proxy (`proxy.ts`). Si la build
+  échoue avec cette erreur, attendez que l'adaptateur publie une version corrigée, puis redéployez.
+</Callout>

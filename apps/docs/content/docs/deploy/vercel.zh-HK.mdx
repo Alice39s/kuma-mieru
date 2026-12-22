@@ -1,0 +1,79 @@
+---
+title: Vercel
+description: Fork 儲存庫，匯入 Vercel，填寫狀態頁面網址後部署。這是推薦的部署方式。
+icon: Triangle
+---
+
+Vercel 是推薦的部署方式。整個流程在網頁上完成，不需要自己的伺服器。
+
+<Steps>
+<Step>
+
+### Fork 儲存庫
+
+1. 開啟本儲存庫的 [Fork 頁面](https://github.com/Alice39s/kuma-mieru/fork)。
+2. 點擊 `Create fork`。
+
+<Callout type="info">
+  請保持 Fork
+  的儲存庫為公開儲存庫，否則後續可能無法快速同步上游的更新。所有設定都透過環境變數設定，Fork
+  的儲存庫中不會包含你的任何設定資訊。
+</Callout>
+
+</Step>
+<Step>
+
+### 匯入到 Vercel
+
+開啟 [vercel.com/new](https://vercel.com/new)，找到剛才 Fork 的儲存庫，點擊 `Import`。
+
+![匯入儲存庫](../../../../../docs/vercel-import.png)
+
+</Step>
+<Step>
+
+### 設定根目錄
+
+在專案設定頁將 `Root Directory` 設為 `apps/web`。Web 應用程式和它的 `vercel.json` 都在這個目錄中。
+
+</Step>
+<Step>
+
+### 新增環境變數
+
+展開 `Environment Variables`，新增 `UPTIME_KUMA_URLS`，值為 Uptime Kuma 狀態頁面的完整網址。多個狀態頁面用 `|` 分隔。
+
+![新增環境變數](../../../../../docs/vercel-deploy.png)
+
+<Callout type="warn">
+  必須設定 `UPTIME_KUMA_URLS`（推薦）或舊版的 `UPTIME_KUMA_BASE_URL` 加 `PAGE_ID`。兩者都沒有設定，或者網址中沒有 `/status/<頁面 ID>` 時，`generate` 指令碼報錯退出，Vercel 建置失敗。其他變數見[環境變數](../configuration/environment.mdx)。
+</Callout>
+
+</Step>
+<Step>
+
+### 部署
+
+點擊 `Deploy`。
+
+</Step>
+</Steps>
+
+## 修改環境變數
+
+Vercel 在建置時執行 `generate` 指令碼，將環境變數和狀態頁面資訊寫入產生的設定。在 Vercel 修改環境變數後，重新部署專案才會生效。
+
+## 同步上游更新
+
+1. 開啟你 Fork 的 GitHub 儲存庫，點擊 `Sync fork`。
+2. 點擊 `Update branch`，同步上游儲存庫的最新程式碼。
+
+## 儲存庫中的 Vercel 設定
+
+`apps/web/vercel.json` 為首頁 `/` 設定以下回應標頭：
+
+| 回應標頭                 | 值                                                |
+| ------------------------ | ------------------------------------------------- |
+| `Cache-Control`          | `public, max-age=300, stale-while-revalidate=300` |
+| `X-XSS-Protection`       | `1; mode=block`                                   |
+| `X-Content-Type-Options` | `nosniff`                                         |

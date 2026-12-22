@@ -1,0 +1,126 @@
+---
+title: Запуск из исходного кода
+description: Запустите сервер разработки с исходного кода с помощью Bun и Node.js, или создайте и запустите производственную версию.
+icon: Terminal
+---
+
+## Требования
+
+| Инструмент | Версии                      | Указано в                                                                        |
+| ---------- | --------------------------- | -------------------------------------------------------------------------------- |
+| Node.js    | 26, по крайней мере 26.15.1 | `.nvmrc` фиксирует 26.15.1. Поле `engines` `package.json` задаёт `>=26.15.1 <27` |
+| Bun        | 1.5.0                       | Поле `packageManager` корня `package.json`                                       |
+
+Для сборки и автономного запуска Node.js нужен Node.js 26, версии 26.15.1 или более поздней версии. Проект использует Bun в качестве менеджера пакетов. Установите Bun одним из этих методов:
+
+<Tabs items={['Linux / macOS', 'Windows', 'npm']}>
+<Tab value="Linux / macOS">
+
+```bash
+curl -fsSL https://bun.sh/install | bash
+```
+
+</Tab>
+<Tab value="Windows">
+
+```powershell
+powershell -c "irm bun.sh/install.ps1 | iex"
+```
+
+</Tab>
+<Tab value="npm">
+
+```bash
+npm install --global bun@1.5.0
+```
+
+</Tab>
+</Tabs>
+
+## Запустить сервер разработки
+
+<Steps>
+<Step>
+
+### Клонировать репозиторий
+
+```bash
+git clone https://github.com/Alice39s/kuma-mieru.git
+cd kuma-mieru
+```
+
+</Step>
+<Step>
+
+### Установить зависимости
+
+Выполните эту команду в корне репозитория. Он устанавливает зависимости всех рабочих областей:
+
+```bash
+bun install
+```
+
+</Step>
+<Step>
+
+### Настроить переменные окружения
+
+Веб-приложение читает `.env` из каталога `apps/web`. Копировать шаблон:
+
+```bash
+cp apps/web/.env.example apps/web/.env
+```
+
+Редактируйте `apps/web/.env` и установите `UPTIME_KUMA_URLS`:
+
+```ini title="apps/web/.env"
+UPTIME_KUMA_URLS=https://example.kuma-mieru.invalid/status/your-status-page-id
+```
+
+Разделите URL на `|`:
+
+```ini title="apps/web/.env"
+UPTIME_KUMA_URLS=https://status.kuma-mieru.invalid/status/prod|https://status.kuma-mieru.invalid/status/staging
+```
+
+Шаблон строк `KUMA_MIERU_TITLE`, `KUMA_MIERU_DESCRIPTION` и `KUMA_MIERU_ICON` заменяют название, описание и иконку статусной страницы. Чтобы сохранить значения страницы статуса, удалите эти три строки.
+
+Для требуемых переменных и других переменных смотрите [Переменные среды](../configuration/environment.mdx).
+
+</Step>
+<Step>
+
+### Начать
+
+```bash
+bun run dev
+```
+
+Turborepo запускает веб-приложение и сайт документации вместе. Откройте [http://localhost:3881](http://localhost:3881), чтобы увидеть панель управления. Сайт документации работает на [http://localhost:3882](http://localhost:3882).
+
+Для запуска только веб-приложения, запустите:
+
+```bash
+bunx turbo run dev --filter=@kuma-mieru/web
+```
+
+</Step>
+</Steps>
+
+Скрипт `dev` веб-приложения запускает `generate` и `lint:fix`, а затем запускает сервер разработки Next.js.
+
+## Сборка и запуск production-версии
+
+Запустите эти команды в папке `apps/web`:
+
+```bash
+cd apps/web
+bun run build
+bun run start
+```
+
+- `bun run build` запускает `generate`, затем запускает `next build` для создания standalone output.
+- `bun run start` запускает `generate` снова, копирует статические файлы в отдельную директорию вывода, затем запускает `.next/standalone/apps/web/server.js` с помощью Bun.
+- По умолчанию сервер прослушает порт 3000.
+
+Если вы запускаете `bun run build` в корне репозитория, Turborepo строит веб-приложение и сайт docs вместе.

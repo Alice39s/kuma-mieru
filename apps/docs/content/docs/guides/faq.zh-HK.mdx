@@ -1,0 +1,73 @@
+---
+title: 常見問題
+description: 時間偏移、設定不生效、建置報錯和 iframe 嵌入等問題的原因與處理方法。
+icon: CircleHelp
+---
+
+<Accordions type="single">
+<Accordion title="為什麼 Kuma Mieru 顯示的時間和 Uptime Kuma 不一致？">
+
+Uptime Kuma 後端傳給前端的時間不帶時區資訊。為了便於開發，Kuma Mieru 統一將時間按 UTC+0 顯示。
+
+請在 Uptime Kuma 的設定中將 `Display Timezone`（顯示時區）改為任意 UTC+0 時區。
+
+</Accordion>
+<Accordion title="支援 Uptime Robot、Better Stack 或其他監控資料來源嗎？">
+
+Kuma Mieru 的設計目標是彌補 Uptime Kuma 的不足，所以 v1 暫不考慮支援其他監控資料來源。v2 可能會考慮接入 Uptime Robot、Better Stack 等監控工具的 API。
+
+</Accordion>
+<Accordion title="建置失敗，或 Docker 容器啟動後立即退出">
+
+`generate` 指令碼在以下情況報錯退出。平台建置因此失敗；Docker 容器的啟動指令中止，使用儲存庫的 `docker-compose.yml` 時，容器會按 `restart: unless-stopped` 反覆重新啟動。
+
+- 既沒有設定 `UPTIME_KUMA_URLS`，也沒有設定 `UPTIME_KUMA_BASE_URL` 和 `PAGE_ID`。日誌中的錯誤是 `UPTIME_KUMA_BASE_URL is required (or set UPTIME_KUMA_URLS)` 或 `PAGE_ID is required (or set UPTIME_KUMA_URLS)`。
+- `UPTIME_KUMA_URLS` 中有網址不包含 `/status/<頁面 ID>`。日誌中的錯誤以 `Expected status page URL like` 開頭。
+- 兩個來自不同執行個體的狀態頁面使用了同一個頁面 ID，見下一條。
+
+用 `docker run` 啟動且沒有設定 `UPTIME_KUMA_URLS` 時，容器連接映像檔內建的 demo 狀態頁面，見 [Docker](../deploy/docker.mdx)。狀態頁面位址的寫法見[連接 Uptime Kuma](../configuration/uptime-kuma.mdx)。
+
+</Accordion>
+<Accordion title="設定產生時報錯 Duplicate page id">
+
+`UPTIME_KUMA_URLS` 中兩個來自不同 Uptime Kuma 執行個體的狀態頁面使用了同一個頁面 ID。頁面 ID 在所有執行個體之間必須唯一，請在其中一個執行個體中為狀態頁面換一個頁面 ID。
+
+</Accordion>
+<Accordion title="修改環境變數後頁面沒有變化">
+
+設定在建置時或容器啟動時產生。在 Vercel、Netlify 或 EdgeOne Pages 修改變數後，需要重新部署。使用 Docker Compose 時，執行 `docker compose up -d --force-recreate`。詳見[環境變數](../configuration/environment.mdx)。
+
+</Accordion>
+<Accordion title="Fork 的儲存庫會洩露我的設定嗎？">
+
+不會。所有設定都透過部署平台的環境變數設定，不寫入儲存庫。請保持 Fork 為公開儲存庫，否則後續可能無法快速同步上游的更新。
+
+</Accordion>
+<Accordion title="Netlify 建置報錯 Could not patch functions config manifest file">
+
+Netlify 的 Next.js 轉接器 `@netlify/plugin-nextjs` 5.16.4 在打包 Node.js Proxy（`proxy.ts`）時可能報出這個錯誤。請等待轉接器發佈修復版本，再重新部署。
+
+</Accordion>
+<Accordion title="Uptime Kuma 使用自簽憑證怎麼辦？">
+
+在受信任的環境中，可以設定 `ALLOW_INSECURE_TLS=true`，讓伺服器端在執行時略過 Uptime Kuma 的 HTTPS 憑證驗證。這樣做有安全風險。
+
+`generate` 指令碼讀取狀態頁面中繼資料的請求不受這個變數影響，仍然驗證憑證，所以標題、描述和圖示使用環境變數的值或預設值。可以用 `KUMA_MIERU_TITLE` 和 `KUMA_MIERU_DESCRIPTION` 設定標題和描述，用 `KUMA_MIERU_ICON` 指向 Uptime Kuma 上的圖示。詳見 [ALLOW_INSECURE_TLS](../configuration/environment.mdx#allow_insecure_tls)。
+
+</Accordion>
+<Accordion title="能將儀表板嵌入其他網站的 iframe 嗎？">
+
+可以。預設禁止嵌入。用 `ALLOW_EMBEDDING` 列出允許嵌入的源，例如 `ALLOW_EMBEDDING=example.com`。詳見 [ALLOW_EMBEDDING](../configuration/environment.mdx#allow_embedding)。
+
+</Accordion>
+<Accordion title="遠端圖片無法載入">
+
+預設值 `STRICT_IMAGE_REMOTE_PATTERNS=false` 允許所有遠端圖片網域。設為 `true` 後，白名單中只有 Uptime Kuma 基礎網址和 `KUMA_MIERU_ICON` 的網域，其他網域的圖片無法載入。詳見 [STRICT_IMAGE_REMOTE_PATTERNS](../configuration/environment.mdx#strict_image_remote_patterns)。
+
+</Accordion>
+<Accordion title="可以部署到 Cloudflare Workers 嗎？">
+
+暫不支援，請改用 Vercel 或 Netlify。儲存庫中保留的 Cloudflare 設定見 [Cloudflare Workers](../deploy/cloudflare.mdx)。
+
+</Accordion>
+</Accordions>

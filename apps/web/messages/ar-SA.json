@@ -73,6 +73,7 @@
     "system": "النظام"
   },
   "noData": "لا تتوفر بيانات",
+  "noLatencyData": "لا تتوفر بيانات زمن الاستجابة",
   "safariWarning": "متصفح Safari غير مدعوم بعد",
   "view": {
     "switchToLite": "التبديل إلى العرض المبسّط",
@@ -95,6 +96,8 @@
     "systemNormal": "جميع الأنظمة تعمل بشكل طبيعي",
     "systemWarning": "تم رصد تراجع جزئي في الخدمة",
     "systemError": "عطل حرج في النظام",
+    "systemPending": "بعض الخدمات قيد الانتظار",
+    "systemMaintenance": "الصيانة المجدولة جارية",
     "systemUnknown": "حالة النظام غير متاحة"
   },
   "errorPage": {

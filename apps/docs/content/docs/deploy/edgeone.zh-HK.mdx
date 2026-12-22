@@ -1,0 +1,43 @@
+---
+title: EdgeOne Pages
+description: 將 Fork 的儲存庫匯入 EdgeOne Pages，部署 Kuma Mieru。
+icon: Zap
+---
+
+<Steps>
+<Step>
+
+### Fork 儲存庫
+
+開啟本儲存庫的 [Fork 頁面](https://github.com/Alice39s/kuma-mieru/fork)，點擊 `Create fork`。
+
+</Step>
+<Step>
+
+### 匯入儲存庫
+
+登入 [EdgeOne Pages](https://pages.edgeone.ai)，選擇匯入 Git 儲存庫，選取剛才 Fork 的儲存庫。
+
+</Step>
+<Step>
+
+### 設定建置
+
+1. 將根目錄設為 `apps/web`。
+2. 框架預設選擇 `Next.js`。
+
+`apps/web/edgeone.json` 已設定安裝指令 `bun install --frozen-lockfile` 和建置指令 `bun run build`。
+
+</Step>
+<Step>
+
+### 新增環境變數並部署
+
+新增 `UPTIME_KUMA_URLS` 環境變數，值為狀態頁面的完整網址，多個網址用 `|` 分隔。然後點擊開始部署。其他變數見[環境變數](../configuration/environment.mdx)。
+
+</Step>
+</Steps>
+
+## 修改環境變數
+
+設定在建置時產生。在 EdgeOne Pages 修改環境變數後，重新部署才會生效。

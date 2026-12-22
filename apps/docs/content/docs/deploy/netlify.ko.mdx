@@ -1,0 +1,68 @@
+---
+title: Netlify
+description: Deploy 버튼 또는 포크 저장소 가져오기를 통해 Netlify에 Kuma Mieru를 배포합니다.
+icon: Globe
+---
+
+<Steps>
+<Step>
+
+### 사이트 생성
+
+다음 두 가지 방법 중 하나를 사용합니다.
+
+- [Deploy to Netlify](https://app.netlify.com/start/deploy?repository=https://github.com/Alice39s/kuma-mieru)를 클릭하고 요청 시 GitHub 연동을 승인합니다. Netlify가 계정에 저장소를 생성합니다.
+- 이 저장소를 [포크](https://github.com/Alice39s/kuma-mieru/fork)한 뒤 [app.netlify.com/start](https://app.netlify.com/start)에서 가져옵니다.
+
+</Step>
+<Step>
+
+### 패키지 디렉터리 설정
+
+빌드 설정에서 `Package directory`를 `apps/web`으로 설정하고 `Base directory`는 비워 둡니다. Netlify는 `bun.lock`과 `.nvmrc`가 있는 저장소 루트에서 의존성을 설치하고 `apps/web`의 `netlify.toml`을 읽습니다. 가져오기 화면에 사이트가 여러 개 표시되면 `apps/web`을 선택하세요.
+
+</Step>
+<Step>
+
+### 환경 변수 추가
+
+`UPTIME_KUMA_URLS`에 상태 페이지의 전체 URL을 추가합니다. 여러 URL은 `|`로 구분합니다.
+
+상태 페이지 하단에 "This site is powered by Netlify" 링크를 표시하려면 `KUMA_MIERU_SHOW_NETLIFY_BADGE=true`를 설정하세요. 기본값은 숨김입니다. 다른 설정은 [환경 변수](../configuration/environment.mdx)를 참고하세요.
+
+</Step>
+<Step>
+
+### 배포
+
+`Deploy`를 클릭해 배포를 시작합니다.
+
+</Step>
+</Steps>
+
+## 빌드 설정
+
+`apps/web/netlify.toml`은 빌드 명령을 `bun run --cwd apps/web build`, 게시 디렉터리를 `apps/web/.next`로 설정합니다. 두 경로 모두 저장소 루트 기준입니다. Netlify는 Next.js 어댑터를 자동으로 활성화하므로 패키지 디렉터리 외에는 수동 변경이 필요하지 않습니다.
+
+## CDN 캐싱
+
+Netlify 배포는 Next.js API 라우트를 사용합니다. 아래 공개 GET 엔드포인트에 대해 Kuma Mieru는 `Netlify-CDN-Cache-Control`에 `durable` 지시어를 설정하고 `Netlify-Vary: query=pageId`를 보내 상태 페이지별로 캐시합니다.
+
+| 엔드포인트                    | 유지 시간 | 재검증 중 오래된 응답 허용 |
+| ----------------------------- | --------- | -------------------------- |
+| `/api/config`, `/api/monitor` | 60초      | 30초                       |
+| `/api/icon`                   | 300초     | 600초                      |
+
+헬스 체크, 관리자 요청, 관리 페이지 리다이렉트, 오류 응답은 이 durable 캐시를 우회합니다. `UPSTREAM_CACHE_TTL_MS`는 서버 프로세스의 메모리 캐시만 제어하며, 위 CDN 캐시 시간에는 영향을 주지 않습니다.
+
+## 환경 변수 변경
+
+`UPTIME_KUMA_URLS`와 관련 설정은 빌드 결과물에 포함됩니다. 환경 변수를 바꾼 뒤에는 `Deploys`를 열고 `Trigger deploy`를 클릭해 새 설정을 적용하세요.
+
+## 알려진 문제
+
+<Callout type="warn" title="빌드 오류: Could not patch functions config manifest file">
+  Netlify Next.js 어댑터 `@netlify/plugin-nextjs` 5.16.4에서 Node.js Proxy(`proxy.ts`)를 패키징할 때
+  `Could not patch functions config manifest file` 오류가 발생할 수 있습니다. 이 오류로 빌드가
+  실패하면 수정 버전이 배포될 때까지 기다린 뒤 다시 배포하세요.
+</Callout>

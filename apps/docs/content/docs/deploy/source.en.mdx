@@ -8,10 +8,10 @@ icon: Terminal
 
 | Tool    | Version              | Declared in                                                                     |
 | ------- | -------------------- | ------------------------------------------------------------------------------- |
-| Node.js | 26, at least 26.12.1 | `.nvmrc` pins 26.12.1. The `engines` field of `package.json` is `>=26.12.1 <27` |
-| Bun     | 1.4.4                | The `packageManager` field of the root `package.json`                           |
+| Node.js | 26, at least 26.15.1 | `.nvmrc` pins 26.15.1. The `engines` field of `package.json` is `>=26.15.1 <27` |
+| Bun     | 1.5.0                | The `packageManager` field of the root `package.json`                           |
 
-The build and the Node.js standalone runtime need Node.js 26, version 26.12.1 or later. The project uses Bun as its package manager. Install Bun with one of these methods:
+The build and the Node.js standalone runtime need Node.js 26, version 26.15.1 or later. The project uses Bun as its package manager. Install Bun with one of these methods:
 
 <Tabs items={['Linux / macOS', 'Windows', 'npm']}>
 <Tab value="Linux / macOS">
@@ -31,7 +31,7 @@ powershell -c "irm bun.sh/install.ps1 | iex"
 <Tab value="npm">
 
 ```bash
-npm i -g bun@1.4.4
+npm install --global bun@1.5.0
 ```
 
 </Tab>

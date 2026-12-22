@@ -1,0 +1,28 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 128 128">
+  <title>Kuma Mieru · Unknown</title>
+  <defs>
+    <clipPath id="window">
+      <circle cx="64" cy="64" r="56"/>
+    </clipPath>
+  </defs>
+  <circle cx="64" cy="64" r="62" fill="#596581"/>
+  <g clip-path="url(#window)">
+    <g transform="translate(14 11) scale(.88) rotate(-36 62 80)" fill="#fafbff">
+      <circle cx="25" cy="57" r="17"/>
+      <circle cx="84" cy="58" r="17"/>
+      <circle cx="25" cy="57" r="9" fill="#b0bcd3"/>
+      <circle cx="84" cy="58" r="9" fill="#b0bcd3"/>
+      <path d="M0 130V96C0 69 19 50 53 50S106 71 106 98V138Z"/>
+      <g fill="#24203d">
+        <circle cx="43" cy="75" r="7"/>
+        <circle cx="84" cy="75" r="7"/>
+        <path d="M34 63Q39 58 46 60" fill="none" stroke="#24203d" stroke-width="4.5" stroke-linecap="round"/>
+        <ellipse cx="64" cy="87" rx="16" ry="14" fill="#e0e7f8"/>
+        <path d="M55 81Q55 76 64 76T73 81Q73 87 64 87T55 81Z"/>
+        <circle cx="64" cy="95" r="4.5"/>
+      </g>
+    </g>
+  </g>
+  <path d="M31 31C32 18 54 16 53 29C53 36 43 35 43 41" fill="none" stroke="#dcecff" stroke-width="8" stroke-linecap="round"/>
+  <circle cx="43" cy="53" r="4.5" fill="#dcecff"/>
+</svg>

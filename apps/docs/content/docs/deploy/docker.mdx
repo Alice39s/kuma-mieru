@@ -121,8 +121,8 @@ docker run -d \
 | 变量                          | 默认值                                               |
 | ----------------------------- | ---------------------------------------------------- |
 | `UPTIME_KUMA_URLS`            | 空                                                   |
-| `UPTIME_KUMA_BASE_URL`        | `https://whimsical-sopapillas-78abba.netlify.app`    |
-| `PAGE_ID`                     | `demo`                                               |
+| `UPTIME_KUMA_BASE_URL`        | `https://alice39s.github.io/kuma-mieru-mock`         |
+| `PAGE_ID`                     | `default,infra`                                      |
 | `KUMA_MIERU_TITLE`            | `Uptime Kuma`                                        |
 | `KUMA_MIERU_DESCRIPTION`      | `A beautiful and modern uptime monitoring dashboard` |
 | `KUMA_MIERU_ICON`             | 空                                                   |
@@ -202,9 +202,9 @@ docker compose up -d --build
 
 Dockerfile 分两个阶段：
 
-| 阶段 | 内容                                                                                                                                                    |
-| ---- | ------------------------------------------------------------------------------------------------------------------------------------------------------- |
-| 构建 | 基于 `node:26.12.1-alpine`，用 Bun 1.4.4 安装 `@kuma-mieru/web` 及其 workspace 依赖，再执行 `bun run --cwd apps/web build`                              |
-| 运行 | 基于 `node:26.12.1-alpine`，以非 root 用户 `nextjs` 运行，用 `dumb-init` 作为 PID 1。启动时用 `tsx` 运行配置生成脚本，再用 Node.js 启动 standalone 服务 |
+| 阶段 | 内容                                                                                                                                                           |
+| ---- | -------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| 构建 | 使用 `oven/bun:1-alpine` 镜像自带的 Bun 安装 `@kuma-mieru/web` 及其 workspace 依赖，再执行 `bun run --cwd apps/web build`                                      |
+| 运行 | 基于 `oven/bun:1-alpine`，以非 root 用户 `nextjs` 运行，用 `dumb-init` 作为 PID 1。启动时由 Bun 运行配置生成脚本，再用 Bun 同时启动 standalone 服务与 Bun 网关 |
 
 `STRICT_IMAGE_REMOTE_PATTERNS` 只在构建镜像时生效，见[环境变量](../configuration/environment.mdx#strict_image_remote_patterns)。

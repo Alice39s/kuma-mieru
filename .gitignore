@@ -7,6 +7,9 @@ node_modules/
 
 # testing
 coverage/
+playwright-report/
+test-results/
+.pr-visual/
 
 # next.js
 .next/
@@ -65,6 +68,9 @@ dist/
 !apps/docs/design.md
 !apps/web/design.md
 !.github/release-notes/*.md
+!/.changeset/
+!/.changeset/*.md
+!apps/web/CHANGELOG.md
 
 .release-artifacts/
 .agents/

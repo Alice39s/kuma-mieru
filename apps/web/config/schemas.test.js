@@ -26,7 +26,14 @@ test('generatedConfigFileSchema parses a generated config file', () => {
   const result = parseConfigFile({ ...generatedConfig, unknownKey: true });
 
   expect(result.success).toBe(true);
-  expect(result.output).toEqual(generatedConfig);
+  expect(result.output).toEqual({ ...generatedConfig, isShowNetlifyBadge: false });
+});
+
+test('generatedConfigFileSchema preserves the Netlify footer opt-in', () => {
+  const result = parseConfigFile({ ...generatedConfig, isShowNetlifyBadge: true });
+
+  expect(result.success).toBe(true);
+  expect(result.output.isShowNetlifyBadge).toBe(true);
 });
 
 test('generatedConfigFileSchema reports the path of an invalid base URL', () => {

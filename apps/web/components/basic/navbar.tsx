@@ -20,13 +20,14 @@ import { useCallback, useEffect, useRef } from 'react';
 
 import { GithubIcon, SearchIcon } from '@/components/basic/icons';
 import { ThemeSwitch } from '@/components/basic/theme-switch';
-import { buildIconProxyUrl } from '@/utils/icon-proxy';
+import { getPageIcon, kumaIcon } from '@/utils/kuma-icon';
 import { motion } from 'framer-motion';
 import { Lock, Menu, Palette, X } from 'lucide-react';
 import { useTranslations } from 'next-intl';
 import { useNodeSearch } from '../context/NodeSearchContext';
 import { usePageConfig } from '../context/PageConfigContext';
 import { useThemeSystem } from '../context/ThemeSystemContext';
+import { useClientSnapshot } from '../utils/client-snapshot';
 import { useConfig } from '../utils/swr';
 import { I18NSwitch } from './i18n-switch';
 
@@ -48,11 +49,12 @@ export const Navbar = () => {
       ? t('playground.demo.entry')
       : t('playground.admin.unlockEntry');
   const inputRef = useRef<HTMLInputElement>(null);
+  const usesCommand = useClientSnapshot(() => /Mac|iPhone|iPad/.test(navigator.platform), false);
 
   // shortcut key (Command+K or Ctrl+K)
   useEffect(() => {
     const handleKeyDown = (e: KeyboardEvent) => {
-      if ((e.metaKey || e.ctrlKey) && e.key === 'k') {
+      if ((e.metaKey || e.ctrlKey) && e.key.toLowerCase() === 'k') {
         e.preventDefault();
         inputRef.current?.focus();
       }
@@ -95,13 +97,11 @@ export const Navbar = () => {
         aria-label={t('navbar.search')}
         classNames={{
           inputWrapper: 'bg-default-100',
-          input: 'text-sm',
+          input: 'text-base pointer-fine:text-sm',
         }}
         endContent={
           !isFiltering && (
-            <Kbd className="hidden lg:inline-block" keys={['command']}>
-              K
-            </Kbd>
+            <Kbd className="hidden shrink-0 lg:inline-flex">{usesCommand ? '⌘ K' : 'Ctrl K'}</Kbd>
           )
         }
         ref={inputRef}
@@ -109,7 +109,7 @@ export const Navbar = () => {
         onChange={handleSearchChange}
         onCompositionEnd={handleCompositionEnd}
         isClearable={isFiltering}
-        onClear={handleClearSearch}
+        onClear={isFiltering ? handleClearSearch : undefined}
         labelPlacement="outside"
         placeholder={t('node.search')}
         startContent={
@@ -129,11 +129,11 @@ export const Navbar = () => {
       startContent={<GithubIcon />}
       variant="flat"
     >
-      Star on Github
+      Star on GitHub
     </Button>
   );
 
-  const getIconUrl = () => buildIconProxyUrl(pageConfig.pageId) || '/icon.svg';
+  const icon = getPageIcon(pageConfig.pageId, pageConfig.siteMeta.icon);
   const navItems = [
     {
       label: 'page.main',
@@ -152,17 +152,31 @@ export const Navbar = () => {
   ];
 
   return (
-    <HeroUINavbar maxWidth="xl" position="static">
-      <NavbarContent className="basis-1/5 sm:basis-full" justify="start">
-        <NavbarBrand className="km-nav-brand gap-3 max-w-fit">
-          <NextLink className="flex justify-start items-center gap-1" href={homeHref}>
+    <HeroUINavbar
+      maxWidth="xl"
+      position="static"
+      classNames={{ wrapper: 'max-sm:px-3 max-sm:gap-2' }}
+    >
+      <NavbarContent className="min-w-0 flex-1" justify="start">
+        <NavbarBrand className="km-nav-brand min-w-0 max-w-fit">
+          <NextLink
+            className="group flex min-w-0 items-center gap-2"
+            href={homeHref}
+            title={resolvedTitle}
+          >
             <Image
-              src={getIconUrl() || '/icon.svg'}
-              alt={`${resolvedTitle} logo`}
-              width={34}
-              height={34}
+              src={icon}
+              unoptimized
+              alt=""
+              width={36}
+              height={36}
+              className={
+                icon === kumaIcon('brand')
+                  ? 'shrink-0 motion-safe:transition-transform motion-safe:group-hover:-rotate-6'
+                  : 'shrink-0'
+              }
             />
-            <p className="font-bold text-inherit">{resolvedTitle}</p>
+            <p className="truncate font-bold text-inherit">{resolvedTitle}</p>
           </NextLink>
         </NavbarBrand>
         {navItems.map((item, index) => {
@@ -185,7 +199,7 @@ export const Navbar = () => {
         })}
       </NavbarContent>
 
-      <NavbarContent className="km-nav-tray hidden sm:flex basis-1/5 sm:basis-full" justify="end">
+      <NavbarContent className="km-nav-tray hidden sm:flex flex-none" justify="end">
         {hasThemeControl ? (
           <NavbarItem>
             <Button
@@ -227,11 +241,11 @@ export const Navbar = () => {
       </NavbarContent>
 
       {/* 移动端 */}
-      <NavbarContent className="sm:hidden basis-1 pl-4" justify="end">
-        <NavbarItem>
+      <NavbarContent className="sm:hidden flex-none gap-1" justify="end">
+        <NavbarItem className="max-[20rem]:hidden">
           <ThemeSwitch />
         </NavbarItem>
-        <NavbarItem>
+        <NavbarItem className="max-[20rem]:hidden">
           <I18NSwitch />
         </NavbarItem>
         <NavbarItem>
@@ -254,6 +268,10 @@ export const Navbar = () => {
       </NavbarContent>
 
       <NavbarMenu className="z-60">
+        <div className="hidden max-[20rem]:flex gap-2">
+          <ThemeSwitch />
+          <I18NSwitch />
+        </div>
         {pageConfig.isShowStarButton && starButton}
         {hasThemeControl ? (
           <Button
