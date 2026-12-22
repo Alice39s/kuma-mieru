@@ -1,15 +1,21 @@
 import { getConfig } from '@/config/api';
 import { createSwrCache } from '@/server/cache';
-import type { Config, GlobalConfig, Maintenance, PreloadData } from '@/types/config';
+import type { Config, GlobalConfig, PreloadData } from '@/types/config';
 import type { PageTabMeta, PageTabsStatusMatrix } from '@/types/page';
-import { ConfigError } from '@/utils/errors';
 import { buildIconProxyUrl } from '@/utils/icon-proxy';
-import { resolvePreloadDataFromHtml } from '@/utils/preload-data';
+import {
+  buildGlobalConfig,
+  classifyRequestError,
+  createConfigError,
+  extractHttpStatusDetails,
+  isConfigError,
+  processMaintenanceData,
+  resolvePreloadDataFromHtml,
+} from '@kuma-mieru/core';
 import { cache } from 'react';
 import { ApiDataError, logApiError } from './utils/api-service';
-import { customFetchOptions, ensureUTCTimezone, upstreamCacheTtlMs } from './utils/common';
+import { customFetchOptions, upstreamCacheTtlMs } from './utils/common';
 import { customFetch } from './utils/fetch';
-import { classifyRequestError, extractHttpStatusDetails } from './utils/request-error';
 
 const preloadDataCache = createSwrCache<PreloadData>(upstreamCacheTtlMs);
 
@@ -30,7 +36,7 @@ function resolvePageConfig(pageId?: string): Config {
   const config = getConfig(pageId);
 
   if (!config) {
-    throw new ConfigError(`Invalid status page id: ${pageId ?? 'undefined'}`);
+    throw createConfigError(`Invalid status page id: ${pageId ?? 'undefined'}`);
   }
 
   return config;
@@ -54,39 +60,6 @@ function buildFallbackGlobalConfig(config: Config): GlobalConfig {
     },
     maintenanceList: [],
   };
-}
-
-function processMaintenanceData(maintenanceList: Maintenance[]): Maintenance[] {
-  return maintenanceList.map(maintenance => {
-    const processed = {
-      ...maintenance,
-    };
-
-    if (maintenance.timeslotList && maintenance.timeslotList.length > 0) {
-      processed.timeslotList = maintenance.timeslotList.map(slot => ({
-        startDate: ensureUTCTimezone(slot.startDate),
-        endDate: ensureUTCTimezone(slot.endDate),
-      }));
-    }
-
-    const now = Date.now();
-
-    if (processed.timeslotList && processed.timeslotList.length > 0) {
-      const { startDate, endDate } = processed.timeslotList[0];
-      const startTime = new Date(startDate).getTime();
-      const endTime = new Date(endDate).getTime();
-
-      if (now >= startTime && now < endTime) {
-        processed.status = 'under-maintenance';
-      } else if (now < startTime) {
-        processed.status = 'scheduled';
-      } else if (now >= endTime) {
-        processed.status = 'ended';
-      }
-    }
-
-    return processed;
-  });
 }
 
 /**
@@ -230,64 +203,9 @@ export const getGlobalConfigResult = cache(async (pageId?: string): Promise<Glob
 
   try {
     const preloadData = await getPreloadData(config);
-
-    if (!preloadData.config) {
-      throw new ConfigError('Configuration data is missing');
-    }
-
-    const requiredFields = ['slug', 'title', 'description', 'icon', 'theme'];
-
-    for (const field of requiredFields) {
-      if (!(field in preloadData.config)) {
-        throw new ConfigError(`Configuration is missing required field: ${field}`);
-      }
-    }
-
-    if (typeof preloadData.config.theme !== 'string') {
-      throw new ConfigError('Theme must be a string');
-    }
-
-    const theme =
-      preloadData.config.theme === 'dark'
-        ? 'dark'
-        : preloadData.config.theme === 'light'
-          ? 'light'
-          : 'system';
-
-    const maintenanceList = Array.isArray(preloadData.maintenanceList)
-      ? processMaintenanceData(preloadData.maintenanceList)
-      : [];
-
-    const rawIncidents = Array.isArray(preloadData.incidents)
-      ? preloadData.incidents
-      : preloadData.incident
-        ? [preloadData.incident]
-        : [];
-
-    // `active` is omitted by legacy Kuma (single-incident shape) — treat missing as active
-    // so back-compat consumers keep seeing the incident. Newer Kuma sends an explicit boolean.
-    // `createdDate` is required: without it the UI would render the Unix epoch (1970) rather
-    // than a meaningful timestamp, so drop malformed entries at the boundary.
-    const incidents = rawIncidents
-      .filter(incident => incident && incident.active !== false && incident.createdDate)
-      .map(incident => ({
-        ...incident,
-        pin: Boolean(incident.pin),
-        createdDate: ensureUTCTimezone(incident.createdDate),
-        lastUpdatedDate: incident.lastUpdatedDate
-          ? ensureUTCTimezone(incident.lastUpdatedDate)
-          : null,
-      }));
-
-    const result: GlobalConfig = {
-      config: {
-        ...preloadData.config,
-        icon: buildIconProxyUrl(config.pageId),
-        theme,
-      },
-      incidents: incidents.length > 0 ? incidents : undefined,
-      maintenanceList,
-    };
+    const result = buildGlobalConfig(preloadData, {
+      iconOverride: buildIconProxyUrl(config.pageId),
+    });
 
     return {
       success: true,
@@ -297,7 +215,7 @@ export const getGlobalConfigResult = cache(async (pageId?: string): Promise<Glob
   } catch (error) {
     console.error(
       'Failed to get configuration data:',
-      error instanceof ConfigError ? error.message : 'Unknown error',
+      isConfigError(error) ? error.message : 'Unknown error',
       {
         error,
         endpoint: config.htmlEndpoint,
@@ -339,7 +257,7 @@ async function fetchPreloadData(config: Config): Promise<PreloadData> {
     const htmlResponse = await customFetch(config.htmlEndpoint, customFetchOptions);
 
     if (!htmlResponse.ok) {
-      throw new ConfigError(
+      throw createConfigError(
         `Failed to get HTML: ${htmlResponse.status} ${htmlResponse.statusText}`
       );
     }
@@ -357,7 +275,7 @@ async function fetchPreloadData(config: Config): Promise<PreloadData> {
 
     return resolved.data;
   } catch (error) {
-    if (error instanceof ConfigError) {
+    if (isConfigError(error)) {
       throw error;
     }
     console.error('Failed to get preload data:', {
@@ -372,7 +290,7 @@ async function fetchPreloadData(config: Config): Promise<PreloadData> {
             }
           : error,
     });
-    throw new ConfigError(
+    throw createConfigError(
       'Failed to get preload data, please check network connection and server status',
       error
     );

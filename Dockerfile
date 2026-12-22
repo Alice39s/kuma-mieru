@@ -19,6 +19,7 @@ ENV NODE_ENV=production \
 COPY package.json bun.lock ./
 COPY apps/web/package.json ./apps/web/
 COPY apps/docs/package.json ./apps/docs/
+COPY packages/core/package.json ./packages/core/
 COPY packages/theme/package.json ./packages/theme/
 COPY packages/tsconfig/package.json ./packages/tsconfig/
 
@@ -26,7 +27,8 @@ RUN bun install --frozen-lockfile --filter @kuma-mieru/web
 
 COPY . .
 
-RUN bun run --cwd apps/web build && \
+RUN bun run --cwd packages/core build && \
+    bun run --cwd apps/web build && \
     mkdir -p apps/web/dist-runtime && \
     bun build --target=bun --minify apps/web/scripts/generate-config.ts --outfile apps/web/dist-runtime/generate-config.mjs && \
     bun build --target=bun --minify apps/web/scripts/generate-image-domains.ts --outfile apps/web/dist-runtime/generate-image-domains.mjs && \

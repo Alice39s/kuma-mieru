@@ -26,7 +26,7 @@
     "lint": "oxlint --type-aware --type-check --deny-warnings",
     "lint:fix": "oxlint --fix && oxfmt",
     "test": "bun test",
-    "generate": "bun scripts/generate-config.ts && bun scripts/generate-image-domains.ts && bun scripts/banner.ts",
+    "generate": "([ -f ../../packages/core/dist/index.js ] || bun run --cwd ../../packages/core build) && bun scripts/generate-config.ts && bun scripts/generate-image-domains.ts && bun scripts/banner.ts",
     "generate:config": "bun scripts/generate-config.ts",
     "generate:domains": "bun scripts/generate-image-domains.ts",
     "generate:banner": "bun scripts/banner.ts"
@@ -43,6 +43,7 @@
     "@heroui/alert": "2.2.32",
     "@heroui/react": "^2.8.10",
     "@heroui/theme": "2.4.26",
+    "@kuma-mieru/core": "workspace:*",
     "@kuma-mieru/theme": "workspace:*",
     "@lezer/highlight": "^1.2.1",
     "@material/material-color-utilities": "^0.4.0",

@@ -4,37 +4,16 @@ import { getPreloadData } from '@/services/config.server';
 import type { Config } from '@/types/config';
 import type { HeartbeatData, MonitorGroup, MonitoringData, UptimeData } from '@/types/monitor';
 import type { PageFailureType } from '@/types/page';
-import { customFetchOptions, ensureUTCTimezone, upstreamCacheTtlMs } from './utils/common';
+import {
+  classifyRequestError,
+  createMonitorDataError,
+  isMonitorDataError,
+  processHeartbeatData,
+} from '@kuma-mieru/core';
+import { customFetchOptions, upstreamCacheTtlMs } from './utils/common';
 import { customFetch } from './utils/fetch';
-import { classifyRequestError } from './utils/request-error';
 
 const heartbeatCache = createSwrCache<MonitoringData>(upstreamCacheTtlMs);
-
-/**
- * Process heartbeat data to ensure UTC timezone
- * @param data - Heartbeat data
- * @returns Heartbeat data with UTC timezone
- */
-function processHeartbeatData(data: HeartbeatData): HeartbeatData {
-  const processed: HeartbeatData = {};
-  for (const [key, heartbeats] of Object.entries(data)) {
-    processed[key] = heartbeats.map(hb => ({
-      ...hb,
-      time: ensureUTCTimezone(hb.time),
-    }));
-  }
-  return processed;
-}
-
-class MonitorDataError extends Error {
-  constructor(
-    message: string,
-    public readonly cause?: unknown
-  ) {
-    super(message);
-    this.name = 'MonitorDataError';
-  }
-}
 
 export interface MonitoringDataResult {
   success: boolean;
@@ -66,7 +45,7 @@ async function fetchHeartbeatData(config: Config): Promise<MonitoringData> {
   const apiResponse = await customFetch(config.apiEndpoint, customFetchOptions);
 
   if (!apiResponse.ok) {
-    throw new MonitorDataError(
+    throw createMonitorDataError(
       `API request failed: ${apiResponse.status} ${apiResponse.statusText}`
     );
   }
@@ -78,15 +57,15 @@ async function fetchHeartbeatData(config: Config): Promise<MonitoringData> {
     };
 
     if (!rawData || typeof rawData !== 'object') {
-      throw new MonitorDataError('Monitor data must be an object');
+      throw createMonitorDataError('Monitor data must be an object');
     }
 
     if (!('heartbeatList' in rawData) || !('uptimeList' in rawData)) {
-      throw new MonitorDataError('Monitor data is missing required fields');
+      throw createMonitorDataError('Monitor data is missing required fields');
     }
 
     if (typeof rawData.heartbeatList !== 'object' || typeof rawData.uptimeList !== 'object') {
-      throw new MonitorDataError('Heartbeat list and uptime list must be objects');
+      throw createMonitorDataError('Heartbeat list and uptime list must be objects');
     }
 
     return {
@@ -95,9 +74,9 @@ async function fetchHeartbeatData(config: Config): Promise<MonitoringData> {
     };
   } catch (error) {
     if (error instanceof SyntaxError) {
-      throw new MonitorDataError('Monitor data JSON parsing failed', error);
+      throw createMonitorDataError('Monitor data JSON parsing failed', error);
     }
-    throw new MonitorDataError('Monitor data parsing failed', error);
+    throw createMonitorDataError('Monitor data parsing failed', error);
   }
 }
 
@@ -130,7 +109,7 @@ export async function getMonitoringDataResult(pageId?: string): Promise<Monitori
     const preloadData = preloadResult.value;
 
     if (!Array.isArray(preloadData.publicGroupList)) {
-      throw new MonitorDataError('Monitor group data must be an array');
+      throw createMonitorDataError('Monitor group data must be an array');
     }
 
     if (heartbeatResult.status === 'rejected') {
@@ -148,7 +127,7 @@ export async function getMonitoringDataResult(pageId?: string): Promise<Monitori
   } catch (error) {
     console.error(
       'Failed to get monitoring data:',
-      error instanceof MonitorDataError ? error.message : 'Unknown error',
+      isMonitorDataError(error) ? error.message : 'Unknown error',
       {
         error:
           error instanceof Error
