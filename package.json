@@ -17,6 +17,7 @@
     "lint:fix": "turbo run lint:fix && oxlint --fix e2e && oxfmt",
     "test": "turbo run test && bun test scripts",
     "test:e2e": "playwright test --config=e2e/playwright.config.ts --project=chromium",
+    "test:e2e:i18n": "playwright test --config=e2e/playwright.config.ts --project=chromium e2e/specs/i18n-layout.spec.ts",
     "test:e2e:docs": "playwright test --config=e2e/playwright.config.ts --project=docs",
     "test:browserstack": "playwright test --config=e2e/playwright.config.ts --project=bs-android --project=bs-ios",
     "test:percy": "percy exec -- playwright test --config=e2e/playwright.config.ts --project=chromium --project=docs",

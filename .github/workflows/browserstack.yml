@@ -63,19 +63,22 @@ jobs:
           has_docs=false
           scopes=""
 
-          if echo "$changed" | grep -qE '^(apps/web|packages/theme|apps/docs)/'; then
+          if echo "$changed" | grep -qE '^(apps/web|packages/theme|apps/docs|scripts/crowdin-|crowdin\.yml)'; then
             has_source=true
           fi
-          if echo "$changed" | grep -qE '^(apps/web/(app|components|styles|config|constants|messages)/|packages/theme/|apps/docs/(app|components|content)/|e2e/|\.percy\.yml|.*\.css$)'; then
+          if echo "$changed" | grep -qE '^(apps/web/(app|components|styles|config|constants|messages|utils/i18n)/|packages/theme/|apps/docs/(app|components|content|lib)/|e2e/|scripts/crowdin-|crowdin\.yml|\.percy\.yml|.*\.css$)'; then
             has_ui_or_e2e=true
           fi
-          if echo "$changed" | grep -qE '^(apps/web|packages/theme|e2e|\.percy\.yml)/|\.(css|ts|tsx)$'; then
+          if echo "$changed" | grep -qE '^(apps/web|packages/theme|e2e|scripts/crowdin-|crowdin\.yml|\.percy\.yml)/?|.*\.(css|ts|tsx)$'; then
             has_web=true
             scopes="web"
           fi
-          if echo "$changed" | grep -qE '^apps/docs/'; then
+          if echo "$changed" | grep -qE '^(apps/docs/|crowdin\.yml)'; then
             has_docs=true
             scopes="${scopes:+$scopes, }docs"
+          fi
+          if echo "$changed" | grep -qE '^(apps/web/(messages|utils/i18n)/|apps/docs/(content/docs|lib/i18n)|crowdin\.yml|scripts/crowdin-)'; then
+            scopes="${scopes:+$scopes, }i18n"
           fi
           if echo "$changed" | grep -qE '^e2e/'; then
             scopes="${scopes:+$scopes, }e2e"
