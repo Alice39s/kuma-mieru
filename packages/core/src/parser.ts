@@ -5,7 +5,92 @@ import { createConfigError } from './errors';
 import type { PreloadData } from './types';
 
 export function sanitizeJsonString(jsonStr: string): string {
-  return jsonStr.replace(/^\s*window\.preloadData\s*=\s*/, '').replace(/;?\s*$/, '');
+  let cleaned = jsonStr.trim();
+
+  if (cleaned.startsWith('window.preloadData')) {
+    const rest = cleaned.slice('window.preloadData'.length).trimStart();
+    if (rest.startsWith('=')) {
+      cleaned = rest.slice(1).trimStart();
+    }
+  }
+
+  while (cleaned.endsWith(';')) {
+    cleaned = cleaned.slice(0, -1).trimEnd();
+  }
+
+  return cleaned;
+}
+
+/**
+ * Extract the object literal assigned to `window.preloadData = { ... }` in linear time.
+ */
+export function extractLegacyWindowPreloadObject(source: string): string | null {
+  let searchFrom = 0;
+
+  while (searchFrom < source.length) {
+    const markerIndex = source.indexOf('window.preloadData', searchFrom);
+    if (markerIndex === -1) {
+      return null;
+    }
+
+    let i = markerIndex + 'window.preloadData'.length;
+    while (i < source.length && /\s/.test(source[i] ?? '')) {
+      i += 1;
+    }
+
+    if (source[i] !== '=') {
+      searchFrom = i;
+      continue;
+    }
+
+    i += 1;
+    while (i < source.length && /\s/.test(source[i] ?? '')) {
+      i += 1;
+    }
+
+    if (source[i] !== '{') {
+      searchFrom = i;
+      continue;
+    }
+
+    const start = i;
+    let depth = 0;
+    let quote: string | null = null;
+    let escaped = false;
+
+    for (let j = start; j < source.length; j += 1) {
+      const ch = source[j] ?? '';
+
+      if (quote) {
+        if (escaped) {
+          escaped = false;
+        } else if (ch === '\\') {
+          escaped = true;
+        } else if (ch === quote) {
+          quote = null;
+        }
+        continue;
+      }
+
+      if (ch === '"' || ch === "'" || ch === '`') {
+        quote = ch;
+        continue;
+      }
+
+      if (ch === '{') {
+        depth += 1;
+      } else if (ch === '}') {
+        depth -= 1;
+        if (depth === 0) {
+          return source.slice(start, j + 1);
+        }
+      }
+    }
+
+    return null;
+  }
+
+  return null;
 }
 
 export function validatePreloadData(data: unknown): data is PreloadData {
@@ -70,10 +155,10 @@ export function extractPreloadData(jsonStr: string): PreloadData {
     // Continue to regex/JSON5 strategies.
   }
 
-  const scriptMatch = jsonStr.match(/window\.preloadData\s*=\s*({[\s\S]*?});?\s*$/);
-  if (scriptMatch?.[1]) {
+  const legacyObject = extractLegacyWindowPreloadObject(jsonStr);
+  if (legacyObject) {
     try {
-      const result = executePreloadScript(`window.preloadData = ${scriptMatch[1]};`);
+      const result = executePreloadScript(`window.preloadData = ${legacyObject};`);
       if (validatePreloadData(result)) {
         return result;
       }

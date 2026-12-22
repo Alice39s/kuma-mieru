@@ -138,6 +138,26 @@ describe('preload parsing', () => {
     expect(resolved.data.publicGroupList).toHaveLength(1);
   });
 
+  test('extracts legacy window.preloadData scripts with nested braces and strings', async () => {
+    const legacyPreload: PreloadData = {
+      ...samplePreload,
+      config: {
+        ...samplePreload.config,
+        description: 'contains }; inside string',
+      },
+    };
+    const html = `<html><body><script>window.preloadData = ${JSON.stringify(legacyPreload)};</script></body></html>`;
+    const resolved = await resolvePreloadDataFromHtml({
+      html,
+      baseUrl: 'https://status.example.com',
+      pageId: 'default',
+      logger: {},
+    });
+
+    expect(resolved.source).toBe('legacy-window-preload');
+    expect(resolved.data.config.description).toBe('contains }; inside string');
+  });
+
   test('falls back to status page API when HTML has no preload script', async () => {
     const resolved = await resolvePreloadDataFromHtml({
       html: '<html><body>No preload</body></html>',

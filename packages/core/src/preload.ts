@@ -2,7 +2,12 @@ import type { CheerioAPI } from 'cheerio';
 import * as cheerio from 'cheerio';
 import { decodeHtmlEntities } from './decoder';
 import { createConfigError, isConfigError } from './errors';
-import { extractPreloadData, sanitizeJsonString, validatePreloadData } from './parser';
+import {
+  extractLegacyWindowPreloadObject,
+  extractPreloadData,
+  sanitizeJsonString,
+  validatePreloadData,
+} from './parser';
 import type { PreloadData, PreloadLogger } from './types';
 import { normalizeBaseUrl } from './url';
 
@@ -47,7 +52,6 @@ export interface ResolvedPreloadData {
 const PRELOAD_SCRIPT_WITH_ID_REGEX =
   /<script\b([^>]*\bid\s*=\s*(['"])preload-data\2[^>]*)>([\s\S]*?)<\/script>/i;
 const DATA_JSON_ATTR_REGEX = /\bdata-json\s*=\s*("([^"]*)"|'([^']*)')/i;
-const LEGACY_PRELOAD_REGEX = /window\.preloadData\s*=\s*({[\s\S]*?});/;
 
 function normalizeHeaders(headers?: HeadersInit): Record<string, string> {
   if (!headers) {
@@ -169,14 +173,14 @@ function extractLegacyPreloadPayload($: CheerioAPI, logger: PreloadLogger): stri
     return null;
   }
 
-  const match = scriptWithPreloadData.match(/window\.preloadData\s*=\s*({[\s\S]*?});/);
-  if (match?.[1]) {
+  const payload = extractLegacyWindowPreloadObject(scriptWithPreloadData);
+  if (payload) {
     logger.info?.('Successfully extracted preload data from window.preloadData');
-    return match[1];
+    return payload;
   }
 
   logger.error?.(
-    'Failed to extract preload data with regex. Script content:',
+    'Failed to extract preload data from legacy script. Script content:',
     scriptWithPreloadData.slice(0, 200)
   );
 
@@ -184,12 +188,7 @@ function extractLegacyPreloadPayload($: CheerioAPI, logger: PreloadLogger): stri
 }
 
 function extractLegacyPreloadPayloadFromHtmlFast(html: string): string | null {
-  const match = html.match(LEGACY_PRELOAD_REGEX);
-  if (match?.[1]) {
-    return match[1];
-  }
-
-  return null;
+  return extractLegacyWindowPreloadObject(html);
 }
 
 export async function resolvePreloadDataFromHtml({
