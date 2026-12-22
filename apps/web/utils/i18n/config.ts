@@ -55,4 +55,16 @@ export const locales = [
     flag: '🇧🇷',
     alpha2Code: 'BR',
   },
+  {
+    key: 'ar-SA',
+    name: 'العربية',
+    flag: '🇸🇦',
+    alpha2Code: 'SA',
+  },
 ] as const;
+
+export const rtlLocales: readonly Locale[] = ['ar-SA'];
+
+export function getLocaleDirection(locale: string): 'ltr' | 'rtl' {
+  return rtlLocales.includes(locale as Locale) ? 'rtl' : 'ltr';
+}

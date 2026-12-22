@@ -1,0 +1,324 @@
+{
+  "page": {
+    "main": "الرئيسية",
+    "edit": "تعديل هذه الصفحة",
+    "back": "رجوع",
+    "backMonitor": "العودة إلى قائمة المراقِبات"
+  },
+  "timer": {
+    "pause": "إيقاف مؤقت",
+    "paused": "متوقف مؤقتًا",
+    "refreshing": "جارٍ التحديث...",
+    "refreshNow": "التحديث الآن",
+    "lastTime": "آخر تحديث: {time}",
+    "nextTime": "التحديث بعد {sec} ثانية",
+    "refreshSuccess": "تم التحديث بنجاح",
+    "pausedInfo": "تم إيقاف التحديث التلقائي مؤقتًا",
+    "resumedInfo": "تم استئناف التحديث التلقائي"
+  },
+  "locale": {
+    "changing": "جارٍ التبديل إلى {locale}...",
+    "changed": "تم التبديل إلى {locale}",
+    "changeError": "تعذّر تغيير اللغة"
+  },
+  "error": {
+    "unknown": "خطأ غير معروف",
+    "refresh": "فشل التحديث",
+    "monitorNotFound": "لم يتم العثور على المراقِب",
+    "requestData": "تعذّر جلب البيانات"
+  },
+  "node": {
+    "search": "البحث في المراقِبات...",
+    "clearSearch": "مسح البحث",
+    "filterResults": "تم العثور على {count} من العُقد المطابقة",
+    "noMatchingResults": "لم يتم العثور على مراقِبات مطابقة",
+    "clearFilter": "مسح عامل التصفية",
+    "searchTime": "الوقت: {time} ملي ثانية",
+    "uptimeStatus": "حالة التشغيل (يوميًا)",
+    "latestPing": "آخر زمن استجابة",
+    "avgPing": "متوسط زمن الاستجابة",
+    "trimmedAvgPing": "المتوسط المُشذَّب",
+    "online": "متصل",
+    "offline": "غير متصل",
+    "pending": "قيد الانتظار",
+    "maintenance": "صيانة",
+    "count": "آخر {count} مرة",
+    "allStatus": "كل الحالات",
+    "filterByStatus": "التصفية حسب الحالة",
+    "searchInGroups": "البحث في المجموعات",
+    "filterTooltip": "فعّله للبحث في أسماء المجموعات",
+    "groupMatched": "تطابقت المجموعة",
+    "statusFilter": {
+      "up": "متصل",
+      "down": "غير متصل",
+      "pending": "قيد الانتظار",
+      "maintenance": "صيانة"
+    }
+  },
+  "alert": {
+    "createdAt": "نُشر في {time}",
+    "updatedAt": "حُدّث في {time}"
+  },
+  "navbar": {
+    "main": "التنقل الرئيسي",
+    "toolbar": "شريط الأدوات",
+    "mobileToolbar": "شريط أدوات الجوال",
+    "mobileNav": "التنقل على الجوال",
+    "search": "بحث",
+    "pageTabs": "علامات تبويب صفحة الحالة"
+  },
+  "mode": {
+    "light": "فاتح",
+    "dark": "داكن",
+    "system": "النظام"
+  },
+  "noData": "لا تتوفر بيانات",
+  "noLatencyData": "لا تتوفر بيانات زمن الاستجابة",
+  "safariWarning": "متصفح Safari غير مدعوم بعد",
+  "view": {
+    "switchToLite": "التبديل إلى العرض المبسّط",
+    "switchToFull": "التبديل إلى العرض الكامل",
+    "safariWarning": "غير مدعوم بعد"
+  },
+  "maintenance": {
+    "default": "تحت صيانة مجدولة",
+    "InProgress": "الصيانة جارية",
+    "Scheduled": "صيانة مجدولة",
+    "Progress": "تقدّم الصيانة",
+    "StartsIn": "من المقرر أن تبدأ في {time}",
+    "EndsIn": "من المتوقع أن تنتهي بحلول {time}",
+    "timezoneInfo": "المنطقة الزمنية: {timezone}",
+    "scheduledMaintenance": "صيانة مخطط لها",
+    "maintenanceInProgress": "صيانة"
+  },
+  "status": {
+    "loading": "جارٍ التحميل...",
+    "systemNormal": "جميع الأنظمة تعمل بشكل طبيعي",
+    "systemWarning": "تم رصد تراجع جزئي في الخدمة",
+    "systemError": "عطل حرج في النظام",
+    "systemPending": "بعض الخدمات قيد الانتظار",
+    "systemMaintenance": "الصيانة المجدولة جارية",
+    "systemUnknown": "حالة النظام غير متاحة"
+  },
+  "errorPage": {
+    "title": "حدث خطأ ما!",
+    "currentUnavailableTitle": "صفحة الحالة هذه غير متاحة حاليًا",
+    "globalTitle": "500 - النظام غير متاح",
+    "notFoundTitle": "404 - الصفحة غير موجودة",
+    "diagnostics": "فيما يلي معلومات تشخيص الخطأ",
+    "httpStatus": "حالة HTTP",
+    "httpStatusUnavailable": "لا توجد استجابة HTTP",
+    "retry": "إعادة المحاولة",
+    "retrying": "جارٍ إعادة المحاولة...",
+    "backHome": "العودة إلى الرئيسية",
+    "globalMessage": "يتعذّر حاليًا الوصول إلى مصادر الحالة الأساسية. يُرجى إعادة المحاولة بعد لحظات.",
+    "notFoundMessage": "صفحة الحالة المطلوبة غير موجودة أو لم تعد متاحة."
+  },
+  "theme": {
+    "switchLabel": "تبديل السمة والمظهر",
+    "colorMode": "وضع الألوان",
+    "quickPresets": "إعدادات مسبقة سريعة",
+    "presets": {
+      "default": "السمة الافتراضية الكلاسيكية للوحة التحكم",
+      "md3": "سمة Material Design 3 الديناميكية المبنية على فضاء ألوان HCT",
+      "catppuccin": "تدرّج هادئ بألوان الباستيل لجلسات العرض الطويلة",
+      "dracula": "أسطح شفقية داكنة مع لمسات ألوان نابضة",
+      "everforest": "لوحة ألوان غابية دافئة منخفضة التباين لراحة العين",
+      "gruvbox-material": "أسطح فحمية دافئة بطابع قديم مع حدود واضحة",
+      "monokai": "لوحة ألوان المحرّر الكلاسيكية عالية التباين",
+      "nord": "تدرّج أردوازي قطبي هادئ مع لمسات ألوان معتدلة",
+      "one-dark-pro": "لوحة ألوان متوازنة وحديثة للمطورين",
+      "tokyo-night": "خلفية نيلية ليلية مع إبرازات واضحة باللونين السماوي والأزرق",
+      "solarized": "لوحة ألوان فاتحة وداكنة متناظرة ومعايرة بدقة",
+      "vesper": "خلفية حبرية بسيطة عالية التباين مع لمسات خوخية دافئة"
+    }
+  },
+  "playground": {
+    "title": "ساحة تجربة السمات",
+    "openAction": "فتح ساحة تجربة السمات",
+    "tabs": {
+      "presets": "إعدادات مسبقة",
+      "md3": "MD3",
+      "tokens": "المتغيرات",
+      "share": "مشاركة"
+    },
+    "actions": {
+      "peek": "إلقاء نظرة خلف اللوحة",
+      "undo": "التراجع عن آخر تغيير",
+      "reset": "إعادة التعيين إلى الافتراضي",
+      "resetDone": "تمت إعادة السمة إلى سمة الموقع الافتراضية",
+      "close": "إغلاق ساحة تجربة السمات"
+    },
+    "presets": {
+      "darkFirstHint": "صُممت {name} للوضع الداكن أولًا؛ يُعرض الآن إصدار فاتح مُكيَّف",
+      "switchToDark": "استخدام الداكن",
+      "searchPlaceholder": "البحث في {count} من الإعدادات المسبقة...",
+      "clearSearch": "مسح عامل التصفية",
+      "emptySearch": "لا توجد إعدادات مسبقة تطابق عامل التصفية",
+      "categories": {
+        "all": "الكل",
+        "system": "النظام",
+        "classic": "كلاسيكي",
+        "minimal": "بسيط",
+        "editorial": "تحريري",
+        "nature": "طبيعة",
+        "expressive": "معبّر",
+        "retro": "قديم",
+        "windows": "Windows"
+      }
+    },
+    "md3": {
+      "seedTitle": "بذرة الألوان الديناميكية",
+      "seedDescription": "توليد أسطح وأدوار درجات Material Design 3 عبر HCT",
+      "seedLabel": "لون البذرة",
+      "randomize": "عشوائي",
+      "variant": "نمط المخطط",
+      "variants": {
+        "tonal-spot": "Tonal Spot",
+        "fidelity": "Fidelity",
+        "expressive": "Expressive",
+        "neutral": "Neutral"
+      },
+      "contrast": "التباين",
+      "contrasts": {
+        "standard": "قياسي",
+        "medium": "متوسط",
+        "high": "عالٍ"
+      },
+      "harmonize": "مواءمة ألوان الحالة",
+      "harmonizeHint": "إزاحة درجات ألوان UP/DOWN/PENDING/MAINT بلطف نحو لون البذرة",
+      "surfaceLadder": "سُلّم حاويات الأسطح"
+    },
+    "tokens": {
+      "contrastHealth": "تباين WCAG",
+      "surfaceSection": "السطح ولون الإبراز",
+      "statusSection": "حالة المراقِب",
+      "geometrySection": "الأشكال والخطوط",
+      "resetColors": "إعادة تعيين الألوان",
+      "resetGeometry": "إعادة تعيين التخطيط",
+      "background": "خلفية الصفحة",
+      "surfaceCard": "سطح البطاقة",
+      "foreground": "النص الأساسي",
+      "primary": "لون الإبراز الأساسي",
+      "divider": "الحدود والفواصل",
+      "fixAa": "إصلاح AA",
+      "radius": "نصف قطر الزوايا",
+      "radiusOptions": {
+        "none": "بدون",
+        "sharp": "حادّة",
+        "subtle": "خفيفة",
+        "rounded": "مستديرة",
+        "pill": "كبسولة"
+      },
+      "surfaceStyle": "ارتفاع السطح",
+      "surfaceOptions": {
+        "flat": "مسطّح",
+        "soft": "ناعم",
+        "elevated": "مرتفع",
+        "clay": "طيني",
+        "brutal": "صارخ"
+      },
+      "borderStyle": "حدود البطاقة",
+      "borderOptions": {
+        "none": "بدون",
+        "subtle": "خفيفة",
+        "crisp": "واضحة",
+        "bold": "عريضة"
+      },
+      "fontStyle": "الخطوط",
+      "fontOptions": {
+        "sans": "Sans",
+        "serif": "Serif",
+        "mono": "Mono"
+      },
+      "letterSpacing": "تباعد الأحرف",
+      "trackingOptions": {
+        "tight": "ضيّق",
+        "normal": "عادي",
+        "wide": "واسع"
+      },
+      "density": "الكثافة",
+      "densityOptions": {
+        "compact": "مضغوطة",
+        "default": "افتراضية",
+        "relaxed": "مريحة"
+      },
+      "cardView": "تخطيط البطاقة",
+      "cardViewOptions": {
+        "full": "كامل",
+        "lite": "مبسّط"
+      },
+      "monoNumeric": "أرقام جدولية بخط أحادي المسافة"
+    },
+    "css": {
+      "enable": "تفعيل CSS مخصص",
+      "escapeHint": "اضغط Alt+Shift+R للتعطيل، أو افتح ?safe=1 للوضع الآمن",
+      "demoEscapeHint": "اضغط Alt+Shift+R للتعطيل؛ الروابط الخارجية محظورة في بيئة العرض التجريبي",
+      "upstreamActive": "تم تفعيل customCSS المُنقّى من Uptime Kuma الأصلي",
+      "placeholder": "/* اكتب CSS مخصصًا باستخدام --km-* أو --heroui-* أو --md-sys-* أو .km-* */",
+      "diagnosticsTitle": "فشل التحقق من CSS (يُحتفظ بآخر ورقة أنماط صالحة)",
+      "autocompleteHint": "اكتب -- أو .km- لمتغيرات السمة ونقاط ربط المكونات"
+    },
+    "snippets": {
+      "glassCards": "بطاقات زجاجية",
+      "pillBars": "نبضات على شكل كبسولة",
+      "compactHeader": "مجموعات مضغوطة",
+      "hideFooter": "إخفاء التذييل"
+    },
+    "share": {
+      "linkTitle": "مشاركة رابط المعاينة",
+      "linkDescription": "يعاين المستلمون سمتك بأمان دون الكتابة فوق إعداداتهم المحلية",
+      "copyLink": "نسخ رابط المشاركة",
+      "linkCopied": "تم نسخ رابط مشاركة السمة",
+      "exportTitle": "التصدير والنشر",
+      "copyJson": "نسخ JSON",
+      "downloadJson": "تنزيل JSON",
+      "copyCss": "نسخ CSS",
+      "copyEnv": "نسخ .env",
+      "jsonCopied": "تم نسخ JSON السمة",
+      "cssCopied": "تم نسخ CSS المُجمَّع",
+      "envCopied": "تم نسخ مقتطف متغيرات البيئة",
+      "importTitle": "استيراد JSON السمة",
+      "importPlaceholder": "الصق محتوى JSON للسمة...",
+      "importAction": "التحقق والاستيراد",
+      "imported": "تم استيراد إعدادات السمة",
+      "previewing": "جارٍ معاينة السمة المشتركة \"{preset}\" دون تعديل الإعدادات المحلية",
+      "applyLocal": "تطبيق محليًا",
+      "applied": "تم حفظ السمة المشتركة محليًا",
+      "exitPreview": "إنهاء المعاينة",
+      "invalidLink": "رابط السمة المشتركة غير صالح أو تالف"
+    },
+    "safeMode": {
+      "title": "الوضع الآمن مفعّل",
+      "description": "تم تجاوز السمات المخصصة وCSS المخصص مؤقتًا",
+      "clearCss": "مسح CSS المخصص",
+      "resetAll": "إعادة تعيين الكل",
+      "exit": "الخروج من الوضع الآمن"
+    },
+    "admin": {
+      "unlockEntry": "فتح ساحة تجربة السمات للمسؤول",
+      "unlockTitle": "فتح سمات المسؤول",
+      "unlockDescription": "أدخل رمز المسؤول المُعدّ لفتح المعاينة المباشرة للسمات وتصدير إعدادات النشر. تُخزَّن الجلسات في ملف تعريف ارتباط موقّع من نوع HttpOnly.",
+      "tokenLabel": "رمز المسؤول",
+      "tokenPlaceholder": "الصق قيمة KUMA_MIERU_ADMIN_TOKEN",
+      "unlockAction": "فتح",
+      "cancel": "إلغاء",
+      "unlockSuccess": "تم فتح ساحة تجربة السمات للمسؤول",
+      "invalidToken": "رمز المسؤول غير صالح",
+      "rateLimited": "محاولات كثيرة جدًا. حاول مجددًا بعد {seconds} ثانية",
+      "disabled": "فتح سمات المسؤول معطّل في هذا النشر",
+      "networkError": "يتعذّر الوصول إلى نقطة نهاية المصادقة",
+      "badge": "المسؤول",
+      "lockAction": "قفل وتسجيل الخروج",
+      "lockedToast": "تم قفل جلسة المسؤول؛ واستُعيدت سمة النشر",
+      "deployTitle": "وضع المعاينة دون حالة",
+      "deployDescription": "لا تظهر التعديلات إلا كمعاينة في جلستك المصادَق عليها ولا تُكتب أبدًا على القرص. انسخ مقتطف .env أدناه وأعد النشر لتطبيقها على جميع الزوار."
+    },
+    "demo": {
+      "entry": "فتح ساحة تجربة السمات (بيئة العرض التجريبي)",
+      "badge": "تجريبي",
+      "deployTitle": "وضع بيئة العرض التجريبي",
+      "deployDescription": "عاين السمات بأمان في علامة التبويب هذه دون الكتابة على الخادم أو صلاحيات المسؤول. انسخ مقتطف .env أدناه لتطبيق هذه الإعدادات على نشرك الخاص."
+    }
+  }
+}
