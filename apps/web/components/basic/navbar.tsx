@@ -182,7 +182,7 @@ export const Navbar = () => {
         {navItems.map((item, index) => {
           const targetHref = item.href === '/' ? homeHref : item.href;
           return (
-            <NavbarItem key={item.href} className={clsx('hidden lg:flex', index === 0 && 'ml-2')}>
+            <NavbarItem key={item.href} className={clsx('hidden lg:flex', index === 0 && 'ms-2')}>
               <NextLink
                 className={clsx(
                   linkStyles({ color: 'foreground' }),

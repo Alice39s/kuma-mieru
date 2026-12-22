@@ -71,14 +71,9 @@ export function StatusBlockIndicator({
   return (
     <div className={clsx('relative mt-4 flex flex-col gap-1 min-w-0', className)}>
       {/* 图例和延迟统计 */}
-      <div className="flex flex-wrap w-full items-center justify-between gap-y-1">
+      <div className="flex flex-wrap w-full items-center justify-between gap-x-3 gap-y-1">
         {showHeader && <PingStats heartbeats={recentHeartbeats} isHome={isHome} />}
-        <div
-          className={clsx(
-            'flex flex-wrap items-center gap-x-2 gap-y-0.5 text-[11px] sm:text-xs text-foreground/80 dark:text-foreground/60',
-            isHome && 'ml-auto'
-          )}
-        >
+        <div className="flex flex-wrap items-center gap-x-2 gap-y-0.5 text-[11px] sm:text-xs text-foreground/80 dark:text-foreground/60">
           {showHeader &&
             Object.entries(COLOR_SYSTEM)
               .filter(([, value]) => value.showInLegend)

@@ -221,13 +221,18 @@ export function MonitoringChart({
   const chartHeight = typeof height === 'number' && height > 0 ? height : 200;
 
   return (
-    <div className="w-full mt-2" ref={chartContainerRef}>
-      <div className="mb-4 mt-3 items-center justify-center flex gap-2">
+    <div className="w-full min-w-0 mt-2" ref={chartContainerRef}>
+      <div className="mb-4 mt-3 flex w-full min-w-0 items-center justify-center">
         <Tabs
           size="sm"
           selectedKey={selectedRange}
           onSelectionChange={handleRangeChange}
-          className="font-light text-sm"
+          className="max-w-full font-light text-sm"
+          classNames={{
+            base: 'max-w-full',
+            tabList: 'max-w-full flex-wrap justify-center gap-1 p-1',
+            tab: 'h-7 w-auto shrink-0 px-2 text-xs',
+          }}
         >
           {availableRanges.map(range => (
             <Tab key={range.key} title={t('node.count', { count: range.count })} />

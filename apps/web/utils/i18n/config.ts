@@ -1,5 +1,12 @@
 export type Locale = (typeof locales)[number]['key'];
 export const defaultLocale: Locale = 'zh-CN';
+
+const RTL_LANGUAGE_CODES = new Set(['ar', 'he', 'fa', 'ur']);
+
+export function getLocaleDirection(locale: string): 'ltr' | 'rtl' {
+  const baseLanguage = locale.split('-')[0]?.toLowerCase() ?? '';
+  return RTL_LANGUAGE_CODES.has(baseLanguage) ? 'rtl' : 'ltr';
+}
 export const locales = [
   {
     key: 'zh-CN',

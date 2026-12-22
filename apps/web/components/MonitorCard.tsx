@@ -140,7 +140,7 @@ export function MonitorCard({
             </div>
           </div>
           <div className="flex items-start gap-2">
-            <div className={clsx('shrink-0', isHome ? '' : 'mr-4')}>
+            <div className={clsx('shrink-0', isHome ? '' : 'me-4')}>
               <ResponsStats
                 value={uptimeData[0].value}
                 fill={uptimeData[0].fill}
