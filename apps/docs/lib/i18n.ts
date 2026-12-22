@@ -7,7 +7,7 @@ import { defineI18n } from 'fumadocs-core/i18n';
 export const i18n = defineI18n({
   defaultLanguage: 'zh',
   fallbackLanguage: 'en',
-  languages: ['zh', 'en', 'zh-HK', 'ja', 'ko', 'fr', 'pt-BR', 'ru'],
+  languages: ['zh', 'en', 'zh-HK', 'ja', 'ko', 'fr', 'pt-BR', 'ru', 'es', 'hi', 'ar', 'de'],
   hideLocale: 'never',
   parser: 'dot',
 });
@@ -15,7 +15,7 @@ export const i18n = defineI18n({
 export type Locale = (typeof i18n.languages)[number];
 
 /** Locales that currently serve English content with a warning banner inviting translation contributions. */
-export const untranslatedLocales = [] as const satisfies readonly Locale[];
+export const untranslatedLocales = ['es', 'hi', 'ar', 'de'] as const satisfies readonly Locale[];
 
 export type UntranslatedLocale = (typeof untranslatedLocales)[number];
 
@@ -29,6 +29,10 @@ export const htmlLang = {
   fr: 'fr',
   'pt-BR': 'pt-BR',
   ru: 'ru',
+  es: 'es',
+  hi: 'hi',
+  ar: 'ar',
+  de: 'de',
 } as const satisfies Record<Locale, string>;
 
 export const localeNames = {
@@ -40,7 +44,15 @@ export const localeNames = {
   fr: 'Français',
   'pt-BR': 'Português (Brasil)',
   ru: 'Русский',
+  es: 'Español',
+  hi: 'हिन्दी',
+  ar: 'العربية',
+  de: 'Deutsch',
 } as const satisfies Record<Locale, string>;
+
+export function getDocsDirection(locale: Locale): 'ltr' | 'rtl' {
+  return locale === 'ar' ? 'rtl' : 'ltr';
+}
 
 export function isLocale(value: string): value is Locale {
   return i18n.languages.some(language => language === value);

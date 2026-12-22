@@ -1,0 +1,324 @@
+{
+  "page": {
+    "main": "Start",
+    "edit": "Seite bearbeiten",
+    "back": "Zurück",
+    "backMonitor": "Zurück zur Monitorliste"
+  },
+  "timer": {
+    "pause": "Pause",
+    "paused": "Pausiert",
+    "refreshing": "Aktualisiere...",
+    "refreshNow": "Jetzt aktualisieren",
+    "lastTime": "Zuletzt aktualisiert: {time}",
+    "nextTime": "Aktualisierung in {sec} s",
+    "refreshSuccess": "Erfolgreich aktualisiert",
+    "pausedInfo": "Automatische Aktualisierung pausiert",
+    "resumedInfo": "Automatische Aktualisierung fortgesetzt"
+  },
+  "locale": {
+    "changing": "Wechsle zu {locale}...",
+    "changed": "Sprache auf {locale} umgestellt",
+    "changeError": "Sprachwechsel fehlgeschlagen"
+  },
+  "error": {
+    "unknown": "Unbekannter Fehler",
+    "refresh": "Aktualisierung fehlgeschlagen",
+    "monitorNotFound": "Monitor nicht gefunden",
+    "requestData": "Daten konnten nicht geladen werden"
+  },
+  "node": {
+    "search": "Monitore suchen...",
+    "clearSearch": "Suche leeren",
+    "filterResults": "{count} passende Knoten gefunden",
+    "noMatchingResults": "Keine passenden Monitore gefunden",
+    "clearFilter": "Filter zurücksetzen",
+    "searchTime": "Zeit: {time}ms",
+    "uptimeStatus": "Verfügbarkeit (24 Std.)",
+    "latestPing": "Letzter Ping",
+    "avgPing": "Ø Ping",
+    "trimmedAvgPing": "Bereinigter Ø",
+    "online": "Online",
+    "offline": "Offline",
+    "pending": "Wiederhole",
+    "maintenance": "Wartung",
+    "count": "Letzte {count}",
+    "allStatus": "Alle Status",
+    "filterByStatus": "Nach Status filtern",
+    "searchInGroups": "In Gruppen suchen",
+    "filterTooltip": "Aktivieren, um auch in Gruppennamen zu suchen",
+    "groupMatched": "Gruppe passt",
+    "statusFilter": {
+      "up": "Online",
+      "down": "Offline",
+      "pending": "Wiederhole",
+      "maintenance": "Wartung"
+    }
+  },
+  "alert": {
+    "createdAt": "Veröffentlicht am {time}",
+    "updatedAt": "Aktualisiert am {time}"
+  },
+  "navbar": {
+    "main": "Hauptnavigation",
+    "toolbar": "Werkzeugleiste",
+    "mobileToolbar": "Mobile Werkzeugleiste",
+    "mobileNav": "Mobile Navigation",
+    "search": "Suchen",
+    "pageTabs": "Statusseiten-Tabs"
+  },
+  "mode": {
+    "light": "Hell",
+    "dark": "Dunkel",
+    "system": "System"
+  },
+  "noData": "Keine Daten verfügbar",
+  "noLatencyData": "Keine Latenzmessungen",
+  "safariWarning": "Safari wird derzeit noch nicht unterstützt",
+  "view": {
+    "switchToLite": "Zur Kompaktansicht wechseln",
+    "switchToFull": "Zur Vollansicht wechseln",
+    "safariWarning": "Noch nicht unterstützt"
+  },
+  "maintenance": {
+    "default": "Geplante Wartung",
+    "InProgress": "Wartung läuft",
+    "Scheduled": "Geplante Wartung",
+    "Progress": "Wartungsfortschritt",
+    "StartsIn": "Geplanter Beginn: {time}",
+    "EndsIn": "Voraussichtliches Ende: {time}",
+    "timezoneInfo": "Zeitzone: {timezone}",
+    "scheduledMaintenance": "Geplante Wartung",
+    "maintenanceInProgress": "Wartung"
+  },
+  "status": {
+    "loading": "Laden...",
+    "systemNormal": "Alle Systeme betriebsbereit",
+    "systemWarning": "Teilweise Störung erkannt",
+    "systemError": "Kritischer Systemausfall",
+    "systemPending": "Prüfungen werden wiederholt",
+    "systemMaintenance": "Dienste im Wartungsmodus",
+    "systemUnknown": "Systemstatus nicht verfügbar"
+  },
+  "errorPage": {
+    "title": "Etwas ist schiefgelaufen!",
+    "currentUnavailableTitle": "Diese Statusseite ist derzeit nicht verfügbar",
+    "globalTitle": "500 - System nicht verfügbar",
+    "notFoundTitle": "404 - Seite nicht gefunden",
+    "diagnostics": "Fehlerdiagnose-Informationen",
+    "httpStatus": "HTTP-Status",
+    "httpStatusUnavailable": "Keine HTTP-Antwort",
+    "retry": "Erneut versuchen",
+    "retrying": "Versuche erneut...",
+    "backHome": "Zur Startseite",
+    "globalMessage": "Die Upstream-Statusquellen sind derzeit nicht erreichbar. Bitte versuche es in Kürze erneut.",
+    "notFoundMessage": "Die angeforderte Statusseite existiert nicht oder ist nicht mehr verfügbar."
+  },
+  "theme": {
+    "switchLabel": "Theme und Darstellung wechseln",
+    "colorMode": "Farbmodus",
+    "quickPresets": "Schnellvorlagen",
+    "presets": {
+      "default": "Klassisches Standard-Dashboard-Theme",
+      "md3": "Dynamisches Material-Design-3-Theme auf Basis des HCT-Farbraums",
+      "catppuccin": "Ruhige Pastellpalette für lange Sitzungen",
+      "dracula": "Dunkle Oberflächen mit kräftigen Akzenten",
+      "everforest": "Kontrastarme warme Waldpalette für angenehme Lesbarkeit",
+      "gruvbox-material": "Warme Retro-Anthrazitflächen mit klaren Rahmen",
+      "monokai": "Kontrastreiche klassische Editor-Palette",
+      "nord": "Ruhige nordische Schieferpalette mit dezenten Akzenten",
+      "one-dark-pro": "Ausgewogene moderne Entwickler-Palette",
+      "tokyo-night": "Mitternachtsblau mit klaren Cyan- und Blauakzenten",
+      "solarized": "Präzise kalibrierte symmetrische Hell- und Dunkelpalette",
+      "vesper": "Minimalistisches Tiefschwarz mit warmen Pfirsichakzenten"
+    }
+  },
+  "playground": {
+    "title": "Theme-Playground",
+    "openAction": "Theme-Playground öffnen",
+    "tabs": {
+      "presets": "Vorlagen",
+      "md3": "MD3",
+      "tokens": "Tokens",
+      "share": "Teilen"
+    },
+    "actions": {
+      "peek": "Seite dahinter ansehen",
+      "undo": "Letzte Änderung rückgängig",
+      "reset": "Auf Standard zurücksetzen",
+      "resetDone": "Theme auf Seitenstandard zurückgesetzt",
+      "close": "Theme-Playground schließen"
+    },
+    "presets": {
+      "darkFirstHint": "{name} ist für Dunkelmodus entworfen; angepasste helle Variante wird angezeigt",
+      "switchToDark": "Dunkel nutzen",
+      "searchPlaceholder": "{count} Vorlagen durchsuchen...",
+      "clearSearch": "Filter leeren",
+      "emptySearch": "Keine Vorlagen entsprechen dem Filter",
+      "categories": {
+        "all": "Alle",
+        "system": "System",
+        "classic": "Klassisch",
+        "minimal": "Minimal",
+        "editorial": "Editorial",
+        "nature": "Natur",
+        "expressive": "Ausdruck",
+        "retro": "Retro",
+        "windows": "Windows"
+      }
+    },
+    "md3": {
+      "seedTitle": "Dynamische Basisfarbe",
+      "seedDescription": "Erzeugt Material-Design-3-Flächen und Tonwerte über HCT",
+      "seedLabel": "Basisfarbe",
+      "randomize": "Zufällig",
+      "variant": "Schema-Variante",
+      "variants": {
+        "tonal-spot": "Tonal Spot",
+        "fidelity": "Farbtreu",
+        "expressive": "Ausdrucksstark",
+        "neutral": "Neutral"
+      },
+      "contrast": "Kontrast",
+      "contrasts": {
+        "standard": "Standard",
+        "medium": "Mittel",
+        "high": "Hoch"
+      },
+      "harmonize": "Statusfarben harmonisieren",
+      "harmonizeHint": "Passt UP/DOWN/PENDING/MAINT-Farbtöne leicht an die Basisfarbe an",
+      "surfaceLadder": "Oberflächen-Abstufung"
+    },
+    "tokens": {
+      "contrastHealth": "WCAG-Kontrast",
+      "surfaceSection": "Flächen & Akzent",
+      "statusSection": "Monitorstatus",
+      "geometrySection": "Geometrie & Typografie",
+      "resetColors": "Farben zurücksetzen",
+      "resetGeometry": "Layout zurücksetzen",
+      "background": "Seitenhintergrund",
+      "surfaceCard": "Kartenfläche",
+      "foreground": "Primärtext",
+      "primary": "Primärakzent",
+      "divider": "Rahmen & Trennlinie",
+      "fixAa": "AA korrigieren",
+      "radius": "Eckenradius",
+      "radiusOptions": {
+        "none": "Keiner",
+        "sharp": "Scharf",
+        "subtle": "Dezent",
+        "rounded": "Rund",
+        "pill": "Pille"
+      },
+      "surfaceStyle": "Oberflächenstil",
+      "surfaceOptions": {
+        "flat": "Flach",
+        "soft": "Weich",
+        "elevated": "Erhöht",
+        "clay": "Clay",
+        "brutal": "Brutal"
+      },
+      "borderStyle": "Kartenrahmen",
+      "borderOptions": {
+        "none": "Keiner",
+        "subtle": "Dezent",
+        "crisp": "Klar",
+        "bold": "Stark"
+      },
+      "fontStyle": "Typografie",
+      "fontOptions": {
+        "sans": "Sans",
+        "serif": "Serif",
+        "mono": "Mono"
+      },
+      "letterSpacing": "Zeichenabstand",
+      "trackingOptions": {
+        "tight": "Eng",
+        "normal": "Normal",
+        "wide": "Weit"
+      },
+      "density": "Dichte",
+      "densityOptions": {
+        "compact": "Kompakt",
+        "default": "Standard",
+        "relaxed": "Locker"
+      },
+      "cardView": "Kartenlayout",
+      "cardViewOptions": {
+        "full": "Voll",
+        "lite": "Kompakt"
+      },
+      "monoNumeric": "Tabellarische Monospace-Zahlen"
+    },
+    "css": {
+      "enable": "Benutzerdefiniertes CSS aktivieren",
+      "escapeHint": "Alt+Shift+R zum Deaktivieren drücken oder ?safe=1 für den abgesicherten Modus öffnen",
+      "demoEscapeHint": "Alt+Shift+R zum Deaktivieren; externe URLs sind in der Demo-Sandbox gesperrt",
+      "upstreamActive": "Bereinigtes Upstream-customCSS aus Uptime Kuma ist aktiv",
+      "placeholder": "/* Eigenes CSS mit --km-*, --heroui-*, --md-sys-* oder .km-* schreiben */",
+      "diagnosticsTitle": "CSS-Validierung fehlgeschlagen (letztes gültiges Stylesheet bleibt aktiv)",
+      "autocompleteHint": "-- oder .km- eingeben für Theme-Variablen und Selektoren"
+    },
+    "snippets": {
+      "glassCards": "Glaskarten",
+      "pillBars": "Abgerundete Balken",
+      "compactHeader": "Kompakte Gruppen",
+      "hideFooter": "Fußzeile ausblenden"
+    },
+    "share": {
+      "linkTitle": "Vorschaulink teilen",
+      "linkDescription": "Empfänger sehen dein Theme sicher in der Vorschau, ohne ihre lokalen Einstellungen zu überschreiben",
+      "copyLink": "Link kopieren",
+      "linkCopied": "Theme-Link kopiert",
+      "exportTitle": "Export & Deployment",
+      "copyJson": "JSON kopieren",
+      "downloadJson": "JSON herunterladen",
+      "copyCss": "CSS kopieren",
+      "copyEnv": ".env kopieren",
+      "jsonCopied": "Theme-JSON kopiert",
+      "cssCopied": "Kompiliertes CSS kopiert",
+      "envCopied": ".env-Ausschnitt kopiert",
+      "importTitle": "Theme-JSON importieren",
+      "importPlaceholder": "Theme-JSON hier einfügen...",
+      "importAction": "Prüfen & importieren",
+      "imported": "Theme-Konfiguration importiert",
+      "previewing": "Vorschau des geteilten Themes „{preset}“ ohne Änderung lokaler Einstellungen",
+      "applyLocal": "Lokal übernehmen",
+      "applied": "Geteiltes Theme lokal gespeichert",
+      "exitPreview": "Vorschau beenden",
+      "invalidLink": "Der geteilte Theme-Link ist ungültig oder beschädigt"
+    },
+    "safeMode": {
+      "title": "Abgesicherter Modus aktiv",
+      "description": "Benutzerdefinierte Themes und CSS sind vorübergehend deaktiviert",
+      "clearCss": "Eigenes CSS leeren",
+      "resetAll": "Alles zurücksetzen",
+      "exit": "Abgesicherten Modus verlassen"
+    },
+    "admin": {
+      "unlockEntry": "Admin-Theme-Playground entsperren",
+      "unlockTitle": "Admin-Theme entsperren",
+      "unlockDescription": "Gib das konfigurierte Admin-Token ein, um die Live-Vorschau freizuschalten und Deployment-Konfigurationen zu exportieren. Die Sitzung wird in einem signierten HttpOnly-Cookie gespeichert.",
+      "tokenLabel": "Admin-Token",
+      "tokenPlaceholder": "KUMA_MIERU_ADMIN_TOKEN einfügen",
+      "unlockAction": "Entsperren",
+      "cancel": "Abbrechen",
+      "unlockSuccess": "Admin-Theme-Playground entsperrt",
+      "invalidToken": "Ungültiges Admin-Token",
+      "rateLimited": "Zu viele Versuche. Erneut in {seconds} s versuchen",
+      "disabled": "Die Admin-Theme-Freischaltung ist für dieses Deployment deaktiviert",
+      "networkError": "Authentifizierungs-Endpunkt nicht erreichbar",
+      "badge": "Admin",
+      "lockAction": "Sperren & abmelden",
+      "lockedToast": "Admin-Sitzung gesperrt; Deployment-Theme wiederhergestellt",
+      "deployTitle": "Zustandsloser Vorschaumodus",
+      "deployDescription": "Änderungen gelten nur in deiner Sitzung und werden nicht gespeichert. Kopiere den .env-Ausschnitt unten und deploye neu, um sie für alle zu veröffentlichen."
+    },
+    "demo": {
+      "entry": "Theme-Playground öffnen (Demo-Sandbox)",
+      "badge": "Demo",
+      "deployTitle": "Demo-Sandbox-Modus",
+      "deployDescription": "Teste Themes sicher in diesem Browser-Tab ohne Server-Schreibzugriff oder Admin-Rechte. Kopiere den .env-Ausschnitt unten für dein eigenes Deployment."
+    }
+  }
+}

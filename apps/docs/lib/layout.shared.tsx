@@ -1,4 +1,8 @@
+import { ar } from '@fumadocs/language/ar';
+import { de } from '@fumadocs/language/de';
+import { es } from '@fumadocs/language/es';
 import { fr } from '@fumadocs/language/fr';
+import { hi } from '@fumadocs/language/hi';
 import { ja } from '@fumadocs/language/ja';
 import { ko } from '@fumadocs/language/ko';
 import { pt } from '@fumadocs/language/pt';
@@ -18,6 +22,10 @@ export const translations = i18n
   .preset('fr', fr())
   .preset('pt-BR', pt())
   .preset('ru', ru())
+  .preset('es', es())
+  .preset('hi', hi())
+  .preset('ar', ar())
+  .preset('de', de())
   .add({
     zh: { displayName: localeNames.zh },
     en: { displayName: localeNames.en },
@@ -27,6 +35,10 @@ export const translations = i18n
     fr: { displayName: localeNames.fr },
     'pt-BR': { displayName: localeNames['pt-BR'] },
     ru: { displayName: localeNames.ru },
+    es: { displayName: localeNames.es },
+    hi: { displayName: localeNames.hi },
+    ar: { displayName: localeNames.ar },
+    de: { displayName: localeNames.de },
   });
 
 /** Words the site chrome needs beyond Fumadocs' own translations. */
@@ -159,6 +171,70 @@ export const siteText = {
     backToDocs: 'Вернуться к документации',
     chooseLanguage: 'Выберите язык',
   },
+  es: {
+    byline: 'Docs',
+    repository: 'Repositorio de GitHub: Alice39s/kuma-mieru',
+    star: 'Dar estrella en GitHub',
+    switchLanguage: 'Cambiar idioma',
+    theme: 'Tema',
+    themeCurrent: 'Cambiar tema, actual: {theme}',
+    themeLight: 'Claro',
+    themeDark: 'Oscuro',
+    themeSystem: 'Sistema',
+    pages: 'Páginas',
+    notFoundTitle: 'Página no encontrada',
+    notFoundBody: 'El enlace puede estar desactualizado o la página se movió.',
+    backToDocs: 'Volver a la documentación',
+    chooseLanguage: 'Elegir idioma',
+  },
+  hi: {
+    byline: 'Docs',
+    repository: 'GitHub रिपॉज़िटरी: Alice39s/kuma-mieru',
+    star: 'GitHub पर स्टार दें',
+    switchLanguage: 'भाषा बदलें',
+    theme: 'थीम',
+    themeCurrent: 'थीम बदलें, वर्तमान: {theme}',
+    themeLight: 'लाइट',
+    themeDark: 'डार्क',
+    themeSystem: 'सिस्टम',
+    pages: 'पृष्ठ',
+    notFoundTitle: 'पृष्ठ नहीं मिला',
+    notFoundBody: 'लिंक पुराना हो सकता है या पृष्ठ स्थानांतरित हो गया है।',
+    backToDocs: 'दस्तावेज़ पर वापस जाएँ',
+    chooseLanguage: 'भाषा चुनें',
+  },
+  ar: {
+    byline: 'Docs',
+    repository: 'مستودع GitHub: Alice39s/kuma-mieru',
+    star: 'إضافة نجمة على GitHub',
+    switchLanguage: 'تغيير اللغة',
+    theme: 'المظهر',
+    themeCurrent: 'تغيير المظهر، الحالي: {theme}',
+    themeLight: 'فاتح',
+    themeDark: 'داكن',
+    themeSystem: 'النظام',
+    pages: 'الصفحات',
+    notFoundTitle: 'الصفحة غير موجودة',
+    notFoundBody: 'قد يكون الرابط قديمًا أو تم نقل الصفحة.',
+    backToDocs: 'العودة إلى التوثيق',
+    chooseLanguage: 'اختر اللغة',
+  },
+  de: {
+    byline: 'Doku',
+    repository: 'GitHub-Repository: Alice39s/kuma-mieru',
+    star: 'Auf GitHub mit Stern markieren',
+    switchLanguage: 'Sprache wechseln',
+    theme: 'Theme',
+    themeCurrent: 'Theme wechseln, aktuell: {theme}',
+    themeLight: 'Hell',
+    themeDark: 'Dunkel',
+    themeSystem: 'System',
+    pages: 'Seiten',
+    notFoundTitle: 'Seite nicht gefunden',
+    notFoundBody: 'Der Link ist möglicherweise veraltet oder die Seite wurde verschoben.',
+    backToDocs: 'Zurück zur Dokumentation',
+    chooseLanguage: 'Sprache wählen',
+  },
 } satisfies Record<Locale, Record<string, string>>;
 
 interface UntranslatedNotice {
@@ -187,6 +263,32 @@ export const untranslatedNotice: Partial<Record<Locale, UntranslatedNotice>> = {
     title: 'Перевод на русский язык недоступен',
     bodyBefore:
       'Эта страница сейчас отображается на английском языке. Чтобы помочь с переводом на русский, откройте ',
+    linkText: 'CONTRIBUTING.md',
+    bodyAfter: '.',
+  },
+  es: {
+    title: 'Traducción al español aún no disponible',
+    bodyBefore:
+      'Esta página se muestra actualmente en inglés. Para ayudar a traducirla en Crowdin, consulta ',
+    linkText: 'CONTRIBUTING.md',
+    bodyAfter: '.',
+  },
+  hi: {
+    title: 'हिन्दी अनुवाद अभी उपलब्ध नहीं है',
+    bodyBefore: 'यह पृष्ठ वर्तमान में अंग्रेज़ी में दिखाया जा रहा है। Crowdin पर अनुवाद में योगदान देने के लिए देखें ',
+    linkText: 'CONTRIBUTING.md',
+    bodyAfter: '।',
+  },
+  ar: {
+    title: 'الترجمة العربية غير متوفرة بعد',
+    bodyBefore: 'تُعرض هذه الصفحة حاليًا باللغة الإنجليزية. للمساهمة في الترجمة عبر Crowdin، راجع ',
+    linkText: 'CONTRIBUTING.md',
+    bodyAfter: '.',
+  },
+  de: {
+    title: 'Deutsche Übersetzung noch nicht verfügbar',
+    bodyBefore:
+      'Diese Seite wird derzeit auf Englisch angezeigt. Hinweise zur Übersetzung über Crowdin findest du in ',
     linkText: 'CONTRIBUTING.md',
     bodyAfter: '.',
   },

@@ -5,6 +5,12 @@ preserve_hierarchy: true
 files:
   - source: /apps/web/messages/en-US.json
     translation: /apps/web/messages/%locale%.json
+    languages_mapping:
+      locale:
+        ar: ar-SA
+        de: de-DE
+        es-ES: es-ES
+        hi: hi-IN
 
   - source: /apps/docs/content/docs/**/*.en.mdx
     translation: /apps/docs/content/docs/**/%file_name%.%locale%.mdx
@@ -14,6 +20,9 @@ files:
       - zh-TW
       - ja
       - ko
+      - fr
+      - pt-BR
+      - ru
     languages_mapping:
       locale:
         zh-CN: DEFAULT
@@ -23,6 +32,10 @@ files:
         fr: fr
         pt-BR: pt-BR
         ru: ru
+        es-ES: es
+        hi: hi
+        ar: ar
+        de: de
     translation_replace:
       .en.DEFAULT.: .
       .en.: .
@@ -35,6 +48,9 @@ files:
       - zh-TW
       - ja
       - ko
+      - fr
+      - pt-BR
+      - ru
     languages_mapping:
       locale:
         zh-CN: DEFAULT
@@ -44,6 +60,10 @@ files:
         fr: fr
         pt-BR: pt-BR
         ru: ru
+        es-ES: es
+        hi: hi
+        ar: ar
+        de: de
     translation_replace:
       .en.DEFAULT.: .
       .en.: .

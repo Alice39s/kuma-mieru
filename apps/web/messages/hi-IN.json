@@ -1,0 +1,324 @@
+{
+  "page": {
+    "main": "होम",
+    "edit": "इस पेज को संपादित करें",
+    "back": "वापस जाएं",
+    "backMonitor": "मॉनिटर सूची पर वापस जाएं"
+  },
+  "timer": {
+    "pause": "रोकें",
+    "paused": "रुका हुआ",
+    "refreshing": "रीफ़्रेश हो रहा है...",
+    "refreshNow": "अभी रीफ़्रेश करें",
+    "lastTime": "अंतिम रीफ़्रेश: {time}",
+    "nextTime": "{sec} सेकंड में रीफ़्रेश",
+    "refreshSuccess": "सफलतापूर्वक रीफ़्रेश हुआ",
+    "pausedInfo": "स्वतः रीफ़्रेश रोका गया",
+    "resumedInfo": "स्वतः रीफ़्रेश फिर शुरू हुआ"
+  },
+  "locale": {
+    "changing": "{locale} पर स्विच हो रहा है...",
+    "changed": "{locale} पर स्विच किया गया",
+    "changeError": "भाषा बदलने में विफल"
+  },
+  "error": {
+    "unknown": "अज्ञात त्रुटि",
+    "refresh": "रीफ़्रेश विफल रहा",
+    "monitorNotFound": "मॉनिटर नहीं मिला",
+    "requestData": "डेटा प्राप्त करने में विफल"
+  },
+  "node": {
+    "search": "मॉनिटर खोजें...",
+    "clearSearch": "खोज साफ़ करें",
+    "filterResults": "{count} मिलते-जुलते नोड मिले",
+    "noMatchingResults": "कोई मिलता-जुलता मॉनिटर नहीं मिला",
+    "clearFilter": "फ़िल्टर साफ़ करें",
+    "searchTime": "समय: {time}ms",
+    "uptimeStatus": "अपटाइम स्थिति (24 घंटे)",
+    "latestPing": "नवीनतम पिंग",
+    "avgPing": "औसत पिंग",
+    "trimmedAvgPing": "ट्रिम्ड औसत",
+    "online": "ऑनलाइन",
+    "offline": "ऑफ़लाइन",
+    "pending": "पुनः प्रयास",
+    "maintenance": "रखरखाव",
+    "count": "अंतिम {count}",
+    "allStatus": "सभी स्थितियाँ",
+    "filterByStatus": "स्थिति से फ़िल्टर करें",
+    "searchInGroups": "समूहों में खोजें",
+    "filterTooltip": "समूह के नामों में खोजने के लिए चालू करें",
+    "groupMatched": "समूह मिलान",
+    "statusFilter": {
+      "up": "ऑनलाइन",
+      "down": "ऑफ़लाइन",
+      "pending": "पुनः प्रयास",
+      "maintenance": "रखरखाव"
+    }
+  },
+  "alert": {
+    "createdAt": "{time} पर प्रकाशित",
+    "updatedAt": "{time} पर अपडेट किया गया"
+  },
+  "navbar": {
+    "main": "मुख्य नेविगेशन",
+    "toolbar": "टूलबार",
+    "mobileToolbar": "मोबाइल टूलबार",
+    "mobileNav": "मोबाइल नेविगेशन",
+    "search": "खोजें",
+    "pageTabs": "स्टेटस पेज टैब"
+  },
+  "mode": {
+    "light": "लाइट",
+    "dark": "डार्क",
+    "system": "सिस्टम"
+  },
+  "noData": "कोई डेटा उपलब्ध नहीं",
+  "noLatencyData": "कोई लेटेंसी माप नहीं",
+  "safariWarning": "Safari ब्राउज़र अभी समर्थित नहीं है",
+  "view": {
+    "switchToLite": "लाइट व्यू पर स्विच करें",
+    "switchToFull": "पूर्ण व्यू पर स्विच करें",
+    "safariWarning": "अभी समर्थित नहीं"
+  },
+  "maintenance": {
+    "default": "निर्धारित रखरखाव जारी है",
+    "InProgress": "रखरखाव प्रगति पर है",
+    "Scheduled": "निर्धारित रखरखाव",
+    "Progress": "रखरखाव प्रगति",
+    "StartsIn": "{time} पर शुरू होना निर्धारित",
+    "EndsIn": "{time} तक समाप्त होने का अनुमान",
+    "timezoneInfo": "समय क्षेत्र: {timezone}",
+    "scheduledMaintenance": "योजनाबद्ध रखरखाव",
+    "maintenanceInProgress": "रखरखाव"
+  },
+  "status": {
+    "loading": "लोड हो रहा है...",
+    "systemNormal": "सभी सिस्टम सामान्य हैं",
+    "systemWarning": "आंशिक सेवा गिरावट का पता चला",
+    "systemError": "गंभीर सिस्टम विफलता",
+    "systemPending": "सेवा जाँच पुनः प्रयास में",
+    "systemMaintenance": "सेवाएँ रखरखाव में हैं",
+    "systemUnknown": "सिस्टम स्थिति उपलब्ध नहीं"
+  },
+  "errorPage": {
+    "title": "कुछ गलत हो गया!",
+    "currentUnavailableTitle": "यह स्टेटस पेज वर्तमान में अनुपलब्ध है",
+    "globalTitle": "500 - सिस्टम अनुपलब्ध",
+    "notFoundTitle": "404 - पेज नहीं मिला",
+    "diagnostics": "त्रुटि निदान जानकारी",
+    "httpStatus": "HTTP स्थिति",
+    "httpStatusUnavailable": "कोई HTTP प्रतिक्रिया नहीं",
+    "retry": "पुनः प्रयास करें",
+    "retrying": "पुनः प्रयास हो रहा है...",
+    "backHome": "होम पर वापस जाएं",
+    "globalMessage": "अपस्ट्रीम स्टेटस स्रोत वर्तमान में पहुँच से बाहर हैं। कृपया कुछ क्षण बाद पुनः प्रयास करें।",
+    "notFoundMessage": "अनुरोधित स्टेटस पेज मौजूद नहीं है या अब उपलब्ध नहीं है।"
+  },
+  "theme": {
+    "switchLabel": "थीम और रूप बदलें",
+    "colorMode": "रंग मोड",
+    "quickPresets": "त्वरित प्रीसेट",
+    "presets": {
+      "default": "क्लासिक डिफ़ॉल्ट डैशबोर्ड थीम",
+      "md3": "HCT रंग स्पेस द्वारा संचालित डायनेमिक Material Design 3 थीम",
+      "catppuccin": "लंबे समय तक देखने के लिए सौम्य पेस्टल पैलेट",
+      "dracula": "जीवंत एक्सेंट के साथ गहरे रंग की सतहें",
+      "everforest": "आँखों के आराम के लिए कम-कंट्रास्ट वन पैलेट",
+      "gruvbox-material": "स्पष्ट बॉर्डर के साथ रेट्रो चारकोल सतहें",
+      "monokai": "उच्च-कंट्रास्ट क्लासिक एडिटर पैलेट",
+      "nord": "संतुलित एक्सेंट के साथ शांत आर्कटिक स्लेट पैलेट",
+      "one-dark-pro": "डेवलपर्स के लिए संतुलित आधुनिक पैलेट",
+      "tokyo-night": "सियान और नीले हाइलाइट्स के साथ गहरा इंडिगो कैनवास",
+      "solarized": "कम चमक वाला संतुलित लाइट और डार्क पैलेट",
+      "vesper": "हल्के पीच एक्सेंट के साथ न्यूनतम डार्क कैनवास"
+    }
+  },
+  "playground": {
+    "title": "थीम प्लेग्राउंड",
+    "openAction": "थीम प्लेग्राउंड खोलें",
+    "tabs": {
+      "presets": "प्रीसेट",
+      "md3": "MD3",
+      "tokens": "टोकन",
+      "share": "शेयर"
+    },
+    "actions": {
+      "peek": "पीछे का पेज देखें",
+      "undo": "अंतिम बदलाव पूर्ववत करें",
+      "reset": "डिफ़ॉल्ट पर रीसेट करें",
+      "resetDone": "थीम साइट डिफ़ॉल्ट पर रीसेट हुई",
+      "close": "थीम प्लेग्राउंड बंद करें"
+    },
+    "presets": {
+      "darkFirstHint": "{name} डार्क-फ़र्स्ट के लिए बना है; अनुकूलित लाइट रूप दिखाया जा रहा है",
+      "switchToDark": "डार्क उपयोग करें",
+      "searchPlaceholder": "{count} प्रीसेट खोजें...",
+      "clearSearch": "फ़िल्टर साफ़ करें",
+      "emptySearch": "कोई प्रीसेट फ़िल्टर से मेल नहीं खाता",
+      "categories": {
+        "all": "सभी",
+        "system": "सिस्टम",
+        "classic": "क्लासिक",
+        "minimal": "न्यूनतम",
+        "editorial": "संपादकीय",
+        "nature": "प्रकृति",
+        "expressive": "भावपूर्ण",
+        "retro": "रेट्रो",
+        "windows": "Windows"
+      }
+    },
+    "md3": {
+      "seedTitle": "डायनेमिक कलर सीड",
+      "seedDescription": "HCT के माध्यम से Material Design 3 सतहें और टोनल रोल बनाएं",
+      "seedLabel": "सीड रंग",
+      "randomize": "यादृच्छिक",
+      "variant": "स्कीम प्रकार",
+      "variants": {
+        "tonal-spot": "टोनल स्पॉट",
+        "fidelity": "निष्ठा",
+        "expressive": "भावपूर्ण",
+        "neutral": "तटस्थ"
+      },
+      "contrast": "कंट्रास्ट",
+      "contrasts": {
+        "standard": "मानक",
+        "medium": "मध्यम",
+        "high": "उच्च"
+      },
+      "harmonize": "स्थिति रंगों का सामंजस्य",
+      "harmonizeHint": "UP/DOWN/PENDING/MAINT रंगों को सीड की ओर हल्के से समायोजित करें",
+      "surfaceLadder": "सरफ़ेस कंटेनर श्रेणी"
+    },
+    "tokens": {
+      "contrastHealth": "WCAG कंट्रास्ट",
+      "surfaceSection": "सतह और एक्सेंट",
+      "statusSection": "मॉनिटर स्थिति",
+      "geometrySection": "ज्यामिति और टाइपोग्राफी",
+      "resetColors": "रंग रीसेट करें",
+      "resetGeometry": "लेआउट रीसेट करें",
+      "background": "पेज पृष्ठभूमि",
+      "surfaceCard": "कार्ड सतह",
+      "foreground": "मुख्य टेक्स्ट",
+      "primary": "प्राथमिक एक्सेंट",
+      "divider": "बॉर्डर और विभाजक",
+      "fixAa": "AA ठीक करें",
+      "radius": "कोने की त्रिज्या",
+      "radiusOptions": {
+        "none": "कोई नहीं",
+        "sharp": "तीक्ष्ण",
+        "subtle": "हल्का",
+        "rounded": "गोल",
+        "pill": "पिल"
+      },
+      "surfaceStyle": "सतह शैली",
+      "surfaceOptions": {
+        "flat": "सपाट",
+        "soft": "मुलायम",
+        "elevated": "उभरा",
+        "clay": "क्ले",
+        "brutal": "ब्रूटल"
+      },
+      "borderStyle": "कार्ड बॉर्डर",
+      "borderOptions": {
+        "none": "कोई नहीं",
+        "subtle": "हल्का",
+        "crisp": "स्पष्ट",
+        "bold": "मोटा"
+      },
+      "fontStyle": "टाइपोग्राफी",
+      "fontOptions": {
+        "sans": "Sans",
+        "serif": "Serif",
+        "mono": "Mono"
+      },
+      "letterSpacing": "अक्षर अंतराल",
+      "trackingOptions": {
+        "tight": "तंग",
+        "normal": "सामान्य",
+        "wide": "चौड़ा"
+      },
+      "density": "घनत्व",
+      "densityOptions": {
+        "compact": "संक्षिप्त",
+        "default": "डिफ़ॉल्ट",
+        "relaxed": "खुला"
+      },
+      "cardView": "कार्ड लेआउट",
+      "cardViewOptions": {
+        "full": "पूर्ण",
+        "lite": "लाइट"
+      },
+      "monoNumeric": "मोनोस्पेस संख्याएँ"
+    },
+    "css": {
+      "enable": "कस्टम CSS सक्षम करें",
+      "escapeHint": "अक्षम करने के लिए Alt+Shift+R दबाएँ, या सेफ़ मोड के लिए ?safe=1 खोलें",
+      "demoEscapeHint": "अक्षम करने के लिए Alt+Shift+R दबाएँ; डेमो सैंडबॉक्स में बाहरी URL अवरुद्ध हैं",
+      "upstreamActive": "अपस्ट्रीम Uptime Kuma का सैनिटाइज़्ड customCSS सक्रिय है",
+      "placeholder": "/* --km-*, --heroui-*, --md-sys-* या .km-* का उपयोग करके कस्टम CSS लिखें */",
+      "diagnosticsTitle": "CSS सत्यापन विफल (पिछली वैध स्टाइलशीट रखी गई)",
+      "autocompleteHint": "थीम वेरिएबल और कंपोनेंट हुक्स के लिए -- या .km- टाइप करें"
+    },
+    "snippets": {
+      "glassCards": "ग्लास कार्ड",
+      "pillBars": "पिल हार्टबीट",
+      "compactHeader": "संक्षिप्त समूह",
+      "hideFooter": "फ़ुटर छिपाएँ"
+    },
+    "share": {
+      "linkTitle": "प्रीव्यू लिंक शेयर करें",
+      "linkDescription": "प्राप्तकर्ता अपनी स्थानीय सेटिंग बदले बिना आपकी थीम देख सकते हैं",
+      "copyLink": "शेयर लिंक कॉपी करें",
+      "linkCopied": "थीम शेयर लिंक कॉपी हुआ",
+      "exportTitle": "एक्सपोर्ट और डिप्लॉयमेंट",
+      "copyJson": "JSON कॉपी करें",
+      "downloadJson": "JSON डाउनलोड करें",
+      "copyCss": "CSS कॉपी करें",
+      "copyEnv": ".env कॉपी करें",
+      "jsonCopied": "थीम JSON कॉपी हुआ",
+      "cssCopied": "कम्पाइल्ड CSS कॉपी हुआ",
+      "envCopied": "एनवायरनमेंट स्निपेट कॉपी हुआ",
+      "importTitle": "थीम JSON इम्पोर्ट करें",
+      "importPlaceholder": "थीम JSON पेलोड पेस्ट करें...",
+      "importAction": "सत्यापित करें और इम्पोर्ट करें",
+      "imported": "थीम कॉन्फ़िगरेशन इम्पोर्ट हुआ",
+      "previewing": "स्थानीय सेटिंग बदले बिना साझा थीम \"{preset}\" का प्रीव्यू",
+      "applyLocal": "स्थानीय रूप से लागू करें",
+      "applied": "साझा थीम स्थानीय रूप से सहेजी गई",
+      "exitPreview": "प्रीव्यू से बाहर निकलें",
+      "invalidLink": "साझा थीम लिंक अमान्य या क्षतिग्रस्त है"
+    },
+    "safeMode": {
+      "title": "सेफ़ मोड सक्रिय",
+      "description": "कस्टम थीम और कस्टम CSS अस्थायी रूप से बायपास हैं",
+      "clearCss": "कस्टम CSS साफ़ करें",
+      "resetAll": "सब रीसेट करें",
+      "exit": "सेफ़ मोड बंद करें"
+    },
+    "admin": {
+      "unlockEntry": "एडमिन थीम प्लेग्राउंड अनलॉक करें",
+      "unlockTitle": "एडमिन थीम अनलॉक",
+      "unlockDescription": "लाइव थीम प्रीव्यू और डिप्लॉयमेंट कॉन्फ़िग एक्सपोर्ट के लिए एडमिन टोकन दर्ज करें। सत्र HttpOnly हस्ताक्षरित कुकी में सहेजा जाता है।",
+      "tokenLabel": "एडमिन टोकन",
+      "tokenPlaceholder": "अपना KUMA_MIERU_ADMIN_TOKEN पेस्ट करें",
+      "unlockAction": "अनलॉक करें",
+      "cancel": "रद्द करें",
+      "unlockSuccess": "एडमिन थीम प्लेग्राउंड अनलॉक हुआ",
+      "invalidToken": "अमान्य एडमिन टोकन",
+      "rateLimited": "बहुत अधिक प्रयास। {seconds} सेकंड बाद पुनः प्रयास करें",
+      "disabled": "इस डिप्लॉयमेंट पर एडमिन थीम अनलॉक अक्षम है",
+      "networkError": "प्रमाणीकरण एंडपॉइंट तक पहुँच नहीं हो सकी",
+      "badge": "एडमिन",
+      "lockAction": "लॉक करें और साइन आउट करें",
+      "lockedToast": "एडमिन सत्र लॉक हुआ; डिप्लॉयमेंट थीम बहाल की गई",
+      "deployTitle": "स्टेटलेस प्रीव्यू मोड",
+      "deployDescription": "बदलाव केवल आपके सत्र में दिखते हैं और डिस्क पर नहीं लिखे जाते। सभी आगंतुकों के लिए नीचे दिया गया .env स्निपेट कॉपी कर पुनः डिप्लॉय करें।"
+    },
+    "demo": {
+      "entry": "थीम प्लेग्राउंड खोलें (डेमो सैंडबॉक्स)",
+      "badge": "डेमो",
+      "deployTitle": "डेमो सैंडबॉक्स मोड",
+      "deployDescription": "सर्वर राइट या एडमिन एक्सेस के बिना इस ब्राउज़र टैब में थीम का सुरक्षित प्रीव्यू करें। अपने डिप्लॉयमेंट में लागू करने के लिए नीचे दिया गया .env स्निपेट कॉपी करें।"
+    }
+  }
+}

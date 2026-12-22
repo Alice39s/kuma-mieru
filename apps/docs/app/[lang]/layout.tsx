@@ -9,7 +9,7 @@ import { DocsBar, NoSidebarTitle } from '@/components/docs-bar';
 import DocsSearchDialog from '@/components/search';
 import { SiteHeader } from '@/components/site-header';
 import { fontMono, fontSans } from '@/lib/fonts';
-import { htmlLang, i18n, isLocale } from '@/lib/i18n';
+import { getDocsDirection, htmlLang, i18n, isLocale } from '@/lib/i18n';
 import { translations } from '@/lib/layout.shared';
 import { absoluteUrl } from '@/lib/shared';
 import { source } from '@/lib/source';
@@ -39,6 +39,7 @@ export default async function Layout({ params, children }: LayoutProps) {
   return (
     <html
       lang={htmlLang[lang]}
+      dir={getDocsDirection(lang)}
       className={`${fontSans.variable} ${fontMono.variable}`}
       suppressHydrationWarning
     >

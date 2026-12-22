@@ -1,11 +1,15 @@
 import {
   FlagBr,
   FlagCn,
+  FlagDe,
+  FlagEs,
   FlagFr,
   FlagHk,
+  FlagIn,
   FlagJp,
   FlagKr,
   FlagRu,
+  FlagSa,
   FlagUs,
 } from '@sankyu/react-circle-flags';
 import type { Locale } from '@/lib/i18n';
@@ -19,6 +23,10 @@ const flags = {
   fr: FlagFr,
   'pt-BR': FlagBr,
   ru: FlagRu,
+  es: FlagEs,
+  hi: FlagIn,
+  ar: FlagSa,
+  de: FlagDe,
 } as const satisfies Record<Locale, typeof FlagUs>;
 
 /**
