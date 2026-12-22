@@ -1,0 +1,66 @@
+{
+  "name": "@kuma-mieru/core",
+  "version": "0.1.0",
+  "description": "Framework-agnostic Uptime Kuma status page client, preload parser, and monitor status utilities.",
+  "keywords": [
+    "uptime-kuma",
+    "kuma-mieru",
+    "status-page",
+    "monitoring",
+    "sdk",
+    "typescript"
+  ],
+  "homepage": "https://github.com/Alice39s/kuma-mieru/tree/main/packages/core#readme",
+  "bugs": {
+    "url": "https://github.com/Alice39s/kuma-mieru/issues"
+  },
+  "repository": {
+    "type": "git",
+    "url": "git+https://github.com/Alice39s/kuma-mieru.git",
+    "directory": "packages/core"
+  },
+  "license": "MPL-2.0",
+  "author": "Alice39s",
+  "type": "module",
+  "sideEffects": false,
+  "engines": {
+    "node": ">=20.0.0"
+  },
+  "main": "./dist/index.js",
+  "module": "./dist/index.js",
+  "types": "./dist/index.d.ts",
+  "exports": {
+    ".": {
+      "types": "./dist/index.d.ts",
+      "default": "./dist/index.js"
+    },
+    "./package.json": "./package.json"
+  },
+  "files": [
+    "dist",
+    "README.md",
+    "LICENSE"
+  ],
+  "publishConfig": {
+    "access": "public"
+  },
+  "scripts": {
+    "build": "tsdown",
+    "dev": "tsdown --watch",
+    "lint": "oxlint --type-aware --type-check --deny-warnings",
+    "lint:fix": "oxlint --fix && oxfmt",
+    "test": "bun test",
+    "publint": "publint --strict"
+  },
+  "dependencies": {
+    "cheerio": "^1.2.0",
+    "json5": "^2.2.3"
+  },
+  "devDependencies": {
+    "@kuma-mieru/tsconfig": "workspace:*",
+    "@types/bun": "^1.5.0",
+    "@types/node": "26.6.12",
+    "publint": "^0.3.25",
+    "tsdown": "^0.23.11"
+  }
+}

@@ -4,40 +4,9 @@
  * Used by both generate-config.ts and generate-image-domains.ts.
  */
 
-import { normalizeBaseUrl } from '../../utils/url';
+import { normalizeBaseUrl, parseStatusPageUrl } from '@kuma-mieru/core';
 
-const STATUS_SEGMENT = 'status';
-
-export function parseStatusPageUrl(rawUrl: string): { baseUrl: string; pageId: string } {
-  let parsed: URL;
-  try {
-    parsed = new URL(rawUrl);
-  } catch {
-    throw new Error(`Invalid URL in UPTIME_KUMA_URLS: ${rawUrl}`);
-  }
-
-  const segments = parsed.pathname.split('/').filter(Boolean);
-  const statusIndex = segments.findIndex(s => s.toLowerCase() === STATUS_SEGMENT);
-
-  if (statusIndex < 0 || statusIndex >= segments.length - 1) {
-    throw new Error(
-      `Expected status page URL like https://example.com/status/<pageId>, got: ${rawUrl}`
-    );
-  }
-
-  const pageId = decodeURIComponent(segments[statusIndex + 1] ?? '').trim();
-  if (!pageId) {
-    throw new Error(`Empty page id in URL: ${rawUrl}`);
-  }
-
-  const basePathSegments = segments.slice(0, statusIndex);
-  const basePath = basePathSegments.length > 0 ? `/${basePathSegments.join('/')}` : '';
-
-  return {
-    baseUrl: normalizeBaseUrl(`${parsed.origin}${basePath}`),
-    pageId,
-  };
-}
+export { parseStatusPageUrl };
 
 interface EndpointConfig {
   baseUrl: string;
