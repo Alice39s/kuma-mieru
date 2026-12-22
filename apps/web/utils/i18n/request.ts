@@ -4,13 +4,14 @@ import { getUserLocale } from './locale';
 import { hasMessages, loadMessages } from './messages';
 
 export default getRequestConfig(async () => {
-  const locale = (await getUserLocale()) || defaultLocale;
-  if (!hasMessages(locale)) {
+  const requestedLocale = (await getUserLocale()) || defaultLocale;
+  const locale = hasMessages(requestedLocale) ? requestedLocale : defaultLocale;
+  if (locale !== requestedLocale) {
     console.warn(
-      `[i18n] Locale file for "${locale}" not found, falling back to "${defaultLocale}"`
+      `[i18n] Locale file for "${requestedLocale}" not found, falling back to "${defaultLocale}"`
     );
   }
-  const messages = await loadMessages(hasMessages(locale) ? locale : defaultLocale);
+  const messages = await loadMessages(locale);
   return {
     locale,
     formats: {

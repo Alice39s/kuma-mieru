@@ -68,6 +68,23 @@ async function captureWebPreviews(outDir: string, webBaseUrl: string): Promise<v
     await preparePage(mobilePage);
     await mobilePage.screenshot({ path: path.join(outDir, 'home-mobile.png'), fullPage: false });
     await mobile.close();
+
+    const frenchDesktop = await browser.newContext({
+      baseURL: webBaseUrl,
+      viewport: { width: 1280, height: 800 },
+      locale: 'fr-FR',
+      reducedMotion: 'reduce',
+    });
+    await frenchDesktop.addCookies([{ name: 'Next_i18n', value: 'fr-FR', url: webBaseUrl }]);
+    const frenchPage = await frenchDesktop.newPage();
+    await frenchPage.goto('/');
+    await waitForDashboardReady(frenchPage);
+    await preparePage(frenchPage);
+    await frenchPage.screenshot({
+      path: path.join(outDir, 'home-fr-desktop.png'),
+      fullPage: false,
+    });
+    await frenchDesktop.close();
   } finally {
     await browser.close();
   }

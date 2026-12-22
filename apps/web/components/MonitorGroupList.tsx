@@ -76,7 +76,7 @@ export default function MonitorGroupList({
             >
               {group.name}
               {group.isGroupMatched && (
-                <Chip size="sm" color="primary" variant="flat" className="ml-2">
+                <Chip size="sm" color="primary" variant="flat" className="ms-2">
                   {t('node.groupMatched')}
                 </Chip>
               )}

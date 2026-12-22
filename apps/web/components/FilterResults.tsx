@@ -67,24 +67,24 @@ export default function FilterResults({
             </span>
 
             {searchTerm && (
-              <Chip size="sm" variant="flat" color="primary" className="ml-2">
+              <Chip size="sm" variant="flat" color="primary" className="ms-2">
                 {searchTerm}
               </Chip>
             )}
 
             {filterStatus !== 'all' && (
-              <Chip size="sm" variant="flat" color={getStatusColor(filterStatus)} className="ml-2">
+              <Chip size="sm" variant="flat" color={getStatusColor(filterStatus)} className="ms-2">
                 {t(`node.statusFilter.${filterStatus}`)}
               </Chip>
             )}
 
             {searchInGroup && (
-              <Chip size="sm" variant="flat" color="secondary" className="ml-2">
+              <Chip size="sm" variant="flat" color="secondary" className="ms-2">
                 {t('node.searchInGroups')}
               </Chip>
             )}
 
-            <span className="text-xs text-default-600 ml-2">
+            <span className="text-xs text-default-600 ms-2">
               {t('node.searchTime', { time: searchTime })}
             </span>
           </div>

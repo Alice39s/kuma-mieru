@@ -171,14 +171,19 @@ Never edit generated files (`apps/web/config/generated-config.json` and `apps/we
 
 - Add or update `*.test.ts` files next to the modules you modify when behavior changes.
 - Run `bun run test` from the repository root to verify all workspaces and scripts.
+- Run `bun run test:e2e:i18n` (with the built web app on `http://localhost:3000`) and `bun run test:e2e:docs` (with the static docs build served on `http://127.0.0.1:4173`) to audit layout alignment across every configured locale on desktop (`1280×800`) and mobile (`375×812`).
 
 ## Internationalization (i18n)
 
-Kuma Mieru maintains translations for both the web app and the documentation site, managed through [Crowdin](https://crowdin.com/project/kuma-mieru) (`crowdin.yml`).
+Kuma Mieru uses [Crowdin](https://crowdin.com/project/kuma-mieru) (`crowdin.yml`) as its primary localization platform for both the web app and community-translated documentation.
 
-- `crowdin.yml` uploads `apps/web/messages/en-US.json` and the English docs sources under `apps/docs/content/docs/` (`*.en.mdx` and `meta.en.json`), and scopes docs exports to Crowdin-managed docs locales (`fr`, `pt-BR`, `ru`) via `excluded_target_languages` so hand-written `zh`, `zh-HK`, `ja`, and `ko` docs stay intact.
-- `.github/workflows/crowdin.yml` uses the `CROWDIN_PERSONAL_TOKEN` repository secret to upload updated English sources, download translations, normalize inline code escapes with `scripts/crowdin-format.ts`, format everything with `bun run format`, and manage localization pull requests on the `l10n/crowdin` branch.
-- `README.md` and `README.<locale>.md` stay outside Crowdin because each file links to locale-specific SVG assets under `docs/readme/<locale>/`.
+### Translation Workflow on Crowdin
+
+- **Prefer Crowdin for string edits and proofreading**: Contributors translating or reviewing strings should work directly on [Crowdin](https://crowdin.com/project/kuma-mieru) instead of hand-editing large translation diffs in Git. Live proofread progress (counting only human-approved strings, excluding unapproved machine translation and OpenCC imports) is published to the `badges` branch by `.github/workflows/crowdin-badge.yml`.
+- **Source sync and export scope (`crowdin.yml`)**: `apps/web/messages/en-US.json` and the English docs (`apps/docs/content/docs/**/*.en.mdx`, `meta.en.json`) are uploaded as English sources. Hand-written documentation locales stay protected via `excluded_target_languages` so automated syncs only pull genuinely missing or Crowdin-managed translations without overwriting existing docs.
+- **Automated formatting and PR creation (`.github/workflows/crowdin.yml`)**: On English source updates or the weekly schedule, CI downloads translations, strips Crowdin `mdx_v2` `\<` escapes inside inline code spans with `scripts/crowdin-format.ts`, formats all files with `bun run format` (`oxfmt`), and opens or updates a pull request on `l10n/crowdin` only when real changes remain.
+- **Automated multi-locale UI & mobile CI (`.github/workflows/browserstack.yml`)**: Every pull request touching `apps/web/messages/`, `apps/web/utils/i18n/`, `apps/docs/content/docs/`, `apps/docs/lib/i18n.ts`, `crowdin.yml`, or `scripts/crowdin-*` automatically runs the full-locale Playwright layout audit (`e2e/specs/i18n-layout.spec.ts` and `e2e/specs/docs.spec.ts`), Percy visual diffs, and BrowserStack Automate Mobile real-device checks (Android Chrome & iOS Safari) to catch horizontal overflow, clipped controls, wrapped legends, and RTL regressions across every configured language.
+- **README files**: `README.md` and `README.<locale>.md` stay outside Crowdin because each file links to locale-specific SVG assets under `docs/readme/<locale>/`.
 
 ### Web App (`apps/web`)
 
@@ -186,30 +191,31 @@ Translations live in `apps/web/messages/` as one JSON file per locale (for examp
 
 To update existing strings:
 
-- Contribute via [Crowdin](https://crowdin.com/project/kuma-mieru) or edit `apps/web/messages/<locale>.json` and keep keys consistent with `en-US.json` and `zh-CN.json`.
+- Translate or proofread on [Crowdin](https://crowdin.com/project/kuma-mieru). For urgent fixes submitted directly via GitHub PR, edit `apps/web/messages/<locale>.json` while keeping keys identical to `en-US.json` and `zh-CN.json`.
 
-To add a new locale:
+To register a new locale in code:
 
-1. Add the locale entry to `locales` in `apps/web/utils/i18n/config.ts`.
-2. Add the matching language mapping in `crowdin.yml` and create `apps/web/messages/<locale>.json`.
+1. Add the locale entry to `locales` in `apps/web/utils/i18n/config.ts`. For RTL languages (such as Arabic, Hebrew, Persian, or Urdu), verify `getLocaleDirection` returns `'rtl'` so `<html dir="rtl">` is applied automatically in `apps/web/app/layout.tsx` and `apps/web/app/global-error.tsx`.
+2. Add the matching language in [Crowdin](https://crowdin.com/project/kuma-mieru), update `crowdin.yml` if a custom locale mapping is needed, and create `apps/web/messages/<locale>.json` with all keys present in `en-US.json`.
 3. Register the dynamic import in `messageLoaders` inside `apps/web/utils/i18n/messages.ts`. Unregistered locales cannot be loaded.
 4. Add the matching flag component from `@sankyu/react-circle-flags` to `flagComponents` (keyed by `alpha2Code`) in both `apps/web/components/basic/i18n-switch.tsx` and `apps/web/app/global-error.tsx`.
+5. Run `bun run format:check`, `bun run lint`, `bun run test`, and `bun run test:e2e:i18n` to verify every card, tab bar, drawer, and mobile viewport renders without overflow.
 
 ### Documentation Site (`apps/docs`)
 
 The docs site uses Fumadocs with dot-suffixed locale files:
 
 - `zh` (Simplified Chinese, default): `<page>.mdx` and `meta.json`
-- Other locales (`en`, `zh-HK`, `ja`, `ko`, `fr`, `pt-BR`, `ru`): `<page>.<locale>.mdx` and `meta.<locale>.json`
+- Other locales: `<page>.<locale>.mdx` and `meta.<locale>.json`
 
 Any locale listed in `untranslatedLocales` in `apps/docs/lib/i18n.ts` falls back to the English source files and displays a warning callout linking back to this guide.
 
-To translate or add a docs locale:
+To add a new docs locale:
 
-1. Add the locale to `i18n.languages`, `htmlLang`, and (if not yet translated) `untranslatedLocales` in `apps/docs/lib/i18n.ts`, plus `crowdin.yml`.
+1. Add the locale to `i18n.languages`, `htmlLang`, `localeNames`, and (if not yet translated) `untranslatedLocales` in `apps/docs/lib/i18n.ts`, plus the matching flag in `apps/docs/components/flag.tsx` and mapping in `crowdin.yml`.
 2. Add UI translations and `@fumadocs/language` preset entries in `apps/docs/lib/layout.shared.tsx`.
 3. Translate `meta.<locale>.json` and `<page>.<locale>.mdx` under `apps/docs/content/docs/` (via [Crowdin](https://crowdin.com/project/kuma-mieru) or directly), preserving frontmatter keys, code blocks, MDX components, `pages` slugs, and relative `.mdx` links.
-4. Remove the locale from `untranslatedLocales` once all pages are translated, then run `bunx turbo run build --filter=@kuma-mieru/docs` to verify static generation and content links.
+4. Remove the locale from `untranslatedLocales` once all pages are translated, then build and serve the static docs output (`DOCS_BASE_PATH='' SITE_ORIGIN=http://127.0.0.1:4173 bun run --cwd apps/docs build` and `bun e2e/serve-static.ts apps/docs/out 4173`) and run `bun run test:e2e:docs` to verify static generation, links, and multi-locale layout bounds.
 
 ## Documentation Updates
 

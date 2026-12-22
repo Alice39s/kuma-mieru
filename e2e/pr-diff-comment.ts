@@ -13,6 +13,7 @@ const PREVIEW_ENTRIES: readonly PreviewEntry[] = [
   { file: 'home-light-desktop.png', label: 'Dashboard Home (Light, 1280px)' },
   { file: 'home-dark-desktop.png', label: 'Dashboard Home (Dark, 1280px)' },
   { file: 'home-mobile.png', label: 'Dashboard Home (Mobile, 375px)' },
+  { file: 'home-fr-desktop.png', label: 'Dashboard Home (fr-FR, 1280px)' },
   { file: 'monitor-detail.png', label: 'Monitor Detail (1280px)' },
   { file: 'docs-home-zh.png', label: 'Docs Home (zh, 1280px)' },
   { file: 'docs-home-en.png', label: 'Docs Home (en, 1280px)' },

@@ -385,8 +385,9 @@ export function ThemePlaygroundDrawer() {
               selectedKey={activeTab}
               onSelectionChange={key => setActiveTab(key as PlaygroundTabId)}
               classNames={{
-                tabList: 'w-full gap-1 p-0',
-                tab: 'px-2 h-9 text-xs',
+                base: 'w-full max-w-full',
+                tabList: 'tab-scroll-list w-full max-w-full gap-1 overflow-x-auto p-0',
+                tab: 'h-9 w-auto shrink-0 px-2 text-xs',
               }}
             >
               <Tab

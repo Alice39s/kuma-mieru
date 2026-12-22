@@ -1,4 +1,10 @@
 import { ensureSearchInputVisible, expect, test, waitForDashboardReady } from '../fixtures';
+import {
+  collectLayoutViolations,
+  localeHomePath,
+  switchWebLocale,
+  WEB_LOCALE_KEYS,
+} from '../i18n-audit';
 
 test.describe('Kuma Mieru Dashboard E2E', () => {
   test('renders status page and reports healthy API status', async ({ page }) => {
@@ -66,5 +72,23 @@ test.describe('Kuma Mieru Dashboard E2E', () => {
 
     await page.locator('main button', { hasText: '←' }).first().click();
     await expect(page).toHaveURL(/\/$/);
+  });
+
+  test('renders all configured locales without horizontal overflow', async ({ page }, testInfo) => {
+    const baseUrl = testInfo.project.use.baseURL ?? 'http://localhost:3000';
+    const failures: string[] = [];
+
+    for (const locale of WEB_LOCALE_KEYS) {
+      await switchWebLocale(page, baseUrl, locale);
+      await page.goto(localeHomePath(locale));
+      await waitForDashboardReady(page);
+
+      const issues = await collectLayoutViolations(page, locale);
+      for (const issue of issues) {
+        failures.push(`[${locale}] ${issue.kind}: ${issue.detail}`);
+      }
+    }
+
+    expect(failures, failures.join('\n')).toEqual([]);
   });
 });
