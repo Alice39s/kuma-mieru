@@ -1,0 +1,324 @@
+{
+  "page": {
+    "main": "Inicio",
+    "edit": "Editar esta página",
+    "back": "Volver",
+    "backMonitor": "Volver a la lista de monitores"
+  },
+  "timer": {
+    "pause": "Pausar",
+    "paused": "En pausa",
+    "refreshing": "Actualizando...",
+    "refreshNow": "Actualizar ahora",
+    "lastTime": "Última actualización: {time}",
+    "nextTime": "Se actualiza en {sec} s",
+    "refreshSuccess": "Actualizado correctamente",
+    "pausedInfo": "Actualización automática en pausa",
+    "resumedInfo": "Actualización automática reanudada"
+  },
+  "locale": {
+    "changing": "Cambiando a {locale}...",
+    "changed": "Idioma cambiado a {locale}",
+    "changeError": "Error al cambiar de idioma"
+  },
+  "error": {
+    "unknown": "Error desconocido",
+    "refresh": "Error al actualizar",
+    "monitorNotFound": "Monitor no encontrado",
+    "requestData": "Error al obtener los datos"
+  },
+  "node": {
+    "search": "Buscar monitores...",
+    "clearSearch": "Limpiar búsqueda",
+    "filterResults": "{count} nodos coincidentes",
+    "noMatchingResults": "No se encontraron monitores",
+    "clearFilter": "Limpiar filtro",
+    "searchTime": "Tiempo: {time}ms",
+    "uptimeStatus": "Disponibilidad (24 h)",
+    "latestPing": "Último ping",
+    "avgPing": "Ping promedio",
+    "trimmedAvgPing": "Promedio recortado",
+    "online": "En línea",
+    "offline": "Sin conexión",
+    "pending": "Reintentando",
+    "maintenance": "Mant.",
+    "count": "Últimas {count}",
+    "allStatus": "Todos los estados",
+    "filterByStatus": "Filtrar por estado",
+    "searchInGroups": "Buscar en grupos",
+    "filterTooltip": "Activar para buscar también en nombres de grupo",
+    "groupMatched": "Grupo coincidente",
+    "statusFilter": {
+      "up": "En línea",
+      "down": "Sin conexión",
+      "pending": "Reintentando",
+      "maintenance": "Mantenimiento"
+    }
+  },
+  "alert": {
+    "createdAt": "Publicado el {time}",
+    "updatedAt": "Actualizado el {time}"
+  },
+  "navbar": {
+    "main": "Navegación principal",
+    "toolbar": "Barra de herramientas",
+    "mobileToolbar": "Barra móvil",
+    "mobileNav": "Navegación móvil",
+    "search": "Buscar",
+    "pageTabs": "Pestañas de páginas de estado"
+  },
+  "mode": {
+    "light": "Claro",
+    "dark": "Oscuro",
+    "system": "Sistema"
+  },
+  "noData": "No hay datos disponibles",
+  "noLatencyData": "Sin mediciones de latencia",
+  "safariWarning": "Safari aún no es compatible",
+  "view": {
+    "switchToLite": "Cambiar a vista compacta",
+    "switchToFull": "Cambiar a vista completa",
+    "safariWarning": "Aún no compatible"
+  },
+  "maintenance": {
+    "default": "En mantenimiento programado",
+    "InProgress": "Mantenimiento en curso",
+    "Scheduled": "Mantenimiento programado",
+    "Progress": "Progreso del mantenimiento",
+    "StartsIn": "Inicio programado: {time}",
+    "EndsIn": "Fin estimado: {time}",
+    "timezoneInfo": "Zona horaria: {timezone}",
+    "scheduledMaintenance": "Mantenimiento planificado",
+    "maintenanceInProgress": "Mantenimiento"
+  },
+  "status": {
+    "loading": "Cargando...",
+    "systemNormal": "Todos los sistemas operativos",
+    "systemWarning": "Degradación parcial detectada",
+    "systemError": "Fallo crítico del sistema",
+    "systemPending": "Reintentando comprobaciones",
+    "systemMaintenance": "Servicios en mantenimiento",
+    "systemUnknown": "Estado del sistema no disponible"
+  },
+  "errorPage": {
+    "title": "Algo salió mal",
+    "currentUnavailableTitle": "Esta página de estado no está disponible ahora",
+    "globalTitle": "500 - Sistema no disponible",
+    "notFoundTitle": "404 - Página no encontrada",
+    "diagnostics": "Información de diagnóstico del error",
+    "httpStatus": "Estado HTTP",
+    "httpStatusUnavailable": "Sin respuesta HTTP",
+    "retry": "Reintentar",
+    "retrying": "Reintentando...",
+    "backHome": "Volver al inicio",
+    "globalMessage": "Las fuentes de estado no están accesibles en este momento. Vuelve a intentarlo en unos instantes.",
+    "notFoundMessage": "La página de estado solicitada no existe o ya no está disponible."
+  },
+  "theme": {
+    "switchLabel": "Cambiar tema y apariencia",
+    "colorMode": "Modo de color",
+    "quickPresets": "Preajustes rápidos",
+    "presets": {
+      "default": "Tema clásico predeterminado del panel",
+      "md3": "Tema dinámico Material Design 3 basado en espacio de color HCT",
+      "catppuccin": "Paleta pastel suave para sesiones prolongadas",
+      "dracula": "Superficies oscuras con acentos vibrantes",
+      "everforest": "Paleta de bosque cálida de bajo contraste",
+      "gruvbox-material": "Tonos carbón retro cálidos con bordes nítidos",
+      "monokai": "Paleta clásica de editor de alto contraste",
+      "nord": "Jerarquía nórdica sobria en gris azulado",
+      "one-dark-pro": "Paleta moderna equilibrada para desarrolladores",
+      "tokyo-night": "Lienzo índigo nocturno con acentos cian y azul",
+      "solarized": "Paleta simétrica clara y oscura de bajo deslumbramiento",
+      "vesper": "Lienzo negro minimalista con acentos melocotón cálidos"
+    }
+  },
+  "playground": {
+    "title": "Editor de temas",
+    "openAction": "Abrir editor de temas",
+    "tabs": {
+      "presets": "Temas",
+      "md3": "MD3",
+      "tokens": "Tokens",
+      "share": "Compartir"
+    },
+    "actions": {
+      "peek": "Ver la página detrás",
+      "undo": "Deshacer último cambio",
+      "reset": "Restablecer predeterminado",
+      "resetDone": "Tema restablecido al valor del sitio",
+      "close": "Cerrar editor de temas"
+    },
+    "presets": {
+      "darkFirstHint": "{name} está pensado para modo oscuro; se muestra una variante clara adaptada",
+      "switchToDark": "Usar oscuro",
+      "searchPlaceholder": "Buscar entre {count} temas...",
+      "clearSearch": "Limpiar filtro",
+      "emptySearch": "Ningún tema coincide con el filtro",
+      "categories": {
+        "all": "Todos",
+        "system": "Sistema",
+        "classic": "Clásico",
+        "minimal": "Minimal",
+        "editorial": "Editorial",
+        "nature": "Natural",
+        "expressive": "Expresivo",
+        "retro": "Retro",
+        "windows": "Windows"
+      }
+    },
+    "md3": {
+      "seedTitle": "Color semilla dinámico",
+      "seedDescription": "Genera superficies y roles tonales de Material Design 3 mediante HCT",
+      "seedLabel": "Color semilla",
+      "randomize": "Aleatorio",
+      "variant": "Variante de esquema",
+      "variants": {
+        "tonal-spot": "Tonal Spot",
+        "fidelity": "Fidelidad",
+        "expressive": "Expresivo",
+        "neutral": "Neutral"
+      },
+      "contrast": "Contraste",
+      "contrasts": {
+        "standard": "Estándar",
+        "medium": "Medio",
+        "high": "Alto"
+      },
+      "harmonize": "Armonizar colores de estado",
+      "harmonizeHint": "Ajusta suavemente los tonos de UP/DOWN/PENDING/MAINT hacia tu color semilla",
+      "surfaceLadder": "Escala de superficies"
+    },
+    "tokens": {
+      "contrastHealth": "Contraste WCAG",
+      "surfaceSection": "Superficie y acento",
+      "statusSection": "Estado del monitor",
+      "geometrySection": "Geometría y tipografía",
+      "resetColors": "Restablecer colores",
+      "resetGeometry": "Restablecer diseño",
+      "background": "Fondo de página",
+      "surfaceCard": "Superficie de tarjeta",
+      "foreground": "Texto principal",
+      "primary": "Acento principal",
+      "divider": "Borde y divisor",
+      "fixAa": "Corregir AA",
+      "radius": "Radio de esquina",
+      "radiusOptions": {
+        "none": "Ninguno",
+        "sharp": "Recto",
+        "subtle": "Sutil",
+        "rounded": "Redondeado",
+        "pill": "Píldora"
+      },
+      "surfaceStyle": "Elevación de superficie",
+      "surfaceOptions": {
+        "flat": "Plano",
+        "soft": "Suave",
+        "elevated": "Elevado",
+        "clay": "Arcilla",
+        "brutal": "Brutal"
+      },
+      "borderStyle": "Borde de tarjeta",
+      "borderOptions": {
+        "none": "Ninguno",
+        "subtle": "Sutil",
+        "crisp": "Nítido",
+        "bold": "Marcado"
+      },
+      "fontStyle": "Tipografía",
+      "fontOptions": {
+        "sans": "Sans",
+        "serif": "Serif",
+        "mono": "Mono"
+      },
+      "letterSpacing": "Espaciado entre letras",
+      "trackingOptions": {
+        "tight": "Estrecho",
+        "normal": "Normal",
+        "wide": "Amplio"
+      },
+      "density": "Densidad",
+      "densityOptions": {
+        "compact": "Compacta",
+        "default": "Estándar",
+        "relaxed": "Amplia"
+      },
+      "cardView": "Diseño de tarjeta",
+      "cardViewOptions": {
+        "full": "Completo",
+        "lite": "Compacto"
+      },
+      "monoNumeric": "Números tabulares monoespaciados"
+    },
+    "css": {
+      "enable": "Activar CSS personalizado",
+      "escapeHint": "Pulsa Alt+Shift+R para desactivar o abre ?safe=1 para el modo seguro",
+      "demoEscapeHint": "Pulsa Alt+Shift+R para desactivar; las URL externas están bloqueadas en el modo demo",
+      "upstreamActive": "Se aplica el customCSS saneado de Uptime Kuma",
+      "placeholder": "/* Escribe CSS personalizado con --km-*, --heroui-*, --md-sys-* o .km-* */",
+      "diagnosticsTitle": "Falló la validación de CSS (se mantiene la última hoja válida)",
+      "autocompleteHint": "Escribe -- o .km- para variables de tema y selectores"
+    },
+    "snippets": {
+      "glassCards": "Tarjetas cristal",
+      "pillBars": "Barras redondeadas",
+      "compactHeader": "Grupos compactos",
+      "hideFooter": "Ocultar pie"
+    },
+    "share": {
+      "linkTitle": "Compartir enlace de vista previa",
+      "linkDescription": "Quien abra el enlace verá tu tema sin sobrescribir su configuración local",
+      "copyLink": "Copiar enlace",
+      "linkCopied": "Enlace del tema copiado",
+      "exportTitle": "Exportación y despliegue",
+      "copyJson": "Copiar JSON",
+      "downloadJson": "Descargar JSON",
+      "copyCss": "Copiar CSS",
+      "copyEnv": "Copiar .env",
+      "jsonCopied": "JSON del tema copiado",
+      "cssCopied": "CSS compilado copiado",
+      "envCopied": "Fragmento .env copiado",
+      "importTitle": "Importar JSON de tema",
+      "importPlaceholder": "Pega el JSON del tema...",
+      "importAction": "Validar e importar",
+      "imported": "Configuración del tema importada",
+      "previewing": "Previsualizando el tema compartido \"{preset}\" sin modificar tus ajustes locales",
+      "applyLocal": "Aplicar localmente",
+      "applied": "Tema compartido guardado localmente",
+      "exitPreview": "Salir de vista previa",
+      "invalidLink": "El enlace del tema compartido no es válido o está dañado"
+    },
+    "safeMode": {
+      "title": "Modo seguro activo",
+      "description": "Los temas y el CSS personalizados están desactivados temporalmente",
+      "clearCss": "Limpiar CSS personalizado",
+      "resetAll": "Restablecer todo",
+      "exit": "Salir del modo seguro"
+    },
+    "admin": {
+      "unlockEntry": "Desbloquear editor de temas admin",
+      "unlockTitle": "Desbloqueo de temas admin",
+      "unlockDescription": "Introduce el token de administrador para previsualizar temas en vivo y exportar la configuración. La sesión se guarda en una cookie firmada HttpOnly.",
+      "tokenLabel": "Token de administrador",
+      "tokenPlaceholder": "Pega tu KUMA_MIERU_ADMIN_TOKEN",
+      "unlockAction": "Desbloquear",
+      "cancel": "Cancelar",
+      "unlockSuccess": "Editor de temas de administrador desbloqueado",
+      "invalidToken": "Token de administrador no válido",
+      "rateLimited": "Demasiados intentos. Vuelve a intentarlo en {seconds} s",
+      "disabled": "El desbloqueo de temas admin está desactivado en este despliegue",
+      "networkError": "No se pudo conectar con el endpoint de autenticación",
+      "badge": "Admin",
+      "lockAction": "Bloquear y cerrar sesión",
+      "lockedToast": "Sesión de administrador bloqueada; se restauró el tema del despliegue",
+      "deployTitle": "Modo de vista previa sin estado",
+      "deployDescription": "Los cambios solo se muestran en tu sesión y no se escriben en disco. Copia el bloque .env inferior y vuelve a desplegar para publicarlos."
+    },
+    "demo": {
+      "entry": "Abrir editor de temas (Demo)",
+      "badge": "Demo",
+      "deployTitle": "Modo sandbox de demostración",
+      "deployDescription": "Previsualiza temas en esta pestaña sin escribir en el servidor ni requerir acceso admin. Copia el bloque .env inferior para aplicarlo en tu despliegue."
+    }
+  }
+}

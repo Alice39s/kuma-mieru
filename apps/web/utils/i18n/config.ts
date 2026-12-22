@@ -62,6 +62,24 @@ export const locales = [
     flag: '🇸🇦',
     alpha2Code: 'SA',
   },
+  {
+    key: 'es-ES',
+    name: 'Español',
+    flag: '🇪🇸',
+    alpha2Code: 'ES',
+  },
+  {
+    key: 'hi-IN',
+    name: 'हिन्दी',
+    flag: '🇮🇳',
+    alpha2Code: 'IN',
+  },
+  {
+    key: 'de-DE',
+    name: 'Deutsch',
+    flag: '🇩🇪',
+    alpha2Code: 'DE',
+  },
 ] as const;
 
 const RTL_LANGUAGE_CODES = new Set(['ar', 'he', 'fa', 'ur']);

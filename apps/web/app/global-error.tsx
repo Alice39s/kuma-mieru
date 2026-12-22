@@ -19,8 +19,11 @@ import {
 import {
   FlagBr,
   FlagCn,
+  FlagDe,
+  FlagEs,
   FlagFr,
   FlagHk,
+  FlagIn,
   FlagJp,
   FlagKr,
   FlagRu,
@@ -43,6 +46,9 @@ const flagComponents: Record<string, React.ComponentType<{ width?: number; heigh
   RU: FlagRu,
   FR: FlagFr,
   SA: FlagSa,
+  ES: FlagEs,
+  IN: FlagIn,
+  DE: FlagDe,
 };
 
 const subscribeToLanguageChange = (onLanguageChange: () => void) => {
