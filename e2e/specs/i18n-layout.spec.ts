@@ -53,13 +53,15 @@ test.describe('Multi-Locale Web UI Alignment Audit', () => {
 
           const playgroundButton = page.locator('header button:has(svg.lucide-palette)').first();
           if (await playgroundButton.isVisible()) {
+            const drawer = page.locator('[data-theme-playground="drawer"]');
             await playgroundButton.click();
-            await page.waitForTimeout(250);
+            await expect(drawer).toBeVisible();
             const drawerIssues = await collectLayoutViolations(page, locale);
             for (const issue of drawerIssues) {
               failures.push(`[${locale}][desktop][playground] ${issue.kind}: ${issue.detail}`);
             }
             await page.keyboard.press('Escape');
+            await expect(drawer).toBeHidden();
           }
         }
       }
