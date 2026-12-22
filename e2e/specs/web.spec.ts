@@ -1,5 +1,10 @@
 import { ensureSearchInputVisible, expect, test, waitForDashboardReady } from '../fixtures';
-import { collectLayoutViolations, switchWebLocale, WEB_LOCALE_KEYS } from '../i18n-audit';
+import {
+  collectLayoutViolations,
+  localeHomePath,
+  switchWebLocale,
+  WEB_LOCALE_KEYS,
+} from '../i18n-audit';
 
 test.describe('Kuma Mieru Dashboard E2E', () => {
   test('renders status page and reports healthy API status', async ({ page }) => {
@@ -75,7 +80,7 @@ test.describe('Kuma Mieru Dashboard E2E', () => {
 
     for (const locale of WEB_LOCALE_KEYS) {
       await switchWebLocale(page, baseUrl, locale);
-      await page.goto('/');
+      await page.goto(localeHomePath(locale));
       await waitForDashboardReady(page);
 
       const issues = await collectLayoutViolations(page, locale);

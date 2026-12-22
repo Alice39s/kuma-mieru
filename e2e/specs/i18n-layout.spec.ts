@@ -1,5 +1,10 @@
 import { expect, test, waitForDashboardReady } from '../fixtures';
-import { collectLayoutViolations, switchWebLocale, WEB_LOCALE_KEYS } from '../i18n-audit';
+import {
+  collectLayoutViolations,
+  localeHomePath,
+  switchWebLocale,
+  WEB_LOCALE_KEYS,
+} from '../i18n-audit';
 import {
   README_BADGE_VARIANTS,
   renderLocalizationBanner,
@@ -23,7 +28,7 @@ test.describe('Multi-Locale Web UI Alignment Audit', () => {
 
       for (const viewport of VIEWPORTS) {
         await page.setViewportSize({ width: viewport.width, height: viewport.height });
-        await page.goto('/');
+        await page.goto(localeHomePath(locale));
         await waitForDashboardReady(page);
 
         const homeIssues = await collectLayoutViolations(page, locale);
@@ -34,13 +39,16 @@ test.describe('Multi-Locale Web UI Alignment Audit', () => {
         if (viewport.name === 'desktop') {
           const searchInput = page.getByRole('searchbox').first();
           if (await searchInput.isVisible()) {
-            await searchInput.fill('a');
-            await page.waitForTimeout(200);
+            const cards = page.locator('.km-monitor-card');
+            const initialCount = await cards.count();
+            await searchInput.fill('API');
+            await expect(cards).not.toHaveCount(initialCount);
             const filterIssues = await collectLayoutViolations(page, locale);
             for (const issue of filterIssues) {
               failures.push(`[${locale}][desktop][filter] ${issue.kind}: ${issue.detail}`);
             }
             await searchInput.fill('');
+            await expect(cards).toHaveCount(initialCount);
           }
 
           const playgroundButton = page.locator('header button:has(svg.lucide-palette)').first();

@@ -171,7 +171,7 @@ Never edit generated files (`apps/web/config/generated-config.json` and `apps/we
 
 - Add or update `*.test.ts` files next to the modules you modify when behavior changes.
 - Run `bun run test` from the repository root to verify all workspaces and scripts.
-- Run `bun run test:e2e:i18n` (with built web/docs servers running) to audit layout alignment across every configured locale on desktop (`1280×800`) and mobile (`375×812`).
+- Run `bun run test:e2e:i18n` (with the built web app on `http://localhost:3000`) and `bun run test:e2e:docs` (with the static docs build served on `http://127.0.0.1:4173`) to audit layout alignment across every configured locale on desktop (`1280×800`) and mobile (`375×812`).
 
 ## Internationalization (i18n)
 
@@ -215,7 +215,7 @@ To add a new docs locale:
 1. Add the locale to `i18n.languages`, `htmlLang`, `localeNames`, and (if not yet translated) `untranslatedLocales` in `apps/docs/lib/i18n.ts`, plus the matching flag in `apps/docs/components/flag.tsx` and mapping in `crowdin.yml`.
 2. Add UI translations and `@fumadocs/language` preset entries in `apps/docs/lib/layout.shared.tsx`.
 3. Translate `meta.<locale>.json` and `<page>.<locale>.mdx` under `apps/docs/content/docs/` (via [Crowdin](https://crowdin.com/project/kuma-mieru) or directly), preserving frontmatter keys, code blocks, MDX components, `pages` slugs, and relative `.mdx` links.
-4. Remove the locale from `untranslatedLocales` once all pages are translated, then run `bunx turbo run build --filter=@kuma-mieru/docs` and `bun run test:e2e:docs` to verify static generation, links, and multi-locale layout bounds.
+4. Remove the locale from `untranslatedLocales` once all pages are translated, then build and serve the static docs output (`DOCS_BASE_PATH='' SITE_ORIGIN=http://127.0.0.1:4173 bun run --cwd apps/docs build` and `bun e2e/serve-static.ts apps/docs/out 4173`) and run `bun run test:e2e:docs` to verify static generation, links, and multi-locale layout bounds.
 
 ## Documentation Updates
 

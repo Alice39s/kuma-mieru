@@ -235,6 +235,7 @@ jobs:
         with:
           name: pr-visual-previews-${{ github.run_id }}
           path: .pr-visual/
+          include-hidden-files: true
           retention-days: 7
 
       - name: Upload Playwright report
