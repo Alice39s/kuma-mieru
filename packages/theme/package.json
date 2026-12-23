@@ -1,24 +1,91 @@
 {
   "name": "@kuma-mieru/theme",
-  "version": "0.0.0",
-  "private": true,
+  "version": "0.1.0",
+  "description": "Framework-agnostic theme compiler, Material Design 3 palette engine, sanitized Custom CSS pipeline, and GitHub Gist theme import/export for Kuma Mieru.",
+  "keywords": [
+    "kuma-mieru",
+    "uptime-kuma",
+    "theme",
+    "material-design-3",
+    "css-variables",
+    "postcss",
+    "gist"
+  ],
+  "homepage": "https://github.com/Alice39s/kuma-mieru/tree/main/packages/theme#readme",
+  "bugs": {
+    "url": "https://github.com/Alice39s/kuma-mieru/issues"
+  },
+  "repository": {
+    "type": "git",
+    "url": "git+https://github.com/Alice39s/kuma-mieru.git",
+    "directory": "packages/theme"
+  },
   "license": "MPL-2.0",
+  "author": "Alice39s",
   "type": "module",
+  "sideEffects": [
+    "./tokens.css"
+  ],
+  "engines": {
+    "node": ">=20.0.0"
+  },
+  "main": "./dist/index.js",
+  "module": "./dist/index.js",
+  "types": "./dist/index.d.ts",
   "exports": {
-    "./hero": "./hero.ts",
-    "./palette": "./palette.ts",
-    "./tokens.css": "./tokens.css"
+    ".": {
+      "types": "./dist/index.d.ts",
+      "default": "./dist/index.js"
+    },
+    "./hero": {
+      "types": "./dist/hero.d.ts",
+      "default": "./dist/hero.js"
+    },
+    "./palette": {
+      "types": "./dist/palette.d.ts",
+      "default": "./dist/palette.js"
+    },
+    "./tokens.css": "./tokens.css",
+    "./package.json": "./package.json"
+  },
+  "files": [
+    "dist",
+    "tokens.css",
+    "README.md",
+    "LICENSE"
+  ],
+  "publishConfig": {
+    "access": "public"
   },
   "scripts": {
-    "lint": "oxlint --type-aware --type-check --deny-warnings",
-    "lint:fix": "oxlint --fix && oxfmt"
+    "build": "tsdown",
+    "dev": "tsdown --watch",
+    "lint": "oxlint --tsconfig tsconfig.build.json --type-aware --type-check --deny-warnings",
+    "lint:fix": "oxlint --fix && oxfmt",
+    "test": "bun test",
+    "publint": "publint --strict"
   },
   "dependencies": {
-    "@heroui/theme": "2.4.26"
+    "@material/material-color-utilities": "^0.4.0",
+    "lz-string": "^1.5.0",
+    "postcss": "8.5.35",
+    "valibot": "^1.6.0"
+  },
+  "peerDependencies": {
+    "@heroui/theme": "^2.4.0"
+  },
+  "peerDependenciesMeta": {
+    "@heroui/theme": {
+      "optional": true
+    }
   },
   "devDependencies": {
+    "@heroui/theme": "2.4.26",
     "@kuma-mieru/tsconfig": "workspace:*",
+    "@types/bun": "^1.5.0",
     "@types/node": "26.6.12",
-    "tailwindcss": "^4.3.5"
+    "publint": "^0.3.25",
+    "tailwindcss": "^4.3.5",
+    "tsdown": "^0.23.11"
   }
 }

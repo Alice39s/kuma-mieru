@@ -286,7 +286,17 @@
       "applyLocal": "应用到本地",
       "applied": "已保存为本地主题",
       "exitPreview": "退出预览",
-      "invalidLink": "分享的主题链接无效或已损坏"
+      "invalidLink": "分享的主题链接无效或已损坏",
+      "gistTitle": "GitHub Gist 导入与导出",
+      "gistDescription": "仅导入或导出白名单主题配置 JSON 与安全校验后的纯 CSS。Token 仅在本次请求内存中使用，不会写入本地存储。",
+      "gistImportPlaceholder": "粘贴 GitHub Gist 链接或 ID...",
+      "gistImportAction": "从 Gist 导入",
+      "gistImported": "已从 GitHub Gist 导入主题",
+      "gistTokenPlaceholder": "GitHub PAT（需 gist 权限，仅导出时填写）",
+      "gistPublicToggle": "公开 Gist",
+      "gistExportAction": "导出到 Gist",
+      "gistExported": "已创建 Gist 并复制链接",
+      "gistOpenLink": "打开刚创建的 Gist"
     },
     "safeMode": {
       "title": "安全模式已开启",

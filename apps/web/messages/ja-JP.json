@@ -286,7 +286,17 @@
       "applyLocal": "ローカルに適用",
       "applied": "ローカルテーマとして保存しました",
       "exitPreview": "プレビュー終了",
-      "invalidLink": "共有テーマリンクが無効または破損しています"
+      "invalidLink": "共有テーマリンクが無効または破損しています",
+      "gistTitle": "GitHub Gist Sync",
+      "gistDescription": "Import or export whitelisted theme JSON and sanitized CSS via GitHub Gist. Tokens are used once in memory and never stored.",
+      "gistImportPlaceholder": "Paste GitHub Gist URL or ID...",
+      "gistImportAction": "Import from Gist",
+      "gistImported": "Theme imported from GitHub Gist",
+      "gistTokenPlaceholder": "GitHub PAT (gist scope, optional for export)",
+      "gistPublicToggle": "Public Gist",
+      "gistExportAction": "Export to Gist",
+      "gistExported": "Gist created and URL copied",
+      "gistOpenLink": "Open created Gist"
     },
     "safeMode": {
       "title": "セーフモード有効",
