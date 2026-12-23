@@ -1,0 +1,111 @@
+---
+title: Custom Themes and Gist Sync
+description: Author custom themes with @kuma-mieru/theme, validate Custom CSS safely, and import or export configurations via GitHub Gist.
+icon: Palette
+---
+
+Kuma Mieru publishes its theme engine as `@kuma-mieru/theme`. You can use it to author, validate, and compile theme configurations locally, preview them in Theme Playground, and import or share them through GitHub Gist.
+
+## Install `@kuma-mieru/theme`
+
+```bash
+npm install @kuma-mieru/theme
+# or
+bun add @kuma-mieru/theme
+```
+
+Available package entry points:
+
+- `@kuma-mieru/theme`: preset definitions, Material Design 3 palette engine, theme compiler, Custom CSS sanitizer, Valibot schemas, and GitHub Gist helpers.
+- `@kuma-mieru/theme/hero`: HeroUI Tailwind plugin instance (requires optional peer `@heroui/theme`).
+- `@kuma-mieru/theme/palette`: plain dark palette colors for renderers without CSS variable support (such as OG images).
+- `@kuma-mieru/theme/tokens.css`: shared semantic CSS custom properties and typography utilities.
+
+## Whitelisted theme configuration schema
+
+Theme payloads accept structured options and PostCSS-validated CSS only. HTML, JavaScript, and executable directives are rejected:
+
+```json
+{
+  "version": 1,
+  "preset": "md3",
+  "md3": {
+    "seedColor": "#006a6a",
+    "variant": "tonal-spot",
+    "contrast": 0,
+    "harmonizeStatus": true
+  },
+  "overrides": {
+    "primary": "#006a6a",
+    "statusUp": "#15803d"
+  },
+  "geometry": {
+    "radius": "rounded",
+    "surfaceStyle": "soft",
+    "borderStyle": "subtle",
+    "density": "default",
+    "monoNumeric": true
+  },
+  "customCss": {
+    "enabled": true,
+    "code": ".km-monitor-card { backdrop-filter: blur(12px); }"
+  }
+}
+```
+
+Color overrides require 6-digit hex strings (such as `#3b82f6`), and geometry properties require enumerated values. Unknown keys are stripped during schema parsing.
+
+## Public CSS tokens and class hooks
+
+Target semantic custom properties and `.km-*` hooks when writing Custom CSS:
+
+- Surfaces and borders: `--km-surface-page`, `--km-surface-card`, `--km-surface-elevated`, `--km-surface-popover`, `--km-border-subtle`
+- Status colors: `--km-status-up`, `--km-status-down`, `--km-status-pending`, `--km-status-maintenance`, `--km-status-unknown`
+- Component hooks: `.km-monitor-card`, `.km-card-body`, `.km-surface-panel`, `.km-status-banner`, `.km-status-block`, `.km-group-section`, `.km-numeric`
+
+## Author and validate locally
+
+Use `compileTheme` and `validateSafeThemeConfig` to test a configuration before importing it:
+
+```ts
+import {
+  compileTheme,
+  createDefaultThemeConfig,
+  formatCompiledThemeCss,
+  validateSafeThemeConfig,
+} from '@kuma-mieru/theme';
+
+const config = createDefaultThemeConfig({
+  defaultPreset: 'catppuccin',
+  customCss: '.km-monitor-card { border-radius: 14px; }',
+});
+
+const checked = validateSafeThemeConfig(config);
+if (!checked.ok) {
+  throw new Error(checked.error);
+}
+
+const dark = compileTheme(checked.config, 'dark');
+const css = formatCompiledThemeCss(checked.config, checked.config.customCss.code);
+console.log(dark.themeColor, css.length);
+```
+
+## Security boundaries
+
+Every configuration imported from JSON, share links, or GitHub Gist passes two gates:
+
+1. Valibot whitelist validation: enforces allowed keys and caps Gist files at `131072` bytes and Custom CSS at `32768` bytes.
+2. PostCSS AST sanitization (`compileCustomCss`):
+   - Blocks `@import`, `@charset`, and `@namespace` at-rules.
+   - Blocks `javascript:`, `vbscript:`, `data:text/html`, `expression()`, `-moz-binding`, and `behavior`.
+   - Blocks external HTTP/HTTPS URLs inside `url()`, `image-set()`, and related CSS resource functions.
+   - Enforces at most `500` rules and `10` nesting levels.
+   - Wraps output in `@layer km-user-css` and appends `:not([data-theme-playground])` so playground controls stay accessible.
+   - Injects stylesheets exclusively through `style.textContent` without HTML or script execution.
+
+## Import and export via GitHub Gist
+
+Open **Theme Playground -> Share** on your dashboard:
+
+- **Import from Gist**: paste a `https://gist.github.com/<user>/<id>` URL or hexadecimal Gist ID and select **Import from Gist**. Requests only target `api.github.com/gists/<id>`, prefer `kuma-mieru-theme.json` (falling back to the first `.json` or `.css` file), and apply only validated payloads.
+- **Export to Gist**: enter a GitHub Personal Access Token with the `gist` scope (kept only in memory for the single request, cleared immediately after export, and never written to browser storage), choose public or secret visibility, and select **Export to Gist**. The export writes both `kuma-mieru-theme.json` and a compiled `kuma-mieru-theme.css` preview and copies the created Gist URL.
