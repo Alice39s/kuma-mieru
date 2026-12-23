@@ -35,6 +35,10 @@ jobs:
   publish:
     name: Publish @kuma-mieru/core
     runs-on: ubuntu-latest
+    outputs:
+      package_name: ${{ steps.pkg.outputs.name }}
+      package_version: ${{ steps.pkg.outputs.version }}
+      published: ${{ steps.publish_state.outputs.published }}
     steps:
       - name: Checkout repository
         uses: actions/checkout@v4
@@ -95,6 +99,7 @@ jobs:
           bun run --cwd packages/core publint
 
       - name: Publish to npm
+        id: publish_state
         if: steps.check.outputs.already_published != 'true' || inputs.dry_run == true
         env:
           AUTH_MODE: ${{ inputs.auth_mode || 'oidc' }}
@@ -129,6 +134,11 @@ jobs:
           echo "npm version: $(npm --version)"
           echo "auth_mode: $AUTH_MODE, dist_tag: $DIST_TAG, dry_run: ${DRY_RUN:-false}"
           (cd packages/core && npm "${PUBLISH_ARGS[@]}")
+          if [ "$DRY_RUN" != "true" ]; then
+            echo "published=true" >> "$GITHUB_OUTPUT"
+          else
+            echo "published=false" >> "$GITHUB_OUTPUT"
+          fi
 
       - name: Create git tag and GitHub release
         if: steps.check.outputs.already_published != 'true' && inputs.dry_run != true
@@ -146,3 +156,12 @@ jobs:
             fi
             gh release create "$TAG" --repo "${{ github.repository }}" --target "${{ github.sha }}" "${RELEASE_FLAGS[@]}"
           fi
+
+  smoke:
+    name: Post-publish smoke tests
+    needs: publish
+    if: needs.publish.outputs.published == 'true'
+    uses: ./.github/workflows/smoke-published-packages.yml
+    with:
+      package_name: ${{ needs.publish.outputs.package_name }}
+      package_version: ${{ needs.publish.outputs.package_version }}
