@@ -1,4 +1,6 @@
 import assert from 'node:assert/strict';
+import { readFileSync } from 'node:fs';
+import { createRequire } from 'node:module';
 
 const packageName = process.argv[2];
 
@@ -42,10 +44,32 @@ if (packageName === '@kuma-mieru/core') {
     blockExternalUrls: true,
   });
   assert.equal(blocked.valid, false);
+
+  const blockedCustomProp = theme.compileCustomCss(
+    ':root { --remote: "https://evil.example/a.png"; } .x { background-image: image-set(var(--remote)); }',
+    {
+      layer: 'km-user-css',
+      protectPlayground: true,
+      blockExternalUrls: true,
+    }
+  );
+  assert.equal(blockedCustomProp.valid, false);
+
+  const encoded = theme.encodeThemeSharePayload(config);
+  const decoded = theme.decodeThemeSharePayload(encoded);
+  assert.equal(decoded.ok, true);
+  assert.equal(decoded.config.preset, 'md3');
+
   assert.equal(
-    theme.parseGistId('https://gist.github.com/Alice39s/0123456789abcdef0123456789abcdef'),
+    theme.parseGistId(
+      'https://gist.githubusercontent.com/Alice39s/0123456789abcdef0123456789abcdef/raw/fedcba9876543210fedcba9876543210/kuma-mieru-theme.json'
+    ),
     '0123456789abcdef0123456789abcdef'
   );
+
+  const require = createRequire(import.meta.url);
+  const tokensCssPath = require.resolve('@kuma-mieru/theme/tokens.css');
+  assert.ok(readFileSync(tokensCssPath, 'utf8').includes('--heroui-background'));
   console.log('smoke ok: @kuma-mieru/theme');
 } else {
   throw new Error(`Unsupported smoke target package: ${packageName ?? '(missing)'}`);

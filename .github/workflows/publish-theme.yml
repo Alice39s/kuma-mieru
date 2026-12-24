@@ -159,7 +159,7 @@ jobs:
   smoke:
     name: Post-publish smoke tests
     needs: publish
-    if: needs.publish.outputs.published == 'true'
+    if: ${{ !cancelled() && needs.publish.outputs.published == 'true' }}
     uses: ./.github/workflows/smoke-published-packages.yml
     with:
       package_name: ${{ needs.publish.outputs.package_name }}

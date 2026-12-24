@@ -99,8 +99,7 @@ jobs:
         if: matrix.node_version == 'nightly'
         run: |
           set -euo pipefail
-          INDEX_JSON=$(curl -fsSL https://nodejs.org/download/nightly/index.json)
-          NIGHTLY_VER=$(node -e "const list = JSON.parse(process.argv[1]); const found = list.find(v => Array.isArray(v.files) && v.files.includes('linux-x64')); if (!found) process.exit(1); console.log(found.version);" "$INDEX_JSON")
+          NIGHTLY_VER=$(curl -fsSL https://nodejs.org/download/nightly/index.json | node -e "const fs = require('node:fs'); const list = JSON.parse(fs.readFileSync(0, 'utf8')); const found = list.find(v => Array.isArray(v.files) && v.files.includes('linux-x64')); if (!found) process.exit(1); console.log(found.version);")
           echo "Installing Node.js nightly $NIGHTLY_VER"
           mkdir -p "$RUNNER_TEMP/node-nightly"
           curl -fsSL "https://nodejs.org/download/nightly/${NIGHTLY_VER}/node-${NIGHTLY_VER}-linux-x64.tar.xz" \
@@ -187,8 +186,9 @@ jobs:
               bun smoke.mjs "$PKG_NAME"
               ;;
             yarn)
+              printf 'nodeLinker: node-modules\n' > .yarnrc.yml
               yarn --version
-              yarn add "$PKG_SPEC"
+              YARN_CACHE_FOLDER="$RUNNER_TEMP/cache-yarn" yarn add "$PKG_SPEC"
               node smoke.mjs "$PKG_NAME"
               ;;
           esac
