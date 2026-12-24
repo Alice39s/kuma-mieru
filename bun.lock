@@ -160,7 +160,6 @@
       "name": "@kuma-mieru/theme",
       "version": "0.1.0",
       "dependencies": {
-        "@material/material-color-utilities": "^0.4.0",
         "lz-string": "^1.5.0",
         "postcss": "8.5.35",
         "valibot": "^1.6.0",
@@ -168,6 +167,7 @@
       "devDependencies": {
         "@heroui/theme": "2.4.26",
         "@kuma-mieru/tsconfig": "workspace:*",
+        "@material/material-color-utilities": "^0.4.0",
         "@types/bun": "^1.5.0",
         "@types/node": "26.6.12",
         "publint": "^0.3.25",

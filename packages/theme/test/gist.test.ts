@@ -5,6 +5,8 @@ import {
   compileTheme,
   createDefaultThemeConfig,
   createThemeGist,
+  decodeThemeSharePayload,
+  encodeThemeSharePayload,
   fetchThemeFromGist,
   GIST_THEME_CSS_FILENAME,
   GIST_THEME_JSON_FILENAME,
@@ -42,6 +44,40 @@ describe('@kuma-mieru/theme core compilation', () => {
     );
     expect(bad.valid).toBe(false);
     expect(bad.diagnostics.some(d => d.severity === 'error')).toBe(true);
+
+    const customPropBypass = compileCustomCss(
+      ':root { --remote: "https://example.invalid/a.png"; } .km-monitor-card { background-image: image-set(var(--remote)); }',
+      { layer: 'km-user-css', protectPlayground: true, blockExternalUrls: true }
+    );
+    expect(customPropBypass.valid).toBe(false);
+
+    const escapedCustomPropBypass = compileCustomCss(
+      ':root { --remote: "https\\3a //example.invalid/a.png"; }',
+      { layer: 'km-user-css', protectPlayground: true, blockExternalUrls: true }
+    );
+    expect(escapedCustomPropBypass.valid).toBe(false);
+
+    const propertyInitialValueBypass = compileCustomCss(
+      '@property --remote-img { syntax: "*"; inherits: false; initial-value: "//example.invalid/x.png"; }',
+      { layer: 'km-user-css', protectPlayground: true, blockExternalUrls: true }
+    );
+    expect(propertyInitialValueBypass.valid).toBe(false);
+  });
+
+  test('round-trips share payload encoding via lz-string', () => {
+    const config = createDefaultThemeConfig(
+      {
+        defaultPreset: 'catppuccin',
+        customCss: '.km-monitor-card { border-radius: 12px; }',
+      },
+      { includeDeploymentCustomCss: true }
+    );
+    const encoded = encodeThemeSharePayload(config);
+    const decoded = decodeThemeSharePayload(encoded);
+    expect(decoded.ok).toBe(true);
+    if (decoded.ok) {
+      expect(decoded.config).toEqual(config);
+    }
   });
 });
 
@@ -53,6 +89,21 @@ describe('Gist theme import/export and XSS guards', () => {
     expect(parseGistId('https://gist.github.com/Alice39s/0123456789abcdef0123456789abcdef')).toBe(
       '0123456789abcdef0123456789abcdef'
     );
+    expect(
+      parseGistId(
+        'https://gist.github.com/0123456789abcdef0123456789abcdef/fedcba9876543210fedcba9876543210'
+      )
+    ).toBe('0123456789abcdef0123456789abcdef');
+    expect(
+      parseGistId(
+        'https://gist.githubusercontent.com/Alice39s/0123456789abcdef0123456789abcdef/raw/fedcba9876543210fedcba9876543210/kuma-mieru-theme.json'
+      )
+    ).toBe('0123456789abcdef0123456789abcdef');
+    expect(
+      parseGistId(
+        'https://gist.githubusercontent.com/0123456789abcdef0123456789abcdef/raw/fedcba9876543210fedcba9876543210/theme.css'
+      )
+    ).toBe('0123456789abcdef0123456789abcdef');
     expect(parseGistId('https://evil.example/0123456789abcdef0123456789abcdef')).toBeNull();
     expect(parseGistId('javascript:alert(1)')).toBeNull();
     expect(parseGistId('not-a-gist')).toBeNull();

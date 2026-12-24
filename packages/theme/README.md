@@ -42,7 +42,7 @@ const css = formatCompiledThemeCss(config);
 
 ### Sanitize Custom CSS
 
-`compileCustomCss` parses CSS through PostCSS, enforces size/rule/nesting caps (`32768` bytes, `500` rules, `10` levels), blocks `@import`, `@charset`, `@namespace`, `javascript:`, `vbscript:`, `data:text/html`, `expression()`, `-moz-binding`, and external resource URLs, wraps rules in a cascade layer, and excludes `[data-theme-playground]`.
+`compileCustomCss` parses CSS through PostCSS, enforces size/rule/nesting caps (`32768` bytes, `500` rules, `10` levels), blocks `@import`, `@charset`, `@namespace`, `javascript:`, `vbscript:`, `data:text/html`, `expression()`, `-moz-binding`, and external resource URLs (including custom properties) when `blockExternalUrls: true`, wraps rules in a cascade layer, and excludes `[data-theme-playground]`.
 
 ```ts
 import { compileCustomCss } from '@kuma-mieru/theme';

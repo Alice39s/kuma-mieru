@@ -1,5 +1,7 @@
-import { compressToEncodedURIComponent, decompressFromEncodedURIComponent } from 'lz-string';
+import lzString from 'lz-string';
 import { parse, safeParse, summarize } from 'valibot';
+
+const { compressToEncodedURIComponent, decompressFromEncodedURIComponent } = lzString;
 
 import { themeConfigSchema } from './schemas';
 import {

@@ -341,7 +341,7 @@ export function compileCustomCss(
       diagnostics.push({
         ...nodeRange(atRule),
         severity: 'error',
-        message: 'External URLs are disabled in Demo mode',
+        message: 'External URLs are not allowed when external URL blocking is enabled',
       });
       atRule.remove();
       return;
@@ -425,13 +425,22 @@ export function compileCustomCss(
       }
     }
 
-    if (blockExternalUrls && hasExternalResourceFunctionUrl(normalizedValue)) {
-      diagnostics.push({
-        ...nodeRange(decl),
-        severity: 'error',
-        message: 'External URLs are disabled in Demo mode',
-      });
-      decl.remove();
+    if (blockExternalUrls) {
+      const isCustomPropOrInitialValue =
+        normalizedProp.startsWith('--') || normalizedProp === 'initial-value';
+      const hasBlockedCustomPropUrl =
+        isCustomPropOrInitialValue &&
+        (EXTERNAL_CSS_URL_PATTERN.test(normalizedValue) ||
+          EXTERNAL_CSS_URL_PATTERN.test(compactValue));
+
+      if (hasBlockedCustomPropUrl || hasExternalResourceFunctionUrl(normalizedValue)) {
+        diagnostics.push({
+          ...nodeRange(decl),
+          severity: 'error',
+          message: 'External URLs are not allowed when external URL blocking is enabled',
+        });
+        decl.remove();
+      }
     }
   });
 

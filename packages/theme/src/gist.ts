@@ -108,11 +108,30 @@ export function parseGistId(input: string): string | null {
   }
 
   const segments = parsed.pathname.split('/').filter(Boolean);
-  for (let i = segments.length - 1; i >= 0; i -= 1) {
-    const candidate = segments[i];
-    if (candidate && GIST_ID_PATTERN.test(candidate)) {
-      return candidate.toLowerCase();
+
+  if (host === 'gist.githubusercontent.com') {
+    const rawIndex = segments.indexOf('raw');
+    if (rawIndex === 1 || rawIndex === 2) {
+      const candidate = segments[rawIndex - 1];
+      if (candidate && GIST_ID_PATTERN.test(candidate)) {
+        return candidate.toLowerCase();
+      }
     }
+    if (segments[0] && GIST_ID_PATTERN.test(segments[0])) {
+      return segments[0].toLowerCase();
+    }
+    if (segments[1] && GIST_ID_PATTERN.test(segments[1])) {
+      return segments[1].toLowerCase();
+    }
+    return null;
+  }
+
+  // gist.github.com/<gistId>[/...] or gist.github.com/<owner>/<gistId>[/...]
+  if (segments[0] && GIST_ID_PATTERN.test(segments[0])) {
+    return segments[0].toLowerCase();
+  }
+  if (segments[1] && GIST_ID_PATTERN.test(segments[1])) {
+    return segments[1].toLowerCase();
   }
 
   return null;
@@ -438,6 +457,8 @@ export async function createThemeGist(
   return {
     ok: true,
     gistId: gist.id,
-    gistUrl: gist.html_url,
+    gistUrl: gist.html_url.startsWith('https://gist.github.com/')
+      ? gist.html_url
+      : `https://gist.github.com/${gist.id}`,
   };
 }

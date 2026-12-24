@@ -14,5 +14,9 @@ export default defineConfig({
   clean: true,
   sourcemap: true,
   fixedExtension: false,
+  deps: {
+    alwaysBundle: ['@material/material-color-utilities'],
+    onlyBundle: ['@material/material-color-utilities'],
+  },
   publint: true,
 });
