@@ -18,7 +18,7 @@ Available package entry points:
 
 - `@kuma-mieru/theme`: preset definitions, Material Design 3 palette engine, theme compiler, Custom CSS sanitizer, Valibot schemas, and GitHub Gist helpers.
 - `@kuma-mieru/theme/hero`: HeroUI Tailwind plugin instance (requires optional peer `@heroui/theme`).
-- `@kuma-mieru/theme/palette`: plain dark palette colors for renderers without CSS variable support (such as OG images).
+- `@kuma-mieru/theme/palette`: plain dark HeroUI palette colors for renderers without CSS variable support such as OG images (requires optional peer `@heroui/theme`).
 - `@kuma-mieru/theme/tokens.css`: shared semantic CSS custom properties and typography utilities.
 
 ## Whitelisted theme configuration schema
@@ -75,10 +75,13 @@ import {
   validateSafeThemeConfig,
 } from '@kuma-mieru/theme';
 
-const config = createDefaultThemeConfig({
-  defaultPreset: 'catppuccin',
-  customCss: '.km-monitor-card { border-radius: 14px; }',
-});
+const config = createDefaultThemeConfig(
+  {
+    defaultPreset: 'catppuccin',
+    customCss: '.km-monitor-card { border-radius: 14px; }',
+  },
+  { includeDeploymentCustomCss: true }
+);
 
 const checked = validateSafeThemeConfig(config);
 if (!checked.ok) {
@@ -92,13 +95,13 @@ console.log(dark.themeColor, css.length);
 
 ## Security boundaries
 
-Every configuration imported from JSON, share links, or GitHub Gist passes two gates:
+Configurations imported from JSON, share links, or GitHub Gist pass two gates:
 
 1. Valibot whitelist validation: enforces allowed keys and caps Gist files at `131072` bytes and Custom CSS at `32768` bytes.
 2. PostCSS AST sanitization (`compileCustomCss`):
    - Blocks `@import`, `@charset`, and `@namespace` at-rules.
    - Blocks `javascript:`, `vbscript:`, `data:text/html`, `expression()`, `-moz-binding`, and `behavior`.
-   - Blocks external HTTP/HTTPS URLs inside `url()`, `image-set()`, and related CSS resource functions.
+   - When `blockExternalUrls: true` is enabled (enforced for JSON/Gist imports and public Demo mode; not enabled for admin `?t=` share-link previews), blocks external HTTP/HTTPS and protocol-relative URLs in resource functions (`url()`, `image-set()`, etc.) and CSS custom properties.
    - Enforces at most `500` rules and `10` nesting levels.
    - Wraps output in `@layer km-user-css` and appends `:not([data-theme-playground])` so playground controls stay accessible.
    - Injects stylesheets exclusively through `style.textContent` without HTML or script execution.

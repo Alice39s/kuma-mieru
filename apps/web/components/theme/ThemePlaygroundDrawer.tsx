@@ -171,10 +171,18 @@ export function ThemePlaygroundDrawer() {
   const [importError, setImportError] = useState<string | null>(null);
   const [gistInput, setGistInput] = useState('');
   const [gistToken, setGistToken] = useState('');
+  const [wasPlaygroundOpen, setWasPlaygroundOpen] = useState(isPlaygroundOpen);
   const [isGistPublic, setIsGistPublic] = useState(false);
   const [isGistLoading, setIsGistLoading] = useState(false);
   const [gistError, setGistError] = useState<string | null>(null);
   const [lastGistUrl, setLastGistUrl] = useState<string | null>(null);
+
+  if (wasPlaygroundOpen !== isPlaygroundOpen) {
+    setWasPlaygroundOpen(isPlaygroundOpen);
+    if (!isPlaygroundOpen) {
+      setGistToken('');
+    }
+  }
 
   useEffect(() => {
     if (!isPlaygroundOpen) return;
@@ -182,6 +190,7 @@ export function ThemePlaygroundDrawer() {
       if (event.key !== 'Escape' || event.isComposing) return;
       if (document.querySelector('.cm-tooltip-autocomplete')) return;
       event.preventDefault();
+      setGistToken('');
       closePlayground();
     };
     window.addEventListener('keydown', handleKeyDown);
@@ -263,12 +272,17 @@ export function ThemePlaygroundDrawer() {
   };
 
   const handleImportGist = async () => {
-    if (!gistInput.trim() || isGistLoading) return;
+    const trimmedInput = gistInput.trim();
+    if (!trimmedInput || isGistLoading) return;
+    const submittedToken = gistToken.trim();
+    if (submittedToken) {
+      setGistToken('');
+    }
     setIsGistLoading(true);
     setGistError(null);
     try {
-      const result = await fetchThemeFromGist(gistInput, {
-        token: gistToken.trim() || undefined,
+      const result = await fetchThemeFromGist(trimmedInput, {
+        token: submittedToken || undefined,
       });
       if (!result.ok) {
         setGistError(result.error);
@@ -283,12 +297,14 @@ export function ThemePlaygroundDrawer() {
   };
 
   const handleExportGist = async () => {
-    if (!gistToken.trim() || isGistLoading) return;
+    const submittedToken = gistToken.trim();
+    if (!submittedToken || isGistLoading) return;
+    setGistToken('');
     setIsGistLoading(true);
     setGistError(null);
     try {
       const result = await createThemeGist(config, {
-        token: gistToken,
+        token: submittedToken,
         isPublic: isGistPublic,
         includeCompiledCss: true,
       });
@@ -296,7 +312,6 @@ export function ThemePlaygroundDrawer() {
         setGistError(result.error);
         return;
       }
-      setGistToken('');
       setLastGistUrl(result.gistUrl);
       copyText(result.gistUrl, t('playground.share.gistExported'));
     } finally {
@@ -423,7 +438,10 @@ export function ThemePlaygroundDrawer() {
                 size="sm"
                 variant="light"
                 aria-label={t('playground.actions.close')}
-                onPress={closePlayground}
+                onPress={() => {
+                  setGistToken('');
+                  closePlayground();
+                }}
               >
                 <X className="h-4 w-4" />
               </Button>

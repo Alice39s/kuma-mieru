@@ -292,7 +292,7 @@
       "gistImportPlaceholder": "粘贴 GitHub Gist 链接或 ID...",
       "gistImportAction": "从 Gist 导入",
       "gistImported": "已从 GitHub Gist 导入主题",
-      "gistTokenPlaceholder": "GitHub PAT（需 gist 权限，仅导出时填写）",
+      "gistTokenPlaceholder": "GitHub PAT（需 gist 权限，导出必填，导入私有 Gist 可选）",
       "gistPublicToggle": "公开 Gist",
       "gistExportAction": "导出到 Gist",
       "gistExported": "已创建 Gist 并复制链接",

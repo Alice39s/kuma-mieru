@@ -17,8 +17,8 @@ bun add @kuma-mieru/theme
 包提供以下导出入口：
 
 - `@kuma-mieru/theme`：预设色板、Material Design 3 动态色板引擎、主题编译器、Custom CSS 消毒器、Valibot 校验 Schema 与 GitHub Gist 导入导出工具。
-- `@kuma-mieru/theme/hero`：HeroUI Tailwind 插件（仅在使用 HeroUI 时需要安装 `@heroui/theme`）。
-- `@kuma-mieru/theme/palette`：纯色值映射，适用于 OG 图片等无法读取 CSS 变量的渲染场景。
+- `@kuma-mieru/theme/hero`：HeroUI Tailwind 插件（需要可选 peer 依赖 `@heroui/theme`）。
+- `@kuma-mieru/theme/palette`：深色 HeroUI 纯色值映射，适用于 OG 图片等无法读取 CSS 变量的渲染场景（需要可选 peer 依赖 `@heroui/theme`）。
 - `@kuma-mieru/theme/tokens.css`：共享语义 CSS 变量与字号工具类。
 
 ## 主题配置结构（白名单字段）
@@ -75,10 +75,13 @@ import {
   validateSafeThemeConfig,
 } from '@kuma-mieru/theme';
 
-const config = createDefaultThemeConfig({
-  defaultPreset: 'catppuccin',
-  customCss: '.km-monitor-card { border-radius: 14px; }',
-});
+const config = createDefaultThemeConfig(
+  {
+    defaultPreset: 'catppuccin',
+    customCss: '.km-monitor-card { border-radius: 14px; }',
+  },
+  { includeDeploymentCustomCss: true }
+);
 
 const checked = validateSafeThemeConfig(config);
 if (!checked.ok) {
@@ -92,13 +95,13 @@ console.log(dark.themeColor, css.length);
 
 ## 安全限制
 
-所有通过 JSON、分享链接或 GitHub Gist 导入的主题都会经过两层校验：
+通过 JSON、分享链接或 GitHub Gist 导入的主题都会经过两层校验：
 
 1. Valibot 白名单 Schema 校验：只保留允许的配置项，限制单个 Gist 文件体积不超过 `131072` 字节，Custom CSS 不超过 `32768` 字节。
 2. PostCSS AST 消毒编译（`compileCustomCss`）：
    - 拦截 `@import`、`@charset`、`@namespace` 规则。
    - 拦截 `javascript:`、`vbscript:`、`data:text/html`、`expression()`、`-moz-binding` 与 `behavior`。
-   - 拦截 `url()`、`image-set()` 等函数中的外部 HTTP/HTTPS 资源地址。
+   - 开启 `blockExternalUrls: true` 时（JSON / Gist 导入与公开 Demo 模式默认开启，管理员的 `?t=` 分享链接预览不开启），拦截 `url()`、`image-set()` 等资源函数及自定义属性中的外部 HTTP/HTTPS 或协议相对地址。
    - 限制规则总数不超过 `500` 条、嵌套深度不超过 `10` 层。
    - 自动将选择器包裹在 `@layer km-user-css` 中，并追加 `:not([data-theme-playground])` 防止破坏主题工作台控制面板。
    - 渲染时仅通过 `style.textContent` 写入样式表，不执行任何脚本或 HTML 注入。
