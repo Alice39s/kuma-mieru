@@ -19,7 +19,7 @@
     "@fumadocs/language": "^0.2.22",
     "@kuma-mieru/theme": "workspace:*",
     "@sankyu/react-circle-flags": "^1.6.9",
-    "fumadocs-core": "17.0.2",
+    "fumadocs-core": "17.0.3",
     "fumadocs-mdx": "16.1.6",
     "fumadocs-ui": "npm:@fumadocs/base-ui@17.0.2",
     "lucide-react": "^1.94.0",
