@@ -22,9 +22,9 @@
     <g transform="translate(500 19)">
       <rect width="148" height="28" rx="8" fill="#0d1036" fill-opacity=".62" stroke="#89ffd3" stroke-opacity=".35" stroke-width="1"/>
       <text x="11" y="18" fill="#eefaff">zh-CN</text>
-      <text x="137" y="18" text-anchor="end" fill="#89ffd3">100%</text>
+      <text x="137" y="18" text-anchor="end" fill="#89ffd3">92%</text>
       <rect x="11" y="22" width="126" height="2.5" rx="1.2" fill="#2b2d6b"/>
-      <rect x="11" y="22" width="126" height="2.5" rx="1.2" fill="#89ffd3"/>
+      <rect x="11" y="22" width="116" height="2.5" rx="1.2" fill="#89ffd3"/>
     </g>
     <g transform="translate(658 19)">
       <rect width="148" height="28" rx="8" fill="#0d1036" fill-opacity=".62" stroke="#bba1ff" stroke-opacity=".35" stroke-width="1"/>
@@ -41,37 +41,37 @@
     <g transform="translate(974 19)">
       <rect width="148" height="28" rx="8" fill="#0d1036" fill-opacity=".62" stroke="#89ffd3" stroke-opacity=".35" stroke-width="1"/>
       <text x="11" y="18" fill="#eefaff">ja</text>
-      <text x="137" y="18" text-anchor="end" fill="#89ffd3">100%</text>
+      <text x="137" y="18" text-anchor="end" fill="#89ffd3">92%</text>
       <rect x="11" y="22" width="126" height="2.5" rx="1.2" fill="#2b2d6b"/>
-      <rect x="11" y="22" width="126" height="2.5" rx="1.2" fill="#89ffd3"/>
+      <rect x="11" y="22" width="116" height="2.5" rx="1.2" fill="#89ffd3"/>
     </g>
     <g transform="translate(500 56)">
       <rect width="148" height="28" rx="8" fill="#0d1036" fill-opacity=".62" stroke="#89ffd3" stroke-opacity=".35" stroke-width="1"/>
       <text x="11" y="18" fill="#eefaff">ko</text>
-      <text x="137" y="18" text-anchor="end" fill="#89ffd3">100%</text>
+      <text x="137" y="18" text-anchor="end" fill="#89ffd3">92%</text>
       <rect x="11" y="22" width="126" height="2.5" rx="1.2" fill="#2b2d6b"/>
-      <rect x="11" y="22" width="126" height="2.5" rx="1.2" fill="#89ffd3"/>
+      <rect x="11" y="22" width="116" height="2.5" rx="1.2" fill="#89ffd3"/>
     </g>
     <g transform="translate(658 56)">
       <rect width="148" height="28" rx="8" fill="#0d1036" fill-opacity=".62" stroke="#89ffd3" stroke-opacity=".35" stroke-width="1"/>
       <text x="11" y="18" fill="#eefaff">fr</text>
-      <text x="137" y="18" text-anchor="end" fill="#89ffd3">100%</text>
+      <text x="137" y="18" text-anchor="end" fill="#89ffd3">92%</text>
       <rect x="11" y="22" width="126" height="2.5" rx="1.2" fill="#2b2d6b"/>
-      <rect x="11" y="22" width="126" height="2.5" rx="1.2" fill="#89ffd3"/>
+      <rect x="11" y="22" width="116" height="2.5" rx="1.2" fill="#89ffd3"/>
     </g>
     <g transform="translate(816 56)">
       <rect width="148" height="28" rx="8" fill="#0d1036" fill-opacity=".62" stroke="#89ffd3" stroke-opacity=".35" stroke-width="1"/>
       <text x="11" y="18" fill="#eefaff">pt-BR</text>
-      <text x="137" y="18" text-anchor="end" fill="#89ffd3">100%</text>
+      <text x="137" y="18" text-anchor="end" fill="#89ffd3">92%</text>
       <rect x="11" y="22" width="126" height="2.5" rx="1.2" fill="#2b2d6b"/>
-      <rect x="11" y="22" width="126" height="2.5" rx="1.2" fill="#89ffd3"/>
+      <rect x="11" y="22" width="116" height="2.5" rx="1.2" fill="#89ffd3"/>
     </g>
     <g transform="translate(974 56)">
       <rect width="148" height="28" rx="8" fill="#0d1036" fill-opacity=".62" stroke="#89ffd3" stroke-opacity=".35" stroke-width="1"/>
       <text x="11" y="18" fill="#eefaff">ru</text>
-      <text x="137" y="18" text-anchor="end" fill="#89ffd3">100%</text>
+      <text x="137" y="18" text-anchor="end" fill="#89ffd3">92%</text>
       <rect x="11" y="22" width="126" height="2.5" rx="1.2" fill="#2b2d6b"/>
-      <rect x="11" y="22" width="126" height="2.5" rx="1.2" fill="#89ffd3"/>
+      <rect x="11" y="22" width="116" height="2.5" rx="1.2" fill="#89ffd3"/>
     </g>
   </g>
   <path d="M1142 52h32m-11-11 11 11-11 11" fill="none" stroke="#89ffd3" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"/>
