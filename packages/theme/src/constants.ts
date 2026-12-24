@@ -370,7 +370,7 @@ export const EXTERNAL_CSS_RESOURCE_FUNCTIONS = [
   'cross-fade',
 ] as const;
 
-export const EXTERNAL_CSS_URL_PATTERN = /(?:https?:|\/\/)/i;
+export const EXTERNAL_CSS_URL_PATTERN = /(?:https?:|[\\/]{2})/i;
 
 export const THEME_PLAYGROUND_EXCLUSION =
   ':not([data-theme-playground]):not([data-theme-playground] *)';

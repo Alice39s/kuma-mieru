@@ -12,6 +12,7 @@ export const GIST_THEME_CSS_FILENAME = 'kuma-mieru-theme.css';
 export const GIST_MAX_PAYLOAD_BYTES = 131_072;
 
 const GIST_ID_PATTERN = /^[0-9a-fA-F]{16,64}$/;
+const GIT_COMMIT_SHA_PATTERN = /^[0-9a-fA-F]{40}$/;
 const GITHUB_GIST_API_BASE = 'https://api.github.com/gists';
 
 export interface GistFileEntry {
@@ -108,30 +109,37 @@ export function parseGistId(input: string): string | null {
   }
 
   const segments = parsed.pathname.split('/').filter(Boolean);
-
-  if (host === 'gist.githubusercontent.com') {
-    const rawIndex = segments.indexOf('raw');
-    if (rawIndex === 1 || rawIndex === 2) {
-      const candidate = segments[rawIndex - 1];
-      if (candidate && GIST_ID_PATTERN.test(candidate)) {
-        return candidate.toLowerCase();
-      }
+  const rawIndex = segments.indexOf('raw');
+  if (rawIndex === 1 || rawIndex === 2) {
+    const candidate = segments[rawIndex - 1];
+    if (candidate && GIST_ID_PATTERN.test(candidate)) {
+      return candidate.toLowerCase();
     }
-    if (segments[0] && GIST_ID_PATTERN.test(segments[0])) {
-      return segments[0].toLowerCase();
-    }
-    if (segments[1] && GIST_ID_PATTERN.test(segments[1])) {
-      return segments[1].toLowerCase();
-    }
-    return null;
   }
 
-  // gist.github.com/<gistId>[/...] or gist.github.com/<owner>/<gistId>[/...]
-  if (segments[0] && GIST_ID_PATTERN.test(segments[0])) {
-    return segments[0].toLowerCase();
+  const first = segments[0];
+  const second = segments[1];
+  const firstIsHex = Boolean(first && GIST_ID_PATTERN.test(first));
+  const secondIsHex = Boolean(second && GIST_ID_PATTERN.test(second));
+
+  // Distinguish /<owner>/<gistId> (even when owner happens to be hex) from /<gistId>/<40-char-revision>.
+  if (firstIsHex && secondIsHex) {
+    if (
+      second &&
+      GIT_COMMIT_SHA_PATTERN.test(second) &&
+      first &&
+      !GIT_COMMIT_SHA_PATTERN.test(first)
+    ) {
+      return first.toLowerCase();
+    }
+    return second ? second.toLowerCase() : null;
   }
-  if (segments[1] && GIST_ID_PATTERN.test(segments[1])) {
-    return segments[1].toLowerCase();
+
+  if (firstIsHex && first) {
+    return first.toLowerCase();
+  }
+  if (secondIsHex && second) {
+    return second.toLowerCase();
   }
 
   return null;

@@ -57,6 +57,18 @@ describe('@kuma-mieru/theme core compilation', () => {
     );
     expect(escapedCustomPropBypass.valid).toBe(false);
 
+    const escapedBackslashBypass = compileCustomCss(
+      ':root { --remote: "\\5c\\5c example.invalid/pixel.png"; } .km-monitor-card { background-image: image-set(var(--remote)); }',
+      { layer: 'km-user-css', protectPlayground: true, blockExternalUrls: true }
+    );
+    expect(escapedBackslashBypass.valid).toBe(false);
+
+    const directBackslashUrlBypass = compileCustomCss(
+      '.km-monitor-card { background-image: url("\\5c\\5c example.invalid/pixel.png"); }',
+      { layer: 'km-user-css', protectPlayground: true, blockExternalUrls: true }
+    );
+    expect(directBackslashUrlBypass.valid).toBe(false);
+
     const propertyInitialValueBypass = compileCustomCss(
       '@property --remote-img { syntax: "*"; inherits: false; initial-value: "//example.invalid/x.png"; }',
       { layer: 'km-user-css', protectPlayground: true, blockExternalUrls: true }
@@ -91,9 +103,12 @@ describe('Gist theme import/export and XSS guards', () => {
     );
     expect(
       parseGistId(
-        'https://gist.github.com/0123456789abcdef0123456789abcdef/fedcba9876543210fedcba9876543210'
+        'https://gist.github.com/0123456789abcdef0123456789abcdef/fedcba9876543210fedcba9876543210abcdef01'
       )
     ).toBe('0123456789abcdef0123456789abcdef');
+    expect(
+      parseGistId('https://gist.github.com/0123456789abcdef/abcdef0123456789abcdef0123456789')
+    ).toBe('abcdef0123456789abcdef0123456789');
     expect(
       parseGistId(
         'https://gist.githubusercontent.com/Alice39s/0123456789abcdef0123456789abcdef/raw/fedcba9876543210fedcba9876543210/kuma-mieru-theme.json'
