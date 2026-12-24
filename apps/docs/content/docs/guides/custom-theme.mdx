@@ -1,0 +1,114 @@
+---
+title: 自定义主题开发与 Gist 分享
+description: 使用 @kuma-mieru/theme 编写自定义主题配置、安全 Custom CSS，并通过 GitHub Gist 导入或导出主题。
+icon: Palette
+---
+
+Kuma Mieru 的主题引擎已独立发布为 `@kuma-mieru/theme`。你可以用它编写、校验和编译主题配置，在状态页的 Theme Playground 中调试效果，并通过 GitHub Gist 导入或分享。
+
+## 安装 `@kuma-mieru/theme`
+
+```bash
+npm install @kuma-mieru/theme
+# 或
+bun add @kuma-mieru/theme
+```
+
+包提供以下导出入口：
+
+- `@kuma-mieru/theme`：预设色板、Material Design 3 动态色板引擎、主题编译器、Custom CSS 消毒器、Valibot 校验 Schema 与 GitHub Gist 导入导出工具。
+- `@kuma-mieru/theme/hero`：HeroUI Tailwind 插件（需要可选 peer 依赖 `@heroui/theme`）。
+- `@kuma-mieru/theme/palette`：深色 HeroUI 纯色值映射，适用于 OG 图片等无法读取 CSS 变量的渲染场景（需要可选 peer 依赖 `@heroui/theme`）。
+- `@kuma-mieru/theme/tokens.css`：共享语义 CSS 变量与字号工具类。
+
+## 主题配置结构（白名单字段）
+
+主题配置只接受纯数据选项和经过 PostCSS AST 校验的 CSS，不包含 HTML、JavaScript 或可执行脚本：
+
+```json
+{
+  "version": 1,
+  "preset": "md3",
+  "md3": {
+    "seedColor": "#006a6a",
+    "variant": "tonal-spot",
+    "contrast": 0,
+    "harmonizeStatus": true
+  },
+  "overrides": {
+    "primary": "#006a6a",
+    "statusUp": "#15803d"
+  },
+  "geometry": {
+    "radius": "rounded",
+    "surfaceStyle": "soft",
+    "borderStyle": "subtle",
+    "density": "default",
+    "monoNumeric": true
+  },
+  "customCss": {
+    "enabled": true,
+    "code": ".km-monitor-card { backdrop-filter: blur(12px); }"
+  }
+}
+```
+
+颜色覆盖字段仅接受 6 位十六进制值（例如 `#3b82f6`），几何与排版字段仅接受预设枚举值。超出白名单的字段会在校验阶段被剥离。
+
+## 公共 CSS 变量和类名钩子
+
+编写 Custom CSS 时，优先面向语义 CSS 变量与 `.km-*` 类名：
+
+- 页面与容器表面：`--km-surface-page`、`--km-surface-card`、`--km-surface-elevated`、`--km-surface-popover`、`--km-border-subtle`
+- 状态语义色：`--km-status-up`、`--km-status-down`、`--km-status-pending`、`--km-status-maintenance`、`--km-status-unknown`
+- 卡片与面板类名：`.km-monitor-card`、`.km-card-body`、`.km-surface-panel`、`.km-status-banner`、`.km-status-block`、`.km-group-section`、`.km-numeric`
+
+## 本地校验自定义主题
+
+在本地脚本中调用 `compileTheme` 与 `validateSafeThemeConfig` 验证颜色格式与 CSS 安全性：
+
+```ts
+import {
+  compileTheme,
+  createDefaultThemeConfig,
+  formatCompiledThemeCss,
+  validateSafeThemeConfig,
+} from '@kuma-mieru/theme';
+
+const config = createDefaultThemeConfig(
+  {
+    defaultPreset: 'catppuccin',
+    customCss: '.km-monitor-card { border-radius: 14px; }',
+  },
+  { includeDeploymentCustomCss: true }
+);
+
+const checked = validateSafeThemeConfig(config);
+if (!checked.ok) {
+  throw new Error(checked.error);
+}
+
+const dark = compileTheme(checked.config, 'dark');
+const css = formatCompiledThemeCss(checked.config, checked.config.customCss.code);
+console.log(dark.themeColor, css.length);
+```
+
+## 安全限制
+
+通过 JSON、分享链接或 GitHub Gist 导入的主题都会经过两层校验：
+
+1. Valibot 白名单 Schema 校验：只保留允许的配置项，限制单个 Gist 文件体积不超过 `131072` 字节，Custom CSS 不超过 `32768` 字节。
+2. PostCSS AST 消毒编译（`compileCustomCss`）：
+   - 拦截 `@import`、`@charset`、`@namespace` 规则。
+   - 拦截 `javascript:`、`vbscript:`、`data:text/html`、`expression()`、`-moz-binding` 与 `behavior`。
+   - 开启 `blockExternalUrls: true` 时（JSON / Gist 导入与公开 Demo 模式默认开启，管理员的 `?t=` 分享链接预览不开启），拦截 `url()`、`image-set()` 等资源函数及自定义属性中的外部 HTTP/HTTPS 或协议相对地址。
+   - 限制规则总数不超过 `500` 条、嵌套深度不超过 `10` 层。
+   - 自动将选择器包裹在 `@layer km-user-css` 中，并追加 `:not([data-theme-playground])` 防止破坏主题工作台控制面板。
+   - 渲染时仅通过 `style.textContent` 写入样式表，不执行任何脚本或 HTML 注入。
+
+## GitHub Gist 同步
+
+在状态页打开 **Theme Playground -> Share（分享）**：
+
+- **从 Gist 导入**：粘贴 `https://gist.github.com/<user>/<id>` 或十六进制 Gist ID，点击 **从 Gist 导入**。客户端仅允许请求 `api.github.com/gists/<id>`，优先读取 `kuma-mieru-theme.json`（或首个 `.json` / `.css` 文件），通过安全校验后立即生效。
+- **导出到 Gist**：填入具备 `gist` 权限的 GitHub Personal Access Token（仅在本次请求内存中使用，导出后立即清空，不写入本地存储），选择是否公开后点击 **导出到 Gist**。系统会同时生成 `kuma-mieru-theme.json`（可导入配置）与 `kuma-mieru-theme.css`（编译后的纯 CSS 预览），并自动复制 Gist 链接。

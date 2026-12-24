@@ -158,15 +158,28 @@
     },
     "packages/theme": {
       "name": "@kuma-mieru/theme",
-      "version": "0.0.0",
+      "version": "0.1.0",
       "dependencies": {
-        "@heroui/theme": "2.4.26",
+        "lz-string": "^1.5.0",
+        "postcss": "8.5.35",
+        "valibot": "^1.6.0",
       },
       "devDependencies": {
+        "@heroui/theme": "2.4.26",
         "@kuma-mieru/tsconfig": "workspace:*",
+        "@material/material-color-utilities": "^0.4.0",
+        "@types/bun": "^1.5.0",
         "@types/node": "26.6.12",
+        "publint": "^0.3.25",
         "tailwindcss": "^4.3.5",
+        "tsdown": "^0.23.11",
       },
+      "peerDependencies": {
+        "@heroui/theme": "^2.4.0",
+      },
+      "optionalPeers": [
+        "@heroui/theme",
+      ],
     },
     "packages/tsconfig": {
       "name": "@kuma-mieru/tsconfig",

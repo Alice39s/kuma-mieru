@@ -286,7 +286,17 @@
       "applyLocal": "로컬에 적용",
       "applied": "로컬 테마로 저장했습니다",
       "exitPreview": "미리보기 종료",
-      "invalidLink": "공유 테마 링크가 유효하지 않습니다"
+      "invalidLink": "공유 테마 링크가 유효하지 않습니다",
+      "gistTitle": "GitHub Gist Sync",
+      "gistDescription": "Import or export whitelisted theme JSON and sanitized CSS via GitHub Gist. Tokens are used once in memory and never stored.",
+      "gistImportPlaceholder": "Paste GitHub Gist URL or ID...",
+      "gistImportAction": "Import from Gist",
+      "gistImported": "Theme imported from GitHub Gist",
+      "gistTokenPlaceholder": "GitHub PAT (gist scope, required for export, optional for import)",
+      "gistPublicToggle": "Public Gist",
+      "gistExportAction": "Export to Gist",
+      "gistExported": "Gist created and URL copied",
+      "gistOpenLink": "Open created Gist"
     },
     "safeMode": {
       "title": "안전 모드 활성화됨",

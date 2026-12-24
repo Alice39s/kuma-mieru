@@ -1,0 +1,166 @@
+name: Publish Theme Package
+
+on:
+  push:
+    branches:
+      - main
+    paths:
+      - 'packages/theme/package.json'
+      - '.github/workflows/publish-theme.yml'
+  workflow_dispatch:
+    inputs:
+      dry_run:
+        description: 'Build, validate, and run npm publish --dry-run without publishing'
+        required: false
+        type: boolean
+        default: false
+      auth_mode:
+        description: 'Authentication mode (use oidc after configuring npm Trusted Publisher; bootstrap_token only for initial package creation)'
+        required: false
+        type: choice
+        options:
+          - oidc
+          - bootstrap_token
+        default: oidc
+
+concurrency:
+  group: publish-theme-${{ github.ref }}
+  cancel-in-progress: false
+
+permissions:
+  contents: write
+  id-token: write
+
+jobs:
+  publish:
+    name: Publish @kuma-mieru/theme
+    runs-on: ubuntu-latest
+    outputs:
+      package_name: ${{ steps.pkg.outputs.name }}
+      package_version: ${{ steps.pkg.outputs.version }}
+      published: ${{ steps.publish_state.outputs.published }}
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v4
+        with:
+          fetch-depth: 0
+
+      - name: Set up Node.js
+        uses: actions/setup-node@v4
+        with:
+          node-version-file: .nvmrc
+          registry-url: https://registry.npmjs.org
+
+      - name: Install npm with Trusted Publishing support
+        run: npm install --global npm@11.18.0
+
+      - name: Setup Bun
+        uses: oven-sh/setup-bun@v2
+        with:
+          bun-version-file: package.json
+
+      - name: Install workspace dependencies
+        run: bun install --frozen-lockfile
+
+      - name: Read package metadata
+        id: pkg
+        run: |
+          NAME=$(bun -e "const p = await Bun.file('packages/theme/package.json').json(); console.log(p.name);")
+          VERSION=$(bun -e "const p = await Bun.file('packages/theme/package.json').json(); console.log(p.version);")
+          DIST_TAG="latest"
+          if [[ "$VERSION" == *-* ]]; then
+            DIST_TAG="next"
+          fi
+          echo "name=$NAME" >> "$GITHUB_OUTPUT"
+          echo "version=$VERSION" >> "$GITHUB_OUTPUT"
+          echo "tag=${NAME}@${VERSION}" >> "$GITHUB_OUTPUT"
+          echo "dist_tag=$DIST_TAG" >> "$GITHUB_OUTPUT"
+
+      - name: Check if version is already published
+        id: check
+        env:
+          PKG_NAME: ${{ steps.pkg.outputs.name }}
+          PKG_VERSION: ${{ steps.pkg.outputs.version }}
+        run: |
+          if npm view "${PKG_NAME}@${PKG_VERSION}" version --registry=https://registry.npmjs.org >/dev/null 2>&1; then
+            echo "already_published=true" >> "$GITHUB_OUTPUT"
+            echo "${PKG_NAME}@${PKG_VERSION} is already published on npm."
+          else
+            echo "already_published=false" >> "$GITHUB_OUTPUT"
+            echo "${PKG_NAME}@${PKG_VERSION} has not been published yet."
+          fi
+
+      - name: Build, test, lint, and validate package
+        if: steps.check.outputs.already_published != 'true' || inputs.dry_run == true
+        run: |
+          bun run --cwd packages/theme build
+          bun run --cwd packages/theme test
+          bun run --cwd packages/theme lint
+          bun run --cwd packages/theme publint
+
+      - name: Publish to npm
+        id: publish_state
+        if: steps.check.outputs.already_published != 'true' || inputs.dry_run == true
+        env:
+          AUTH_MODE: ${{ inputs.auth_mode || 'oidc' }}
+          DRY_RUN: ${{ inputs.dry_run }}
+          DIST_TAG: ${{ steps.pkg.outputs.dist_tag }}
+          NPM_BOOTSTRAP_TOKEN: ${{ secrets.NPM_TOKEN }}
+        run: |
+          set -euo pipefail
+          NPMRC="${RUNNER_TEMP}/npmrc"
+          : > "$NPMRC"
+          export NPM_CONFIG_USERCONFIG="$NPMRC"
+          export npm_config_registry="https://registry.npmjs.org/"
+
+          if [ "$AUTH_MODE" = "bootstrap_token" ]; then
+            if [ -z "$NPM_BOOTSTRAP_TOKEN" ]; then
+              echo "NPM_TOKEN secret is required when auth_mode=bootstrap_token." >&2
+              exit 1
+            fi
+            printf '//registry.npmjs.org/:_authToken=%s\n' "$NPM_BOOTSTRAP_TOKEN" > "$NPMRC"
+            export NODE_AUTH_TOKEN="$NPM_BOOTSTRAP_TOKEN"
+          else
+            export NODE_AUTH_TOKEN=""
+            export NPM_TOKEN=""
+          fi
+
+          PUBLISH_ARGS=(publish --access public --provenance --tag "$DIST_TAG")
+          if [ "$DRY_RUN" = "true" ]; then
+            PUBLISH_ARGS+=(--dry-run)
+          fi
+
+          echo "npm version: $(npm --version)"
+          echo "auth_mode: $AUTH_MODE, dist_tag: $DIST_TAG, dry_run: ${DRY_RUN:-false}"
+          (cd packages/theme && npm "${PUBLISH_ARGS[@]}")
+          if [ "$DRY_RUN" != "true" ]; then
+            echo "published=true" >> "$GITHUB_OUTPUT"
+          else
+            echo "published=false" >> "$GITHUB_OUTPUT"
+          fi
+
+      - name: Create git tag and GitHub release
+        if: steps.check.outputs.already_published != 'true' && inputs.dry_run != true
+        env:
+          GH_TOKEN: ${{ github.token }}
+          TAG: ${{ steps.pkg.outputs.tag }}
+          PKG_NAME: ${{ steps.pkg.outputs.name }}
+          PKG_VERSION: ${{ steps.pkg.outputs.version }}
+        run: |
+          set -euo pipefail
+          if ! gh release view "$TAG" --repo "${{ github.repository }}" >/dev/null 2>&1; then
+            RELEASE_FLAGS=(--generate-notes --title "${PKG_NAME}@${PKG_VERSION}")
+            if [[ "$PKG_VERSION" == *-* ]]; then
+              RELEASE_FLAGS+=(--prerelease)
+            fi
+            gh release create "$TAG" --repo "${{ github.repository }}" --target "${{ github.sha }}" "${RELEASE_FLAGS[@]}"
+          fi
+
+  smoke:
+    name: Post-publish smoke tests
+    needs: publish
+    if: ${{ !cancelled() && needs.publish.outputs.published == 'true' }}
+    uses: ./.github/workflows/smoke-published-packages.yml
+    with:
+      package_name: ${{ needs.publish.outputs.package_name }}
+      package_version: ${{ needs.publish.outputs.package_version }}

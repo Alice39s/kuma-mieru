@@ -244,7 +244,7 @@ describe('custom CSS sanitizer and playground protection', () => {
       { layer: 'km-user-css', blockExternalUrls: true }
     );
     expect(demoRemoteUrl.valid).toBe(false);
-    expect(demoRemoteUrl.diagnostics[0]?.message).toContain('Demo mode');
+    expect(demoRemoteUrl.diagnostics[0]?.message).toContain('External URLs');
 
     const demoProtocolRelativeUrl = compileCustomCss(
       '.km-monitor-card { background-image: url(//attacker.invalid/pixel.png); }',

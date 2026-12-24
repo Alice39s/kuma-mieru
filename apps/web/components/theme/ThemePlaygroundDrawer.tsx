@@ -27,6 +27,7 @@ import {
   exportThemeJson,
   parseThemeJson,
 } from '@/utils/theme/share';
+import { createThemeGist, fetchThemeFromGist, validateSafeThemeConfig } from '@kuma-mieru/theme';
 import { Button, Chip, Switch, Tab, Tabs } from '@heroui/react';
 import { AnimatePresence, motion } from 'framer-motion';
 import {
@@ -36,6 +37,7 @@ import {
   Copy,
   Dices,
   Download,
+  ExternalLink,
   Eye,
   EyeOff,
   LayoutGrid,
@@ -167,6 +169,20 @@ export function ThemePlaygroundDrawer() {
   const [selectedCategory, setSelectedCategory] = useState<'all' | ThemePresetCategory>('all');
   const [importDraft, setImportDraft] = useState('');
   const [importError, setImportError] = useState<string | null>(null);
+  const [gistInput, setGistInput] = useState('');
+  const [gistToken, setGistToken] = useState('');
+  const [wasPlaygroundOpen, setWasPlaygroundOpen] = useState(isPlaygroundOpen);
+  const [isGistPublic, setIsGistPublic] = useState(false);
+  const [isGistLoading, setIsGistLoading] = useState(false);
+  const [gistError, setGistError] = useState<string | null>(null);
+  const [lastGistUrl, setLastGistUrl] = useState<string | null>(null);
+
+  if (wasPlaygroundOpen !== isPlaygroundOpen) {
+    setWasPlaygroundOpen(isPlaygroundOpen);
+    if (!isPlaygroundOpen) {
+      setGistToken('');
+    }
+  }
 
   useEffect(() => {
     if (!isPlaygroundOpen) return;
@@ -174,6 +190,7 @@ export function ThemePlaygroundDrawer() {
       if (event.key !== 'Escape' || event.isComposing) return;
       if (document.querySelector('.cm-tooltip-autocomplete')) return;
       event.preventDefault();
+      setGistToken('');
       closePlayground();
     };
     window.addEventListener('keydown', handleKeyDown);
@@ -243,10 +260,63 @@ export function ThemePlaygroundDrawer() {
       setImportError(parsed.error);
       return;
     }
+    const safe = validateSafeThemeConfig(parsed.config);
+    if (!safe.ok) {
+      setImportError(safe.error);
+      return;
+    }
     setImportError(null);
-    replaceConfig(parsed.config);
+    replaceConfig(safe.config);
     setImportDraft('');
     toast.success(t('playground.share.imported'));
+  };
+
+  const handleImportGist = async () => {
+    const trimmedInput = gistInput.trim();
+    if (!trimmedInput || isGistLoading) return;
+    const submittedToken = gistToken.trim();
+    if (submittedToken) {
+      setGistToken('');
+    }
+    setIsGistLoading(true);
+    setGistError(null);
+    try {
+      const result = await fetchThemeFromGist(trimmedInput, {
+        token: submittedToken || undefined,
+      });
+      if (!result.ok) {
+        setGistError(result.error);
+        return;
+      }
+      replaceConfig(result.config);
+      setGistInput('');
+      toast.success(t('playground.share.gistImported'));
+    } finally {
+      setIsGistLoading(false);
+    }
+  };
+
+  const handleExportGist = async () => {
+    const submittedToken = gistToken.trim();
+    if (!submittedToken || isGistLoading) return;
+    setGistToken('');
+    setIsGistLoading(true);
+    setGistError(null);
+    try {
+      const result = await createThemeGist(config, {
+        token: submittedToken,
+        isPublic: isGistPublic,
+        includeCompiledCss: true,
+      });
+      if (!result.ok) {
+        setGistError(result.error);
+        return;
+      }
+      setLastGistUrl(result.gistUrl);
+      copyText(result.gistUrl, t('playground.share.gistExported'));
+    } finally {
+      setIsGistLoading(false);
+    }
   };
 
   const handleDownloadJson = () => {
@@ -368,7 +438,10 @@ export function ThemePlaygroundDrawer() {
                 size="sm"
                 variant="light"
                 aria-label={t('playground.actions.close')}
-                onPress={closePlayground}
+                onPress={() => {
+                  setGistToken('');
+                  closePlayground();
+                }}
               >
                 <X className="h-4 w-4" />
               </Button>
@@ -1222,6 +1295,92 @@ export function ThemePlaygroundDrawer() {
                       {t('playground.share.copyCss')}
                     </Button>
                   </div>
+                </div>
+
+                {/* GitHub Gist Sync (CSS + whitelisted theme config only) */}
+                <div className="space-y-2.5 rounded-medium border border-divider bg-content2/50 p-3">
+                  <div className="space-y-1">
+                    <p className="text-xs font-semibold text-foreground">
+                      {t('playground.share.gistTitle')}
+                    </p>
+                    <p className="text-[11px] leading-relaxed text-default-500">
+                      {t('playground.share.gistDescription')}
+                    </p>
+                  </div>
+
+                  <div className="space-y-1.5">
+                    <input
+                      type="text"
+                      value={gistInput}
+                      onChange={event => {
+                        setGistInput(event.target.value);
+                        setGistError(null);
+                      }}
+                      placeholder={t('playground.share.gistImportPlaceholder')}
+                      className="w-full rounded-small border border-divider bg-content1 px-2.5 py-1.5 font-mono text-xs text-foreground focus:border-primary focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary"
+                    />
+                    <Button
+                      size="sm"
+                      variant="flat"
+                      color="primary"
+                      className="w-full"
+                      isLoading={isGistLoading}
+                      isDisabled={!gistInput.trim() || isGistLoading}
+                      startContent={<Download className="h-3.5 w-3.5" />}
+                      onPress={() => {
+                        void handleImportGist();
+                      }}
+                    >
+                      {t('playground.share.gistImportAction')}
+                    </Button>
+                  </div>
+
+                  <div className="space-y-1.5 border-t border-divider pt-2.5">
+                    <input
+                      type="password"
+                      autoComplete="off"
+                      value={gistToken}
+                      onChange={event => {
+                        setGistToken(event.target.value);
+                        setGistError(null);
+                      }}
+                      placeholder={t('playground.share.gistTokenPlaceholder')}
+                      className="w-full rounded-small border border-divider bg-content1 px-2.5 py-1.5 font-mono text-xs text-foreground focus:border-primary focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary"
+                    />
+                    <div className="flex items-center justify-between gap-2">
+                      <Switch size="sm" isSelected={isGistPublic} onValueChange={setIsGistPublic}>
+                        <span className="text-[11px] text-default-600">
+                          {t('playground.share.gistPublicToggle')}
+                        </span>
+                      </Switch>
+                      <Button
+                        size="sm"
+                        variant="flat"
+                        isLoading={isGistLoading}
+                        isDisabled={!gistToken.trim() || isGistLoading}
+                        startContent={<Upload className="h-3.5 w-3.5" />}
+                        onPress={() => {
+                          void handleExportGist();
+                        }}
+                      >
+                        {t('playground.share.gistExportAction')}
+                      </Button>
+                    </div>
+                  </div>
+
+                  {gistError ? <p className="text-[11px] text-danger">{gistError}</p> : null}
+
+                  {lastGistUrl ? (
+                    <a
+                      href={lastGistUrl}
+                      target="_blank"
+                      rel="noopener noreferrer"
+                      className="inline-flex items-center gap-1 text-[11px] font-medium text-primary hover:underline"
+                    >
+                      <span>{t('playground.share.gistOpenLink')}</span>
+                      <ExternalLink className="h-3 w-3" />
+                    </a>
+                  ) : null}
                 </div>
 
                 {/* Import JSON */}

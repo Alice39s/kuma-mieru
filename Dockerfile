@@ -28,6 +28,7 @@ RUN bun install --frozen-lockfile --filter @kuma-mieru/web
 COPY . .
 
 RUN bun run --cwd packages/core build && \
+    bun run --cwd packages/theme build && \
     bun run --cwd apps/web build && \
     mkdir -p apps/web/dist-runtime && \
     bun build --target=bun --minify apps/web/scripts/generate-config.ts --outfile apps/web/dist-runtime/generate-config.mjs && \

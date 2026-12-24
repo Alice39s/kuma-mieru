@@ -286,7 +286,17 @@
       "applyLocal": "स्थानीय रूप से लागू करें",
       "applied": "साझा थीम स्थानीय रूप से सहेजी गई",
       "exitPreview": "प्रीव्यू से बाहर निकलें",
-      "invalidLink": "साझा थीम लिंक अमान्य या क्षतिग्रस्त है"
+      "invalidLink": "साझा थीम लिंक अमान्य या क्षतिग्रस्त है",
+      "gistTitle": "GitHub Gist Sync",
+      "gistDescription": "Import or export whitelisted theme JSON and sanitized CSS via GitHub Gist. Tokens are used once in memory and never stored.",
+      "gistImportPlaceholder": "Paste GitHub Gist URL or ID...",
+      "gistImportAction": "Import from Gist",
+      "gistImported": "Theme imported from GitHub Gist",
+      "gistTokenPlaceholder": "GitHub PAT (gist scope, required for export, optional for import)",
+      "gistPublicToggle": "Public Gist",
+      "gistExportAction": "Export to Gist",
+      "gistExported": "Gist created and URL copied",
+      "gistOpenLink": "Open created Gist"
     },
     "safeMode": {
       "title": "सेफ़ मोड सक्रिय",

@@ -286,7 +286,17 @@
       "applyLocal": "Aplicar localmente",
       "applied": "Tema salvo localmente",
       "exitPreview": "Sair da prévia",
-      "invalidLink": "O link de tema compartilhado é inválido"
+      "invalidLink": "O link de tema compartilhado é inválido",
+      "gistTitle": "GitHub Gist Sync",
+      "gistDescription": "Import or export whitelisted theme JSON and sanitized CSS via GitHub Gist. Tokens are used once in memory and never stored.",
+      "gistImportPlaceholder": "Paste GitHub Gist URL or ID...",
+      "gistImportAction": "Import from Gist",
+      "gistImported": "Theme imported from GitHub Gist",
+      "gistTokenPlaceholder": "GitHub PAT (gist scope, required for export, optional for import)",
+      "gistPublicToggle": "Public Gist",
+      "gistExportAction": "Export to Gist",
+      "gistExported": "Gist created and URL copied",
+      "gistOpenLink": "Open created Gist"
     },
     "safeMode": {
       "title": "Modo Seguro ativo",

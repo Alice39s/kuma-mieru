@@ -286,7 +286,17 @@
       "applyLocal": "Lokal übernehmen",
       "applied": "Geteiltes Theme lokal gespeichert",
       "exitPreview": "Vorschau beenden",
-      "invalidLink": "Der geteilte Theme-Link ist ungültig oder beschädigt"
+      "invalidLink": "Der geteilte Theme-Link ist ungültig oder beschädigt",
+      "gistTitle": "GitHub Gist Sync",
+      "gistDescription": "Import or export whitelisted theme JSON and sanitized CSS via GitHub Gist. Tokens are used once in memory and never stored.",
+      "gistImportPlaceholder": "Paste GitHub Gist URL or ID...",
+      "gistImportAction": "Import from Gist",
+      "gistImported": "Theme imported from GitHub Gist",
+      "gistTokenPlaceholder": "GitHub PAT (gist scope, required for export, optional for import)",
+      "gistPublicToggle": "Public Gist",
+      "gistExportAction": "Export to Gist",
+      "gistExported": "Gist created and URL copied",
+      "gistOpenLink": "Open created Gist"
     },
     "safeMode": {
       "title": "Abgesicherter Modus aktiv",

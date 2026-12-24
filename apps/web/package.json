@@ -26,7 +26,7 @@
     "lint": "oxlint --type-aware --type-check --deny-warnings",
     "lint:fix": "oxlint --fix && oxfmt",
     "test": "bun test",
-    "generate": "([ -f ../../packages/core/dist/index.js ] || bun run --cwd ../../packages/core build) && bun scripts/generate-config.ts && bun scripts/generate-image-domains.ts && bun scripts/banner.ts",
+    "generate": "([ -f ../../packages/core/dist/index.js ] || bun run --cwd ../../packages/core build) && bun run --cwd ../../packages/theme build && bun scripts/generate-config.ts && bun scripts/generate-image-domains.ts && bun scripts/banner.ts",
     "generate:config": "bun scripts/generate-config.ts",
     "generate:domains": "bun scripts/generate-image-domains.ts",
     "generate:banner": "bun scripts/banner.ts"

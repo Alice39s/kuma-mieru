@@ -1,0 +1,194 @@
+name: Smoke Test Published Packages
+
+on:
+  workflow_call:
+    inputs:
+      package_name:
+        description: 'Published npm package name (e.g. @kuma-mieru/core)'
+        required: true
+        type: string
+      package_version:
+        description: 'Published version or dist-tag (e.g. 0.1.1 or latest)'
+        required: false
+        type: string
+        default: latest
+  workflow_dispatch:
+    inputs:
+      package_name:
+        description: 'Published npm package name'
+        required: true
+        type: choice
+        options:
+          - '@kuma-mieru/core'
+          - '@kuma-mieru/theme'
+        default: '@kuma-mieru/core'
+      package_version:
+        description: 'Published version or dist-tag'
+        required: false
+        type: string
+        default: latest
+
+permissions:
+  contents: read
+
+jobs:
+  wait-for-registry:
+    name: Wait for npm registry (${{ inputs.package_name }}@${{ inputs.package_version }})
+    runs-on: ubuntu-latest
+    steps:
+      - name: Set up Node.js
+        uses: actions/setup-node@v4
+        with:
+          node-version: '22'
+
+      - name: Wait until package version is resolvable
+        env:
+          PKG_SPEC: ${{ inputs.package_name }}@${{ inputs.package_version }}
+        run: |
+          set -euo pipefail
+          for attempt in $(seq 1 18); do
+            if npm view "$PKG_SPEC" version --registry=https://registry.npmjs.org >/dev/null 2>&1; then
+              echo "Resolved $PKG_SPEC on attempt $attempt"
+              exit 0
+            fi
+            echo "Waiting for $PKG_SPEC propagation ($attempt/18)..."
+            sleep 10
+          done
+          echo "Timed out waiting for $PKG_SPEC on npm registry" >&2
+          exit 1
+
+  node-matrix:
+    name: Node ${{ matrix.label }} (${{ inputs.package_name }})
+    needs: wait-for-registry
+    runs-on: ubuntu-latest
+    continue-on-error: ${{ matrix.experimental == true }}
+    strategy:
+      fail-fast: false
+      matrix:
+        include:
+          - label: '20'
+            node_version: '20'
+            experimental: false
+          - label: '22'
+            node_version: '22'
+            experimental: false
+          - label: '24'
+            node_version: '24'
+            experimental: false
+          - label: 'LTS'
+            node_version: 'lts/*'
+            experimental: false
+          - label: 'Latest'
+            node_version: 'current'
+            experimental: false
+          - label: 'Testing (Nightly)'
+            node_version: 'nightly'
+            experimental: true
+    steps:
+      - name: Checkout smoke script
+        uses: actions/checkout@v4
+
+      - name: Set up Node.js (${{ matrix.label }})
+        if: matrix.node_version != 'nightly'
+        uses: actions/setup-node@v4
+        with:
+          node-version: ${{ matrix.node_version }}
+          check-latest: true
+
+      - name: Install Node.js Nightly (Testing)
+        if: matrix.node_version == 'nightly'
+        run: |
+          set -euo pipefail
+          NIGHTLY_VER=$(curl -fsSL https://nodejs.org/download/nightly/index.json | node -e "const fs = require('node:fs'); const list = JSON.parse(fs.readFileSync(0, 'utf8')); const found = list.find(v => Array.isArray(v.files) && v.files.includes('linux-x64')); if (!found) process.exit(1); console.log(found.version);")
+          echo "Installing Node.js nightly $NIGHTLY_VER"
+          mkdir -p "$RUNNER_TEMP/node-nightly"
+          curl -fsSL "https://nodejs.org/download/nightly/${NIGHTLY_VER}/node-${NIGHTLY_VER}-linux-x64.tar.xz" \
+            | tar -xJ -C "$RUNNER_TEMP/node-nightly" --strip-components=1
+          echo "$RUNNER_TEMP/node-nightly/bin" >> "$GITHUB_PATH"
+
+      - name: Install from npm and run smoke test
+        env:
+          PKG_NAME: ${{ inputs.package_name }}
+          PKG_SPEC: ${{ inputs.package_name }}@${{ inputs.package_version }}
+        run: |
+          set -euo pipefail
+          node -v
+          WORK="$RUNNER_TEMP/smoke-node"
+          rm -rf "$WORK" && mkdir -p "$WORK"
+          cp scripts/smoke-published-package.mjs "$WORK/smoke.mjs"
+          cd "$WORK"
+          printf '{"name":"smoke-consumer","private":true,"type":"module"}\n' > package.json
+          npm install --no-audit --no-fund --cache "$RUNNER_TEMP/npm-cache-fresh" "$PKG_SPEC"
+          node smoke.mjs "$PKG_NAME"
+
+  package-manager-matrix:
+    name: PM ${{ matrix.pm }} (${{ inputs.package_name }})
+    needs: wait-for-registry
+    runs-on: ubuntu-latest
+    strategy:
+      fail-fast: false
+      matrix:
+        pm:
+          - npm
+          - pnpm
+          - bun
+          - yarn
+    steps:
+      - name: Checkout smoke script
+        uses: actions/checkout@v4
+
+      - name: Set up Node.js
+        uses: actions/setup-node@v4
+        with:
+          node-version: '22'
+
+      - name: Setup pnpm
+        if: matrix.pm == 'pnpm'
+        uses: pnpm/action-setup@v4
+        with:
+          version: 10
+
+      - name: Setup Bun
+        if: matrix.pm == 'bun'
+        uses: oven-sh/setup-bun@v2
+
+      - name: Enable Yarn
+        if: matrix.pm == 'yarn'
+        run: corepack enable yarn
+
+      - name: Install with ${{ matrix.pm }} and run smoke test
+        env:
+          PM: ${{ matrix.pm }}
+          PKG_NAME: ${{ inputs.package_name }}
+          PKG_SPEC: ${{ inputs.package_name }}@${{ inputs.package_version }}
+        run: |
+          set -euo pipefail
+          WORK="$RUNNER_TEMP/smoke-${PM}"
+          rm -rf "$WORK" && mkdir -p "$WORK"
+          cp scripts/smoke-published-package.mjs "$WORK/smoke.mjs"
+          cd "$WORK"
+          printf '{"name":"smoke-consumer","private":true,"type":"module"}\n' > package.json
+
+          case "$PM" in
+            npm)
+              npm --version
+              npm install --no-audit --no-fund --cache "$RUNNER_TEMP/cache-npm" "$PKG_SPEC"
+              node smoke.mjs "$PKG_NAME"
+              ;;
+            pnpm)
+              pnpm --version
+              pnpm add --store-dir "$RUNNER_TEMP/store-pnpm" "$PKG_SPEC"
+              node smoke.mjs "$PKG_NAME"
+              ;;
+            bun)
+              bun --version
+              bun add --no-cache "$PKG_SPEC"
+              bun smoke.mjs "$PKG_NAME"
+              ;;
+            yarn)
+              printf 'nodeLinker: node-modules\n' > .yarnrc.yml
+              yarn --version
+              YARN_CACHE_FOLDER="$RUNNER_TEMP/cache-yarn" yarn add "$PKG_SPEC"
+              node smoke.mjs "$PKG_NAME"
+              ;;
+          esac
