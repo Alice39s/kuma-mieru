@@ -24,9 +24,9 @@
       "version": "0.0.0",
       "dependencies": {
         "@base-ui/react": "^1.10.0",
-        "@fontsource-variable/jetbrains-mono": "^5.3.1",
-        "@fontsource-variable/noto-sans-kr": "^5.3.2",
-        "@fontsource-variable/noto-sans-sc": "^5.3.2",
+        "@fontsource-variable/jetbrains-mono": "^6.0.1",
+        "@fontsource-variable/noto-sans-kr": "^6.0.0",
+        "@fontsource-variable/noto-sans-sc": "^6.0.0",
         "@fumadocs/language": "^0.2.22",
         "@kuma-mieru/theme": "workspace:*",
         "@sankyu/react-circle-flags": "^1.6.9",
@@ -493,11 +493,11 @@
 
     "@floating-ui/utils": ["@floating-ui/utils@0.2.12", "", {}, "sha512-HpCo8tmWzLVad5s2d19EhAz5zqrrQ6s69qd6moPMQvkOuSwDT1YgRfWSVuc4ennqrgv3OHppiOGMQ7oC13yIww=="],
 
-    "@fontsource-variable/jetbrains-mono": ["@fontsource-variable/jetbrains-mono@5.3.1", "", {}, "sha512-vMT6GZLekHGSS+WxmiIcIiA7rStudDPKVMNezDVonS/8cVB12vyF0bhGAHWWBJuTq4c8VYf36/N+eMLhlPsQBg=="],
+    "@fontsource-variable/jetbrains-mono": ["@fontsource-variable/jetbrains-mono@6.0.1", "", {}, "sha512-pEUszzkFWBr/FrxImOcZTdfCiTFD1iZZzgQUfz78UpTJdCBpvJvixxseHjzBzlwPRW31JtKlJ8xT7jCurnUqOg=="],
 
-    "@fontsource-variable/noto-sans-kr": ["@fontsource-variable/noto-sans-kr@5.3.2", "", {}, "sha512-WdxYhoZ76gVkTyqsRN+9nC+IkfVbeTRmg0lLkm+e7WW4h4bs2wKlRYb8nbbQqKCe+MMwQcYvNgI2vT7lVEsDcw=="],
+    "@fontsource-variable/noto-sans-kr": ["@fontsource-variable/noto-sans-kr@6.0.0", "", {}, "sha512-VSIR5HusAQnnUwDJNTP1ZwSo4D5Imot8/m5mp1hxnThLCuhVPgACty6VXLI6iaAPh+io2YZE7h6ayfE3aB4Nmg=="],
 
-    "@fontsource-variable/noto-sans-sc": ["@fontsource-variable/noto-sans-sc@5.3.2", "", {}, "sha512-mb8U97YKhpQdxfVJMRQr0jVWtP5yXObNSHzKTQ4NzwOd/A20pi0cOl1UFX1ZffqQ+HkBu/WplAZtMN/yjh4P8A=="],
+    "@fontsource-variable/noto-sans-sc": ["@fontsource-variable/noto-sans-sc@6.0.0", "", {}, "sha512-7ukq47X81+lp2uwxGYx6dETci1sVB0NifOSPudREu93I00wl4BWDehfxy9s3PKLniLbu/xQefFqWTbbMC8mZrg=="],
 
     "@formatjs/ecma402-abstract": ["@formatjs/ecma402-abstract@2.3.6", "", { "dependencies": { "@formatjs/fast-memoize": "2.2.7", "@formatjs/intl-localematcher": "0.6.2", "decimal.js": "^10.4.3", "tslib": "^2.8.0" } }, "sha512-HJnTFeRM2kVFVr5gr5kH1XP6K0JcJtE7Lzvtr3FS/so5f1kpsqqqxy5JF+FRaO6H2qmcMfAUIox7AJteieRtVw=="],
 
