@@ -86,6 +86,6 @@
     "@types/node": "26.6.12",
     "publint": "^0.3.25",
     "tailwindcss": "^4.3.5",
-    "tsdown": "^0.23.11"
+    "tsdown": "^0.23.13"
   }
 }
